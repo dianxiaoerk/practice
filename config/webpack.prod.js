@@ -18,6 +18,8 @@ module.exports = merge(baseConfig, {
             drop_console: true, // 移除 console 语句
             drop_debugger: true, // 移除 debugger
           },
+          ecma: 5, // 确保兼容旧浏览器的 ECMAScript 5
+          safari10: true, // 解决 Safari 10 的兼容性问题
         },
       }),
       new CssMinimizerPlugin(), // 压缩 CSS

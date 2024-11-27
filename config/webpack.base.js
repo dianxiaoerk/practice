@@ -21,26 +21,43 @@ module.exports = {
           loader: "babel-loader",
           options: {
             presets: [
-              "@babel/preset-env",
-              "@babel/preset-react",
-              "@babel/preset-typescript",
-            ],
-            plugins: [
               [
-                "import",
+                "@babel/preset-env",
                 {
-                  libraryName: "antd",
-                  libraryDirectory: "es",
-                  style: true,
+                  useBuiltIns: "usage", // 按需引入 polyfill
+                  corejs: 3, // 指定 core-js 版本
+                  targets: "> 0.2%, not dead, not op_mini all", // 浏览器兼容范围
                 },
               ],
+              "@babel/preset-react",
+              "@babel/preset-typescript",
             ],
           },
         },
       },
       {
         test: /\.less$/,
-        use: ["style-loader", "css-loader", "less-loader"],
+        use: [
+          "style-loader",
+          "css-loader",
+          {
+            loader: "postcss-loader", // 添加 postcss-loader
+            options: {
+              postcssOptions: {
+                plugins: [
+                  require("autoprefixer")({
+                    overrideBrowserslist: [
+                      "> 0.2%",
+                      "not dead",
+                      "not op_mini all",
+                    ],
+                  }),
+                ],
+              },
+            },
+          },
+          "less-loader",
+        ],
       },
       {
         test: /\.(png|jpe?g|gif|svg)$/,
