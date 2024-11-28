@@ -3,7 +3,6 @@ import { Button, Space, Image } from '@antd';
 import image from '@assets/images/23432.jpeg';
 
 import styles from './app.module.less';
-console.log(styles, 'styles');
 
 const App: React.FC = () => {
   return (

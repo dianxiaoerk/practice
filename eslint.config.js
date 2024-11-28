@@ -35,6 +35,7 @@ module.exports = [
       'react/react-in-jsx-scope': 'off', // React 17+ 不需要 import React
       '@typescript-eslint/explicit-function-return-type': ['error'], // 强制显式返回类型
       '@typescript-eslint/no-unused-vars': ['warn'], // 警告未使用的变量
+      'no-console': ['error', { allow: ['warn', 'error'] }], // 禁止 console，允许 warn 和 error
     },
   },
 ];
