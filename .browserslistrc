@@ -1,0 +1,9 @@
+> 0.2%                # 全球市场份额超过 0.2% 的浏览器
+last 2 versions       # 每种浏览器的最后两个主要版本
+Firefox ESR           # Firefox 的长期支持版本
+not dead              # 排除不再维护的浏览器
+ie >= 10              # 支持 IE 10 及以上
+Safari >= 9           # 支持 Safari 9 及以上
+
+#运行 npx browserslist 检查当前浏览器兼容性目标
+

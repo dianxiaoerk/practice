@@ -1,11 +1,19 @@
 import React from "react";
-import { Button } from "antd";
+import { Button, Space, Image } from "@antd";
+import image from "@assets/images/23432.jpeg";
+import "./app.less";
 
 const App: React.FC = () => {
   return (
     <div>
       <h1>Hello, Webpack + React + TypeScript</h1>
       <Button type="primary">Antd Button</Button>
+      <div className="box">
+        <Space>
+          <span>3453454</span>
+        </Space>
+      </div>
+      <Image src={image} />
     </div>
   );
 };

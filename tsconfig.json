@@ -1,14 +1,46 @@
 {
   "compilerOptions": {
-    "target": "ES6",
-    "module": "ES6",
-    "lib": ["DOM", "ES6"],
-    "jsx": "react",
-    "moduleResolution": "Node",
-    "strict": true,
-    "esModuleInterop": true,
-    "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true
+    "target": "ESNext", // 指定 TypeScript 的编译目标为最新的 ECMAScript 标准
+    "module": "ESNext", // 使用 ECMAScript 的模块系统，支持动态 import
+    "lib": ["DOM", "ESNext"], // 包含 DOM 和最新 ECMAScript 的类型定义
+    "jsx": "react-jsx", // 使用 React 17+ 的 JSX 转换方式
+    "moduleResolution": "Node", // 模块解析策略，适配 Node.js 模块解析方式
+    "strict": true, // 启用所有严格检查模式（等价于开启多个独立选项）
+    "esModuleInterop": true, // 支持 CommonJS 和 ES 模块之间的互操作性
+    "skipLibCheck": true, // 跳过对声明文件（.d.ts）的类型检查，加快编译速度
+    "forceConsistentCasingInFileNames": true, // 文件名的大小写必须一致
+    "noImplicitReturns": true, // 函数中必须明确指定返回值，不能遗漏
+    "strictNullChecks": true, // 启用对 `null` 和 `undefined` 的严格检查
+    "noUnusedLocals": true, // 不允许声明未使用的局部变量
+    "noUnusedParameters": true, // 不允许未使用的函数参数
+    "noUncheckedIndexedAccess": true, // 对索引访问（如数组或对象）启用严格的未定义检查
+    "useDefineForClassFields": true, // 使用符合 ES 标准的类字段初始化行为
+    "strictBindCallApply": true, // 启用对 apply、call 和 bind 方法的严格检查
+    "strictFunctionTypes": true, // 严格检查函数类型的兼容性
+    "strictPropertyInitialization": true, // 检查类的属性是否在构造函数中正确初始化
+    "resolveJsonModule": true, // 支持直接 import JSON 文件
+    "importsNotUsedAsValues": "remove", // 删除未使用的类型导入，减少无意义的代码
+    "sourceMap": true, // 生成 .map 文件，便于调试
+    "declaration": true, // 生成 .d.ts 类型声明文件
+    "declarationMap": true, // 为类型声明文件生成 Source Map
+    "baseUrl": ".", // 指定相对路径的基础路径，通常设置为项目根目录
+    "paths": {
+      "@/*": ["src/*"], // 将 "@/..." 映射到 src/ 目录
+      "@components/*": ["src/components/*"], // 将 "@components/..." 映射到 src/components/ 目录
+      "@antd/*": ["src/components/antd/*"], // 将 "@antd/..." 映射到 src/components/antd/ 目录
+      "@types/*": ["src/types/*"], // 将 "@types/..." 映射到 src/types/ 目录
+      "@antd": ["src/components/antd"],
+      "@assets/*": ["src/assets/*"]
+    },
+    "outDir": "./dist", // 指定编译输出文件的目录为 dist
+    "rootDir": "./src" // 指定编译的根目录为 src
   },
-  "include": ["src"]
+  "include": [
+    "src/**/*", // 包含 src 目录及其所有子目录的文件
+    "src/types/**/*" // 包含 src/types 目录的文件，通常用于类型定义
+  ],
+  "exclude": [
+    "node_modules", // 排除 node_modules 目录
+    "dist" // 排除 dist 输出目录
+  ]
 }
