@@ -1,5 +1,6 @@
 const { merge } = require("webpack-merge");
 const baseConfig = require("./webpack.base.js");
+const { port, proxy } = require("./proxy"); // 引入端口和代理配置
 
 module.exports = merge(baseConfig, {
   mode: "development",
@@ -13,11 +14,12 @@ module.exports = merge(baseConfig, {
     static: { directory: "./dist" },
     open: true,
     hot: true,
-    port: 3000,
+    port,
     client: {
       logging: "info", // 仅显示必要的日志信息
       overlay: true, // 将编译错误显示在浏览器屏幕上
     },
+    proxy,
   },
   stats: "minimal", // 仅显示最重要的信息
 });
