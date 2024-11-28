@@ -1,5 +1,6 @@
 import ReactDOM from 'react-dom/client'; // 注意：从 "react-dom/client" 导入
 import App from './App';
+import '@/styles/global.less';
 
 // 获取根元素
 const rootElement = document.getElementById('root');

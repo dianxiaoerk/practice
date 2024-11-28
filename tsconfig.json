@@ -36,8 +36,7 @@
     "rootDir": "./src" // 指定编译的根目录为 src
   },
   "include": [
-    "src/**/*", // 包含 src 目录及其所有子目录的文件
-    "src/types/**/*" // 包含 src/types 目录的文件，通常用于类型定义
+    "src/**/*" // 包含 src 目录及其所有子目录的文件
   ],
   "exclude": [
     "node_modules", // 排除 node_modules 目录

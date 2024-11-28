@@ -1,7 +1,9 @@
 import React from 'react';
 import { Button, Space, Image } from '@antd';
 import image from '@assets/images/23432.jpeg';
-import './app.less';
+
+import styles from './app.module.less';
+console.log(styles, 'styles');
 
 const App: React.FC = () => {
   return (
@@ -15,6 +17,7 @@ const App: React.FC = () => {
       </div>
       <Image src={image} />
       <div>345342343253</div>
+      <div className={styles.container}>是的范德萨范德萨</div>
     </div>
   );
 };
