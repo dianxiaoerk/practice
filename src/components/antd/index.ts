@@ -1,1 +1,1 @@
-export * from "./Antd";
+export * from './Antd';

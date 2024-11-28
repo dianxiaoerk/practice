@@ -1,7 +1,7 @@
-import React from "react";
-import { Button, Space, Image } from "@antd";
-import image from "@assets/images/23432.jpeg";
-import "./app.less";
+import React from 'react';
+import { Button, Space, Image } from '@antd';
+import image from '@assets/images/23432.jpeg';
+import './app.less';
 
 const App: React.FC = () => {
   return (
@@ -14,6 +14,7 @@ const App: React.FC = () => {
         </Space>
       </div>
       <Image src={image} />
+      <div>345342343253</div>
     </div>
   );
 };
