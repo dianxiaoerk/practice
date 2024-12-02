@@ -36,6 +36,15 @@ module.exports = [
       '@typescript-eslint/explicit-function-return-type': ['error'], // 强制显式返回类型
       '@typescript-eslint/no-unused-vars': ['warn'], // 警告未使用的变量
       'no-console': ['error', { allow: ['warn', 'error'] }], // 禁止 console，允许 warn 和 error
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        {
+          args: 'none', // 不检查函数参数
+          argsIgnorePattern: '^_', // 忽略以下划线开头的参数（如 `_e`）
+          varsIgnorePattern: '^_', // 忽略以下划线开头的变量
+          caughtErrors: 'none', // 不检查 catch 语句的错误参数
+        },
+      ],
     },
   },
 ];

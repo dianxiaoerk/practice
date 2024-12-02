@@ -1,6 +1,9 @@
 const path = require('path');
 const WebpackBar = require('webpackbar');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
+const MiniCssExtractPlugin = require('mini-css-extract-plugin');
+
+const isDEV = process.env.NODE_ENV === 'development';
 
 module.exports = {
   entry: './src/index.tsx',
@@ -29,17 +32,22 @@ module.exports = {
       },
       {
         test: /\.(css|less)$/,
+        exclude: /node_modules/,
         use: [
-          'style-loader',
+          {
+            loader: isDEV ? 'style-loader' : MiniCssExtractPlugin.loader,
+          },
           {
             loader: 'css-loader',
             options: {
               modules: {
-                namedExport: false,
-                auto: /\.module(s)?\.\w+$/i,
-                localIdentName: '[local]_[hash:base64:5]',
-                exportLocalsConvention: 'camel-case',
+                auto: (resourcePath) => /\.less$/.test(resourcePath), // 仅对 .less 文件启用模块化
+                localIdentName: isDEV
+                  ? '[path][name]__[local]'
+                  : '[local]__[hash:base64:5]', // 开发环境和生产环境的类名格式
+                exportLocalsConvention: 'asIs', // 保持类名原样
               },
+              importLoaders: 1, // 确保 postcss 和 less 被正确处理
             },
           },
           'postcss-loader',
@@ -49,7 +57,7 @@ module.exports = {
               lessOptions: { javascriptEnabled: true },
             },
           },
-        ],
+        ].filter(Boolean),
       },
       {
         test: /\.(woff|woff2|eot|ttf|otf)$/,
@@ -57,10 +65,12 @@ module.exports = {
       },
       {
         test: /\.(png|jpe?g|gif|svg)$/,
+        exclude: /node_modules/,
         type: 'asset/resource',
       },
       {
         test: /\.(json|xlsx)$/,
+        exclude: /node_modules/,
         type: 'asset/source',
       },
     ],
@@ -74,5 +84,13 @@ module.exports = {
       name: 'Building',
       color: '#29d',
     }),
+    ...(!isDEV
+      ? [
+          new MiniCssExtractPlugin({
+            filename: '[name].[contenthash].css',
+            chunkFilename: '[id].[contenthash].css',
+          }),
+        ]
+      : []), // 仅在生产环境使用插件
   ],
 };

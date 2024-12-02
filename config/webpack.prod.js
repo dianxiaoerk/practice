@@ -1,14 +1,16 @@
-const { merge } = require("webpack-merge");
-const baseConfig = require("./webpack.base.js");
-const TerserPlugin = require("terser-webpack-plugin");
-const CssMinimizerPlugin = require("css-minimizer-webpack-plugin");
-const CompressionPlugin = require("compression-webpack-plugin");
-const { BundleAnalyzerPlugin } = require("webpack-bundle-analyzer");
-const { CleanWebpackPlugin } = require("clean-webpack-plugin");
-const os = require("os");
+const { merge } = require('webpack-merge');
+const baseConfig = require('./webpack.base.js');
+const TerserPlugin = require('terser-webpack-plugin');
+const CssMinimizerPlugin = require('css-minimizer-webpack-plugin');
+const CompressionPlugin = require('compression-webpack-plugin');
+const { BundleAnalyzerPlugin } = require('webpack-bundle-analyzer');
+const { CleanWebpackPlugin } = require('clean-webpack-plugin');
+const os = require('os');
+
+const isAnalyze = process.argv.includes('--analyze'); // 检查是否传入 --analyze 参数
 
 module.exports = merge(baseConfig, {
-  mode: "production",
+  mode: 'production',
   stats: {
     assets: true, // 显示输出的资源
     entrypoints: true, // 显示入口点信息
@@ -16,9 +18,9 @@ module.exports = merge(baseConfig, {
     hash: false, // 不显示构建哈希（可选）
     timings: true, // 显示构建耗时
   },
-  devtool: "source-map", // 生成 source map，便于调试
+  devtool: 'source-map', // 生成 source map，便于调试
   cache: {
-    type: "filesystem", // 生产环境使用文件缓存，开发使用内存缓存
+    type: 'filesystem', // 生产环境使用文件缓存，开发使用内存缓存
     buildDependencies: {
       config: [__filename], // 缓存依赖配置
     },
@@ -43,33 +45,37 @@ module.exports = merge(baseConfig, {
       cacheGroups: {
         react: {
           test: /[\\/]node_modules[\\/](react|react-dom|react-intl)[\\/]/,
-          name: "react-vendors",
-          chunks: "all",
+          name: 'react-vendors',
+          chunks: 'all',
         },
         antd: {
           test: /[\\/]node_modules[\\/](antd)[\\/]/,
-          name: "antd-vendors",
-          chunks: "all",
+          name: 'antd-vendors',
+          chunks: 'all',
         },
         lodash: {
           test: /[\\/]node_modules[\\/](lodash)[\\/]/,
-          name: "lodash-vendors",
-          chunks: "all",
+          name: 'lodash-vendors',
+          chunks: 'all',
         },
         defaultVendors: {
           test: /[\\/]node_modules[\\/]/,
           name: (module) => {
-            const packageName = module.context.match(
-              /[\\/]node_modules[\\/](.*?)([\\/]|$)/
-            )[1];
-            return `npm.${packageName.replace("@", "")}`;
+            const match =
+              module.context &&
+              module.context.match(/[\\/]node_modules[\\/](.*?)([\\/]|$)/);
+            if (match && match[1]) {
+              const packageName = match[1];
+              return `npm.${packageName.replace('@', '')}`;
+            }
+            return 'npm.unknown'; // 提供默认值
           },
-          chunks: "all",
+          chunks: 'all',
           priority: -10, // 优先级低于手动分组
         },
       },
     },
-    runtimeChunk: "single", // 提取 runtime，减少入口文件体积
+    runtimeChunk: 'single', // 提取 runtime，减少入口文件体积
   },
   module: {
     rules: [
@@ -78,13 +84,13 @@ module.exports = merge(baseConfig, {
         exclude: /node_modules/,
         use: [
           {
-            loader: "thread-loader", // 生产模式启用多线程
+            loader: 'thread-loader', // 生产模式启用多线程
             options: {
               workers: Math.max(2, os.cpus().length - 1), // 动态分配线程数
             },
           },
           {
-            loader: "babel-loader",
+            loader: 'babel-loader',
             options: {
               cacheDirectory: true, // 即使有 thread-loader，仍然可以启用缓存
             },
@@ -93,10 +99,11 @@ module.exports = merge(baseConfig, {
       },
       {
         test: /\.(png|jpe?g|gif|svg)$/,
-        type: "asset/resource",
+        type: 'asset/resource',
+        exclude: /node_modules/,
         use: [
           {
-            loader: "image-webpack-loader",
+            loader: 'image-webpack-loader',
             options: {
               mozjpeg: { progressive: true },
               optipng: { enabled: false },
@@ -116,20 +123,24 @@ module.exports = merge(baseConfig, {
     new CleanWebpackPlugin(),
     new CompressionPlugin({
       // 生成 .gz 文件（可选）
-      algorithm: "gzip",
+      algorithm: 'gzip',
       test: /\.(js|css)$/,
       threshold: 10240, // 文件大小大于 10KB 时启用压缩
       minRatio: 0.8,
     }),
-    new BundleAnalyzerPlugin({
-      analyzerMode: "server", // 启动一个本地服务器
-      openAnalyzer: true, // 自动在浏览器中打开分析页面
-      analyzerPort: 8888, // 可选：指定端口（默认 8888）
-    }),
+    ...(isAnalyze
+      ? [
+          new BundleAnalyzerPlugin({
+            analyzerMode: 'server',
+            openAnalyzer: true,
+            analyzerPort: 8888,
+          }),
+        ]
+      : []),
   ],
   //配置性能提示
   performance: {
-    hints: "warning", // 生产环境启用警告提示
+    hints: 'warning', // 生产环境启用警告提示
     maxEntrypointSize: 500000, // 入口文件大小警告阈值（单位：字节）
     maxAssetSize: 300000, // 单个资源大小警告阈值（单位：字节）
   },

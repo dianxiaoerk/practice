@@ -4,8 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "start": "cross-env NODE_ENV=development webpack serve",
+    "dev": "cross-env NODE_ENV=development webpack serve",
     "build": "cross-env NODE_ENV=production webpack",
+    "build:analy": "cross-env NODE_ENV=production webpack --analyze",
     "prepare": "husky install",
     "lint": "eslint src",
     "lint:fix": "eslint src --fix"
@@ -45,7 +46,7 @@
     "compression-webpack-plugin": "^11.1.0",
     "core-js": "^3.39.0",
     "cross-env": "^7.0.3",
-    "css-loader": "^7.1.2",
+    "css-loader": "^6.11.0",
     "css-minimizer-webpack-plugin": "^7.0.0",
     "eslint": "^9.15.0",
     "eslint-config-prettier": "^9.1.0",
@@ -59,6 +60,7 @@
     "less": "^4.2.1",
     "less-loader": "^12.2.0",
     "lint-staged": "^15.2.10",
+    "mini-css-extract-plugin": "^2.9.2",
     "postcss": "^8.4.49",
     "postcss-cli": "^11.0.0",
     "postcss-loader": "^8.1.1",

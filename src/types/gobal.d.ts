@@ -23,7 +23,7 @@ declare module '*.svg' {
   export default value;
 }
 
-declare module '*.module.less' {
+declare module '*.less' {
   const classes: { [key: string]: string };
   export default classes;
 }
