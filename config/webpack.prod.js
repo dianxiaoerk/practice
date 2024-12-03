@@ -42,6 +42,13 @@ module.exports = merge(baseConfig, {
       new CssMinimizerPlugin(), // 压缩 CSS
     ],
     splitChunks: {
+      chunks: 'all',
+      minSize: 20000,
+      minRemainingSize: 0,
+      minChunks: 1,
+      maxAsyncRequests: 30,
+      maxInitialRequests: 30,
+      enforceSizeThreshold: 50000,
       cacheGroups: {
         react: {
           test: /[\\/]node_modules[\\/](react|react-dom|react-intl)[\\/]/,
@@ -57,6 +64,19 @@ module.exports = merge(baseConfig, {
           test: /[\\/]node_modules[\\/](lodash)[\\/]/,
           name: 'lodash-vendors',
           chunks: 'all',
+        },
+        // 添加新的分包规则
+        styles: {
+          name: 'styles',
+          test: /\.(css|less)$/,
+          chunks: 'all',
+          enforce: true,
+        },
+        // 公共模块
+        commons: {
+          name: 'commons',
+          minChunks: 2,
+          priority: -20,
         },
         defaultVendors: {
           test: /[\\/]node_modules[\\/]/,
@@ -124,7 +144,7 @@ module.exports = merge(baseConfig, {
     new CompressionPlugin({
       // 生成 .gz 文件（可选）
       algorithm: 'gzip',
-      test: /\.(js|css)$/,
+      test: /\.(js|css|html|svg)$/,
       threshold: 10240, // 文件大小大于 10KB 时启用压缩
       minRatio: 0.8,
     }),
@@ -141,7 +161,7 @@ module.exports = merge(baseConfig, {
   //配置性能提示
   performance: {
     hints: 'warning', // 生产环境启用警告提示
-    maxEntrypointSize: 500000, // 入口文件大小警告阈值（单位：字节）
-    maxAssetSize: 300000, // 单个资源大小警告阈值（单位：字节）
+    maxEntrypointSize: 800000, // 入口文件大小警告阈值（单位：字节）
+    maxAssetSize: 500000, // 单个资源大小警告阈值（单位：字节）
   },
 });

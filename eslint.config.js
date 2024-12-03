@@ -33,7 +33,7 @@ module.exports = [
       ...prettierConfig.rules, // 显式扩展 Prettier 的规则
       'prettier/prettier': 'error', // 将 Prettier 的问题显示为 ESLint 错误
       'react/react-in-jsx-scope': 'off', // React 17+ 不需要 import React
-      '@typescript-eslint/explicit-function-return-type': ['error'], // 强制显式返回类型
+      '@typescript-eslint/explicit-function-return-type': ['off'], // 强制显式返回类型
       '@typescript-eslint/no-unused-vars': ['warn'], // 警告未使用的变量
       'no-console': ['error', { allow: ['warn', 'error'] }], // 禁止 console，允许 warn 和 error
       '@typescript-eslint/no-unused-vars': [

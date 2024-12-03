@@ -2,17 +2,27 @@ const path = require('path');
 const WebpackBar = require('webpackbar');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
+const { DefinePlugin } = require('webpack');
+const { publicPath } = require('./proxy'); // 引入端口和代理配置
 
 const isDEV = process.env.NODE_ENV === 'development';
 
 module.exports = {
   entry: './src/index.tsx',
+  output: {
+    path: path.resolve(__dirname, '../dist'), // 输出目录
+    publicPath, // 静态资源路径基于根目录
+    filename: 'js/[name].js',
+    chunkFilename: 'js/[name].chunk.js',
+    assetModuleFilename: 'static/[ext]/[name][ext][query]',
+  },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, '../src'),
       '@components': path.resolve(__dirname, '../src/components'),
       '@antd': path.resolve(__dirname, '../src/components/antd'),
       '@assets': path.resolve(__dirname, '../src/assets'),
+      '@types': path.resolve(__dirname, '../src/types'),
     },
     extensions: ['.tsx', '.ts', '.js'],
   },
@@ -79,6 +89,9 @@ module.exports = {
     new HtmlWebpackPlugin({
       template: path.resolve(__dirname, '../src/index.html'),
       favicon: path.resolve(__dirname, '../src/assets/favicon.ico'),
+    }),
+    new DefinePlugin({
+      'process.env.PUBLIC_PATH': JSON.stringify(publicPath || '/'),
     }),
     new WebpackBar({
       name: 'Building',

@@ -4,9 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "cross-env NODE_ENV=development webpack serve",
-    "build": "cross-env NODE_ENV=production webpack",
-    "build:analy": "cross-env NODE_ENV=production webpack --analyze",
+    "dev": "cross-env NODE_ENV=development  webpack serve",
+    "build": "cross-env NODE_ENV=production  webpack",
+    "build:analy": "cross-env NODE_ENV=production  webpack --analyze",
     "prepare": "husky install",
     "lint": "eslint src",
     "lint:fix": "eslint src --fix"
@@ -15,6 +15,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@loadable/component": "^5.16.4",
     "ahooks": "^3.8.1",
     "antd": "^5.22.2",
     "axios": "^1.7.8",
@@ -24,7 +25,8 @@
     "normalize.css": "^8.0.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-intl": "^7.0.1"
+    "react-intl": "^7.0.1",
+    "react-router-dom": "^7.0.1"
   },
   "devDependencies": {
     "@babel/core": "^7.26.0",
@@ -34,6 +36,8 @@
     "@babel/types": "^7.26.0",
     "@commitlint/cli": "^19.6.0",
     "@commitlint/config-conventional": "^19.6.0",
+    "@types/loadable__component": "^5.13.9",
+    "@types/lodash": "^4.17.13",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@typescript-eslint/eslint-plugin": "^8.16.0",

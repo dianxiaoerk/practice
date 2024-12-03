@@ -7,7 +7,7 @@
     "moduleResolution": "Node", // 模块解析策略，适配 Node.js 模块解析方式
     "strict": true, // 启用所有严格检查模式（等价于开启多个独立选项）
     "esModuleInterop": true, // 支持 CommonJS 和 ES 模块之间的互操作性
-    "skipLibCheck": true, // 跳过对声明文件（.d.ts）的类型检查，加快编译速度
+    "skipLibCheck": false, // 跳过对声明文件（.d.ts）的类型检查，加快编译速度
     "forceConsistentCasingInFileNames": true, // 文件名的大小写必须一致
     "noImplicitReturns": true, // 函数中必须明确指定返回值，不能遗漏
     "strictNullChecks": true, // 启用对 `null` 和 `undefined` 的严格检查
@@ -30,10 +30,12 @@
       "@antd/*": ["src/components/antd/*"], // 将 "@antd/..." 映射到 src/components/antd/ 目录
       "@types/*": ["src/types/*"], // 将 "@types/..." 映射到 src/types/ 目录
       "@antd": ["src/components/antd"],
-      "@assets/*": ["src/assets/*"]
+      "@assets/*": ["src/assets/*"],
+      "@types": ["src/types"]
     },
     "outDir": "./dist", // 指定编译输出文件的目录为 dist
-    "rootDir": "./src" // 指定编译的根目录为 src
+    "rootDir": "./src", // 指定编译的根目录为 src
+    "typeRoots": ["./node_modules/@types", "./src/types"] // 包括全局类型声明
   },
   "include": [
     "src/**/*" // 包含 src 目录及其所有子目录的文件
