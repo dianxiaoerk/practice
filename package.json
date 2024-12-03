@@ -4,6 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "clean:cache": "rimraf ./node_modules/.cache/webpack-dev",
+    "predev": "npm run clean:cache",
     "dev": "cross-env NODE_ENV=development  webpack serve",
     "build": "cross-env NODE_ENV=production  webpack",
     "build:analy": "cross-env NODE_ENV=production  webpack --analyze",

@@ -19,12 +19,7 @@ module.exports = merge(baseConfig, {
     timings: true, // 显示构建耗时
   },
   devtool: 'source-map', // 生成 source map，便于调试
-  cache: {
-    type: 'filesystem', // 生产环境使用文件缓存，开发使用内存缓存
-    buildDependencies: {
-      config: [__filename], // 缓存依赖配置
-    },
-  },
+  cache: false, // 关闭缓存
   optimization: {
     minimize: true, // 开启代码压缩
     minimizer: [
