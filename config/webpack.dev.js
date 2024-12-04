@@ -16,7 +16,7 @@ module.exports = merge(baseConfig, {
       logging: 'info', // 仅显示必要的日志信息
       overlay: true, // 将编译错误显示在浏览器屏幕上
     },
-    proxy,
+    // proxy,
     // 添加 headers
     headers: {
       'Access-Control-Allow-Origin': '*',
@@ -35,10 +35,7 @@ module.exports = merge(baseConfig, {
       config: [__filename], // 包括 webpack 配置文件
       tsconfig: [path.resolve(__dirname, '../tsconfig.json')], // 示例：TypeScript 配置
     },
-    cacheDirectory: path.resolve(
-      __dirname,
-      '../node_modules/.cache/webpack-dev',
-    ),
+    cacheDirectory: path.resolve(__dirname, '../node_modules/.cache/webpack-dev'),
   },
   optimization: {
     removeAvailableModules: false,

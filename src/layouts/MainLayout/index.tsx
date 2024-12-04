@@ -1,8 +1,8 @@
 import { Layout, theme } from '@antd';
-
 import React from 'react';
-import { FCWithChildren } from '@types';
 import { MainMenu } from './MainMenu';
+// import { TimeType } from '@/constants';
+// import { getEnumOptions } from '@/utils/enum';
 
 const { Header, Content, Sider } = Layout;
 
@@ -17,7 +17,9 @@ const siderStyle: React.CSSProperties = {
   scrollbarGutter: 'stable',
 };
 
-export const MainLayout: FCWithChildren = ({ children }) => {
+export const MainLayout: React.FC<React.PropsWithChildren<{}>> = ({ children }) => {
+  // const timeTypeOptions = getEnumOptions(TimeType, 'TIME.TYPE');
+
   const {
     token: { colorBgContainer },
   } = theme.useToken();
