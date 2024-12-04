@@ -21,7 +21,7 @@ export default [
         id: 'home',
         path: '/home',
         name: 'Home',
-        // access: PERMISSIONS.HOME_VIEW,
+        access: 'canViewHome',
         children: [
           {
             id: '测试',
@@ -34,7 +34,7 @@ export default [
         id: 'about',
         path: '/about',
         name: 'About',
-        // access: PERMISSIONS.ABOUT_VIEW,
+        access: 'canViewAbout',
       },
     ],
   },

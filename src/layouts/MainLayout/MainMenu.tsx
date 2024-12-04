@@ -14,8 +14,7 @@ export const MainMenu: FC = () => {
   }));
 
   const { pathname } = window.location;
-  const selectedKeys =
-    _.filter(items, (item) => pathname.includes(item.key))[0]?.key || '';
+  const selectedKeys = _.filter(items, (item) => pathname.includes(item.key))[0]?.key || '';
 
   return (
     <Menu

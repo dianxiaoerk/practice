@@ -1,22 +1,15 @@
-import {
-  createBrowserRouter,
-  Navigate,
-  RouterProvider,
-  RouteObject,
-} from 'react-router-dom';
+import { createBrowserRouter, Navigate, RouterProvider, RouteObject } from 'react-router-dom';
 import loadable, { LoadableComponent } from '@loadable/component';
 import routeList from './allRoutes';
 import { RouteConfig } from './allRoutes';
 import React from 'react';
-import { Accesses, useAccess } from '@/permissions';
+import { WithPermission } from '@/permissions/WithPermission';
+import { ROUTES } from '@/constants';
 
 export * from './utils';
 
 // 动态加载页面组件
-const loadComponent = (
-  path: string,
-  parentPath: string = '',
-): LoadableComponent<any> => {
+const loadComponent = (path: string, parentPath: string = ''): LoadableComponent<any> => {
   const pagePath = path.replace(/:(\w+)/g, '[$1]');
   const pageUrl = `${parentPath}${pagePath}`;
 
@@ -28,27 +21,8 @@ const loadComponent = (
   );
 };
 
-// 权限检查方法
-const checkPermission = (
-  accessInstance: ReturnType<typeof useAccess>,
-  access: keyof Accesses,
-) => {
-  const permission = accessInstance[access];
-  const hasPermission =
-    typeof permission === 'function' ? permission() : permission;
-  if (!hasPermission) {
-    throw new Error('No permission to access this page');
-    // 或者重定向到其他页面
-    // return redirect('/no-permission');
-  }
-  return true;
-};
-
 // 递归生成路由
-const generateRoutes = (
-  routes: RouteConfig[],
-  parentPath: string = '',
-): RouteObject[] =>
+const generateRoutes = (routes: RouteConfig[], parentPath: string = ''): RouteObject[] =>
   routes.map((route) => {
     const { path, redirect, children, access } = route;
     if (redirect) {
@@ -59,19 +33,16 @@ const generateRoutes = (
     }
 
     const fullPath = `${parentPath}${path}`;
+    const Component = React.createElement(loadComponent(path, parentPath));
 
     return {
       path: fullPath,
-      element: React.createElement(loadComponent(path, parentPath)),
-      loader: async () => {
-        const accessInstance = useAccess();
-        if (!access) return null;
-        await checkPermission(accessInstance, access);
-        return null;
-      },
-      children: children
-        ? generateRoutes(children, fullPath === '/' ? '' : fullPath)
-        : undefined,
+      element: (
+        <WithPermission access={access} navigatePath={ROUTES.FORBIDDEN}>
+          {Component}
+        </WithPermission>
+      ),
+      children: children ? generateRoutes(children, fullPath === '/' ? '' : fullPath) : undefined,
     };
   });
 
