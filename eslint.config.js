@@ -45,6 +45,17 @@ module.exports = [
           caughtErrors: 'none', // 不检查 catch 语句的错误参数
         },
       ],
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'antd',
+              message: "Please import from '@antd'",
+            },
+          ],
+        },
+      ],
     },
   },
 ];
