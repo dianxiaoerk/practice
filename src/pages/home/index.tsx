@@ -6,10 +6,15 @@ import styles from './index.less';
 
 const Home: FC = () => {
   const { navigate } = useRouteFunc();
+
+  const handleClick = () => {
+    navigate('/home/test');
+  };
+
   return (
-    <div className={styles.box2}>
+    <div className={styles.box}>
       home
-      <Button onClick={() => navigate('/home/test')}>test</Button>
+      <Button onClick={handleClick}>test</Button>
       <Outlet />
     </div>
   );

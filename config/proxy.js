@@ -1,6 +1,3 @@
-const port = 9324;
-const publicPath = '/';
-
 const PROXYS_CONFIG_MAP = {
   DEV: {
     target: 'https://dev.xxx.com/',
@@ -31,8 +28,4 @@ const proxy = [
   },
 ];
 
-module.exports = {
-  proxy,
-  port,
-  publicPath,
-};
+module.exports = proxy;
