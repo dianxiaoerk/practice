@@ -63,23 +63,36 @@ module.exports = {
         type: 'asset/resource',
       },
       {
-        test: /\.(css|less)$/,
+        test: /\.css$/,
         use: [
           {
             loader: isDEV ? 'style-loader' : MiniCssExtractPlugin.loader,
           },
           {
-            loader: 'thread-loader',
+            loader: 'css-loader',
             options: {
-              workers: 2, // CSS 处理通常不需要太多线程
-              poolTimeout: isDEV ? Infinity : 2000,
+              importLoaders: 1,
+              sourceMap: isDEV,
             },
+          },
+          {
+            loader: 'postcss-loader',
+            options: {
+              sourceMap: isDEV,
+            },
+          },
+        ].filter(Boolean),
+      },
+      {
+        test: /\.less$/,
+        use: [
+          {
+            loader: isDEV ? 'style-loader' : MiniCssExtractPlugin.loader,
           },
           {
             loader: 'css-loader',
             options: {
               modules: {
-                auto: (resourcePath) => /\.less$/.test(resourcePath),
                 localIdentName: isDEV ? '[path][name]__[local]' : '[local]__[hash:base64:5]',
                 exportLocalsConvention: 'asIs',
               },
