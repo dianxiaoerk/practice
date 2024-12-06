@@ -3,7 +3,7 @@ import { Button } from '@antd';
 import { FC } from 'react';
 import { Outlet } from 'react-router-dom';
 import styles from './index.less';
-
+import { STYLES_VARIABLES } from '@/constants';
 const Home: FC = () => {
   const { navigate } = useRouteFunc();
 
@@ -12,7 +12,7 @@ const Home: FC = () => {
   };
 
   return (
-    <div className={styles.box}>
+    <div className={styles.box} style={{ color: STYLES_VARIABLES.b3 }}>
       home
       <Button onClick={handleClick}>test</Button>
       <Outlet />

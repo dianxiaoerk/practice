@@ -1,0 +1,200 @@
+@enable-css-reset: false;
+@enable-ie-polyfill: false;
+
+// 蓝/Blue
+@B0: #f8fbff;
+@B1: #f3f7ff;
+@B2: #ebf2ff;
+@B3: #3880ff;
+@B4: #2866d8;
+@B5: #1a54be;
+@B8: #2469f2;
+// 绿/Green
+@G1: #f2fbf8;
+@G2: #9cddca;
+@G3: #24b488;
+// 黄/Yellow
+@Y1: #fffbf0;
+@Y2: #ffdf8c;
+@Y3: #ffb800;
+//橙/Orange
+@O1: #fff7f0;
+@O2: #ffe4cb;
+@O3: #ff7a00;
+//红/Red
+@R1: #fff1f0;
+@R2: #ff938c;
+@R3: #ff0f00;
+//紫/Purple
+@P3: #a486fb;
+//天蓝/StryBlue
+@SB3: #00a3ff;
+//中性灰/NeutralGrey
+@N1: #fcfcfc;
+@N2: #f9f9f9;
+@N3: #efefef;
+@N4: #c8c8c8;
+@N5: #898989;
+@N6: #666666;
+@N7: #333333;
+@W: #ffffff;
+
+// 蓝灰/BlueGrey
+@BG0: #f3f6f9;
+@BG1: #e2e6e9;
+@BG2: #d0d4d7;
+@BG3: #858d95;
+@BG6: #d4d4d4;
+
+@border-color-base: #ddd;
+
+@border-radius-base: 4px;
+
+@ERROR-6: #f53f3f;
+@ERROR-3: #ffc3bd;
+@ERROR-2: #ffe9e6;
+@ERROR-1: #fff2f0;
+@SUCCESS-3: #94eb9f;
+@M-C-3: #aaf2da;
+@M-C-1: #f0fff9;
+@M-C-2: #dbfff2;
+@WARNING-6: #ff7d00;
+@WARNING-3: #ffc87a;
+@WARNING-1: #fff6e6;
+@WARNING-2: #ffdca3;
+@draft-special-text-color: #adb2b8;
+@GRAYBLUE-2: #fafbfc;
+@GRAYBLUE-8: #d8dee3;
+@GRAYBLUE-7: #e2e6e9;
+@M-O-1: #fffcf0;
+@M-F-1: #f0f4ff;
+@M-F-2: #e1e8fa;
+@DARK-3: #999;
+@DARK-4: #bfbfbf;
+@M-B-5: #61a0ff;
+@M-B-4: #8abdff;
+@M-B-2: #dbebff;
+@GRAYBLUE-4: #f3f6fb;
+@BRAND-1: #fbfdff;
+@BRAND-3: #f0f6ff;
+@BRAND-2: #f5f9ff;
+@cep-layout-body-background: #f2f2f2;
+
+:export {
+  // 色板颜色
+  primaryColor: @B4;
+  primaryDeepColor: @B3;
+
+  b0: @B0;
+  b1: @B1;
+  b2: @B2;
+  b3: @B3;
+  b4: @B4;
+  b5: @B5;
+  b8: @B8;
+  g1: @G1;
+  g2: @G2;
+  g3: @G3;
+  o1: @O1;
+  o2: @O2;
+  o3: @O3;
+  r1: @R1;
+  r2: @R2;
+  r3: @R3;
+  n1: @N1;
+  n2: @N2;
+  n3: @N3;
+  n4: @N4;
+  n5: @N5;
+  n6: @N6;
+  n7: @N7;
+  w: @W;
+  bg0: @BG0;
+  bg1: @BG1;
+  bg2: @BG2;
+  bg3: @BG3;
+
+  dark3: @DARK-3;
+  dark4: @DARK-4;
+
+  error6: @ERROR-6;
+  error3: @ERROR-3;
+  error2: @ERROR-2;
+  error1: @ERROR-1;
+  mc3: @M-C-3;
+  mc1: @M-C-1;
+  mc2: @M-C-2;
+  warning6: @WARNING-6;
+  warning3: @WARNING-3;
+  warning1: @WARNING-1;
+  warning2: @WARNING-2;
+  draftSpecialTextColor: @draft-special-text-color;
+
+  mo1: @M-O-1;
+  mo3: @chart-categorical-26-06;
+  mf1: @M-F-1;
+  mf2: @M-F-2;
+  mf3: @chart-categorical-26-10;
+  mb5: @M-B-5;
+  mb4: @M-B-4;
+  mb2: @M-B-2;
+}
+
+/* stylelint-enable */
+// 图表背景色 6% 透明度
+@chart-palette-bgcolor-0: rgba(56, 128, 255, 6%);
+@chart-palette-bgcolor-1: rgba(0, 74, 217, 6%);
+@chart-palette-bgcolor-2: rgba(0, 39, 177, 6%);
+@chart-palette-bgcolor-3: rgba(0, 27, 124, 6%);
+@chart-palette-bgcolor-4: rgba(0, 10, 101, 6%);
+@chart-palette-bgcolor-5: rgba(52, 0, 164, 6%);
+@chart-palette-bgcolor-6: rgba(72, 0, 225, 6%);
+@chart-palette-bgcolor-7: rgba(91, 33, 255, 6%);
+@chart-palette-bgcolor-8: rgba(37, 177, 255, 6%);
+@chart-palette-bgcolor-9: rgba(18, 212, 255, 6%);
+
+@chart-palette-color-0: rgba(56, 128, 255, 1);
+@chart-palette-color-8: rgba(37, 177, 255, 1);
+@chart-palette-color-9: rgba(18, 212, 255, 1);
+
+// 图表颜色库-7色
+@chart-categorical-7-01: #3880ff;
+@chart-categorical-7-02: #2dcca6;
+@chart-categorical-7-03: #ffbe3d;
+@chart-categorical-7-04: #b257d9;
+@chart-categorical-7-05: #8795b2;
+@chart-categorical-7-06: #33c9ea;
+@chart-categorical-7-07: #f540a6;
+
+// 图表颜色库-26色
+@chart-categorical-26-01: #3880ff;
+@chart-categorical-26-02: #b3d5ff;
+@chart-categorical-26-03: #2dcca6;
+@chart-categorical-26-04: #aaf2da;
+@chart-categorical-26-05: #f8b736;
+@chart-categorical-26-06: #ffedb3;
+@chart-categorical-26-07: #b257d9;
+@chart-categorical-26-08: #e2aef2;
+@chart-categorical-26-09: #707e9b;
+@chart-categorical-26-10: #becbe8;
+@chart-categorical-26-11: #33c9ea;
+@chart-categorical-26-12: #b3f9ff;
+@chart-categorical-26-13: #f540a6;
+@chart-categorical-26-14: #ffbddc;
+@chart-categorical-26-15: #5d56e8;
+@chart-categorical-26-16: #b9b0ff;
+@chart-categorical-26-17: #a1d834;
+@chart-categorical-26-18: #eeffb8;
+@chart-categorical-26-19: #3197eb;
+@chart-categorical-26-20: #b0e3ff;
+@chart-categorical-26-21: #f96037;
+@chart-categorical-26-22: #ffcbb3;
+@chart-categorical-26-23: #eaea33;
+@chart-categorical-26-24: #fff7b3;
+@chart-categorical-26-25: #f75c7d;
+@chart-categorical-26-26: #ffb0bc;
+
+@normal-color: #d9d9d9;
+@white: #fff;
+@black: #000;
+@btn-border-radius-base: 4px;

@@ -1,3 +1,4 @@
+export { default as STYLES_VARIABLES } from '@/styles/variables.less';
 // 路由常量
 export const ROUTES = {
   FORBIDDEN: '/forbidden',
