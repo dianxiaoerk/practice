@@ -64,7 +64,6 @@ module.exports = {
       },
       {
         test: /\.(css|less)$/,
-        exclude: /node_modules/,
         use: [
           {
             loader: isDEV ? 'style-loader' : MiniCssExtractPlugin.loader,
@@ -127,7 +126,6 @@ module.exports = {
       },
       {
         test: /\.(json|xlsx)$/,
-        exclude: /node_modules/,
         type: 'asset/source',
       },
     ],
