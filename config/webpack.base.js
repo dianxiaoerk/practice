@@ -109,10 +109,13 @@ module.exports = {
           {
             loader: 'less-loader',
             options: {
+              sourceMap: isDEV,
               lessOptions: {
                 javascriptEnabled: true,
                 math: 'always',
-                sourceMap: isDEV,
+                globalVars: {
+                  hack: `true; @import "${path.resolve(__dirname, '../src/styles/variables.less')}";`,
+                },
               },
             },
           },

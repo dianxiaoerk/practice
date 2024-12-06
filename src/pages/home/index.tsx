@@ -12,7 +12,7 @@ const Home: FC = () => {
   };
 
   return (
-    <div className={styles.box} style={{ color: STYLES_VARIABLES.b3 }}>
+    <div className={styles.box2} style={{ color: STYLES_VARIABLES.b3 }}>
       home
       <Button onClick={handleClick}>test</Button>
       <Outlet />

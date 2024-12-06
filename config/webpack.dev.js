@@ -15,7 +15,7 @@ module.exports = merge(baseConfig, {
       directory: './dist',
       watch: true, // 监听文件变化
     },
-    open: [publicPath],
+    open: false, // 禁用自动打开浏览器
     hot: 'only',
     port,
     client: {
