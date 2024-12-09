@@ -12,9 +12,9 @@
     "prepare": "husky install",
     "lint": "eslint src",
     "lint:fix": "eslint src --fix",
-    "i18n:excel": "tsx scripts/local/syncI18n.ts",
-    "i18n:sync": "tsx scripts/local/syncFromExcel.ts",
-    "i18n:translate": "tsx scripts/local/index.ts"
+    "i18n:excel": "tsx scripts/i18n/syncI18n.ts",
+    "i18n:sync": "tsx scripts/i18n/syncFromExcel.ts",
+    "i18n:translate": "tsx scripts/i18n/index.ts"
   },
   "keywords": [],
   "author": "",
