@@ -1,6 +1,7 @@
 import { useRouteFunc } from '@/routes';
 import { Button } from '@antd';
 import { FC } from 'react';
+import { renderContent } from './config';
 
 const TestId: FC = () => {
   const { goBack } = useRouteFunc();
@@ -8,6 +9,7 @@ const TestId: FC = () => {
   return (
     <div>
       sjfdfhdsffdsfgufgsdfyugfsyufgsdufsufigfsdu<Button onClick={() => goBack()}>回退</Button>
+      {renderContent()}
     </div>
   );
 };

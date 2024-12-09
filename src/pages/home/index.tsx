@@ -14,7 +14,7 @@ const Home: FC = () => {
   };
 
   return (
-    <div className={styles.box2} style={{ color: STYLES_VARIABLES.b3 }}>
+    <div className={styles.box} style={{ color: STYLES_VARIABLES.r3 }}>
       home
       <Button onClick={handleClick}>跳转到测试页面</Button>
       <AccessControl access={'showType'}>
