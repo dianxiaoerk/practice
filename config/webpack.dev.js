@@ -12,7 +12,7 @@ module.exports = merge(baseConfig, {
   devServer: {
     historyApiFallback: true,
     static: {
-      directory: './dist',
+      directory: path.resolve(__dirname, '../dist'),
       watch: true, // 监听文件变化
     },
     open: false, // 禁用自动打开浏览器

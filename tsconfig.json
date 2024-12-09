@@ -34,12 +34,10 @@
       "@types": ["src/types"]
     },
     "outDir": "./dist", // 指定编译输出文件的目录为 dist
-    "rootDir": "./src", // 指定编译的根目录为 src
+    "rootDir": ".", // 指定编译的根目录为 src
     "typeRoots": ["./node_modules/@types", "./src/types"] // 包括全局类型声明
   },
-  "include": [
-    "src/**/*" // 包含 src 目录及其所有子目录的文件
-  ],
+  "include": ["src/**/*", "scripts/**/*"],
   "exclude": [
     "node_modules", // 排除 node_modules 目录
     "dist" // 排除 dist 输出目录

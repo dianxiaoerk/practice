@@ -5,7 +5,7 @@ const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 const { DefinePlugin } = require('webpack');
 const dotenv = require('dotenv');
 
-// 加载环境变量
+// 加载默认的 .env 配置
 dotenv.config();
 
 // 获取环境变量

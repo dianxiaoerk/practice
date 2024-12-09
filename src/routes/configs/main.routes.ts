@@ -1,0 +1,56 @@
+import { RouteConfig } from '../types/route.types';
+import { HomeOutlined, InfoCircleOutlined } from '@ant-design/icons';
+
+export const mainRoutes: RouteConfig[] = [
+  {
+    id: 'home',
+    path: '/home',
+    name: 'Home',
+    access: 'canEnterHomePage',
+    meta: {
+      icon: HomeOutlined,
+      breadcrumb: '首页',
+    },
+    children: [
+      {
+        id: 'test',
+        path: 'test',
+        name: 'Test',
+        access: 'canViewTest',
+        meta: {
+          breadcrumb: '测试页面',
+        },
+        children: [
+          {
+            id: 'test-detail',
+            path: ':id',
+            name: 'Test Detail',
+            access: 'canViewTest',
+            meta: {
+              breadcrumb: '测试详情',
+            },
+          },
+          {
+            id: 'test-list',
+            path: '',
+            name: 'Test List',
+            access: 'canViewTest',
+            meta: {
+              breadcrumb: '测试列表',
+            },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'about',
+    path: '/about',
+    name: 'About',
+    access: 'canViewAbout',
+    meta: {
+      icon: InfoCircleOutlined,
+      breadcrumb: '关于',
+    },
+  },
+];

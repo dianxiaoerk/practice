@@ -1,58 +1,71 @@
 import { createBrowserRouter, Navigate, RouterProvider, RouteObject } from 'react-router-dom';
-import loadable, { LoadableComponent } from '@loadable/component';
-import routeList from './allRoutes';
-import { RouteConfig } from './allRoutes';
-import React from 'react';
-import { WithPermission } from '@/permissions/WithPermission';
-import { ROUTES } from '@/constants';
-
-export * from './utils';
+import React, { Suspense } from 'react';
+import routes from './configs';
+import { RouteConfig } from './types/route.types';
+import { AuthGuard } from './guards/auth.guard';
+import LoadingRoute from './components/LoadingRoute';
+import { generatePath, normalizeRoutePath } from './utils';
 
 // 动态加载页面组件
-const loadComponent = (path: string, parentPath: string = ''): LoadableComponent<any> => {
-  const pagePath = path.replace(/:(\w+)/g, '[$1]');
-  const pageUrl = `${parentPath}${pagePath}`;
+const loadComponent = (path: string, parentPath: string = '') => {
+  const fullPath = generatePath(parentPath, path);
+  const pagePath = normalizeRoutePath(fullPath);
 
-  return loadable(() =>
-    import(/* webpackPrefetch: true */ `../pages${pageUrl}`).catch((_e) => {
-      console.error(`Error loading component at: ../pages${pagePath}`);
+  return React.lazy(() =>
+    import(`../pages/${pagePath}`).catch(() => {
+      console.error(`Failed to load component for path: ${pagePath}`);
       return import('../pages/404');
     }),
   );
 };
 
-// 递归生成路由
-const generateRoutes = (routes: RouteConfig[], parentPath: string = ''): RouteObject[] =>
-  routes.map((route) => {
+// 生成路由配置
+const generateRoutes = (routeConfigs: RouteConfig[], parentPath: string = ''): RouteObject[] => {
+  return routeConfigs.map((route) => {
     const { path, redirect, children, access } = route;
+    const fullPath = generatePath(parentPath, path);
+
+    // 处理重定向
     if (redirect) {
       return {
-        path,
-        element: <Navigate to={redirect} />,
+        path: fullPath,
+        element: <Navigate to={redirect} replace />,
       };
     }
 
-    const fullPath = `${parentPath}${path}`;
-    const Component = React.createElement(loadComponent(path, parentPath));
+    // 加载组件
+    const Component = loadComponent(path, parentPath);
 
     return {
       path: fullPath,
       element: (
-        <WithPermission access={access} navigatePath={ROUTES.FORBIDDEN}>
-          {Component}
-        </WithPermission>
+        <AuthGuard access={access}>
+          <Suspense fallback={<LoadingRoute />}>
+            <Component />
+          </Suspense>
+        </AuthGuard>
       ),
-      children: children ? generateRoutes(children, fullPath === '/' ? '' : fullPath) : undefined,
+      ...(children && { children: generateRoutes(children, fullPath) }),
     };
   });
+};
 
-const routes = generateRoutes(routeList);
-const browserRouter = createBrowserRouter(routes, {
+const browserRoutes = generateRoutes(routes);
+const browserRouter = createBrowserRouter(browserRoutes, {
   basename: process.env.PUBLIC_PATH,
 });
 
-const AppRouter: React.FC = () => {
+const AppRouter = () => {
   return <RouterProvider router={browserRouter} />;
 };
 
+// 导出路由相关的工具函数
+export * from './utils';
+// 导出路由相关的 hooks
+export * from './hooks/useRouteMeta';
+// 导出路由相关的类型
+export * from './types/route.types';
+// 导出路由配置
+export { routes };
+// 导出路由组件
 export default AppRouter;

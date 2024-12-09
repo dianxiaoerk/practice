@@ -1,7 +1,10 @@
 export enum Permissions {
   /** HOME */
-  HOME_VIEW = 'app.home.view',
+  HOME_VIEW = 'home:view',
 
   /** ABOUT */
-  ABOUT_VIEW = 'app.about.view',
+  ABOUT_VIEW = 'about:view',
+
+  /** TEST */
+  TEST_VIEW = 'test:view',
 }
