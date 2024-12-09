@@ -35,7 +35,7 @@ BAIDU_TRANSLATE_SECRET=你的密钥
 
 ### 添加新语言支持
 
-1. 在 `src/appConfig.ts` 中添加新语言配置：
+1. 在 `src/constans/locale.ts` 中添加新语言配置：
 
 ```typescript
 // 1. 在 LocaleEnum 中添加新语言
@@ -90,4 +90,4 @@ npm run translate
 2. 翻译API有调用频率限制，脚本中已添加1秒延迟
 3. 建议在添加新语言后人工审核翻译结果
 4. 自动生成的语言文件位于 `src/locales/` 目录下
-5. 所有语言配置都集中在 `src/appConfig.ts` 中管理
+5. 所有语言配置都集中在 `src/constans/locale.ts` 中管理
