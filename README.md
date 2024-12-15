@@ -16,29 +16,23 @@ node@20
 
 ## 国际化配置
 
-项目使用 react-intl 进行国际化处理，并集成了百度翻译 API 进行自动翻译。
+本项目使用 react-intl 和 antd 的国际化方案，支持动态切换语言。
 
-### 环境配置
+### 当前支持的语言
 
-1. 创建 `.env.local` 文件（如果没有则创建），添加以下敏感配置：
+- 简体中文 (zh-CN)
+- 繁體中文 (zh-TW)
+- English (en-US)
+- 日本語 (ja-JP)
+- 한국어 (ko-KR)
 
-```bash
-# 百度翻译API配置
-# 在百度翻译开放平台申请：https://fanyi-api.baidu.com/
-BAIDU_TRANSLATE_APP_ID=你的APP_ID
-BAIDU_TRANSLATE_SECRET=你的密钥
-```
+### 添加新语言
 
-注意：`.env.local` 文件包含敏感信息，不会被提交到代码仓库。
+要添加新的语言支持，需要按以下步骤操作：
 
-2. `.env` 文件包含其他通用配置（端口、默认设置等），会随代码一起提交。
-
-### 添加新语言支持
-
-1. 在 `src/constans/locale.ts` 中添加新语言配置：
+1. 在 `src/constants/locale.ts` 中的 `LocaleEnum` 添加新语言：
 
 ```typescript
-// 1. 在 LocaleEnum 中添加新语言
 export enum LocaleEnum {
   ZH_CN = 'zh-CN',
   EN_US = 'en-US',
@@ -47,8 +41,11 @@ export enum LocaleEnum {
   // 添加新语言，例如法语：
   FR_FR = 'fr-FR',
 }
+```
 
-// 2. 在 LOCALE_CONFIG 中添加语言配置
+2. 在 `src/constants/locale.ts` 中的 `LOCALE_CONFIG` 添加语言配置：
+
+```typescript
 export const LOCALE_CONFIG: Record<LocaleEnum, LocaleConfig> = {
   // ... 现有配置
   [LocaleEnum.FR_FR]: {
@@ -61,10 +58,10 @@ export const LOCALE_CONFIG: Record<LocaleEnum, LocaleConfig> = {
 };
 ```
 
-2. 运行翻译命令生成新语言包：
+3. 运行翻译命令生成新语言包：
 
 ```bash
-npm run translate
+npm run i18n:translate
 ```
 
 这将自动：
@@ -86,8 +83,8 @@ npm run translate
 
 ### 注意事项
 
-1. 确保 `.env` 文件中配置了正确的百度翻译 API 密钥
+1. 确保 `.env.local` 文件中配置了正确的百度翻译 API 密钥
 2. 翻译API有调用频率限制，脚本中已添加1秒延迟
 3. 建议在添加新语言后人工审核翻译结果
 4. 自动生成的语言文件位于 `src/locales/` 目录下
-5. 所有语言配置都集中在 `src/constans/locale.ts` 中管理
+5. 所有语言配置都集中在 `src/constants/locale.ts` 中管理
