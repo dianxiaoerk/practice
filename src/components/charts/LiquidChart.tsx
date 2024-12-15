@@ -2,6 +2,7 @@ import { Card } from '@antd';
 import type { ComposeOption } from 'echarts/core';
 import type { TitleComponentOption } from 'echarts/components';
 import { useLiquidChart } from './hooks/useChart';
+import { CHART_STYLES } from './config';
 import 'echarts-liquidfill';
 
 interface LiquidOption {
@@ -48,7 +49,7 @@ const LiquidChart = () => {
 
   return (
     <Card title="项目进度">
-      <div ref={chartRef} style={{ height: '400px' }} />
+      <div ref={chartRef} style={CHART_STYLES.container} />
     </Card>
   );
 };

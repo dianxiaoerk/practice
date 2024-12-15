@@ -3,6 +3,8 @@ import { LocaleProvider } from './LocalProvider';
 import { AppProvider } from './AppProvaider';
 import { AntdProvider } from './AntdProvider';
 
+export * from './AntdProvider';
+
 interface RootProviderProps {
   children: React.ReactNode;
 }

@@ -2,15 +2,12 @@ import { Card } from '@antd';
 import type { ComposeOption } from 'echarts/core';
 import type { GaugeSeriesOption } from 'echarts/charts';
 import { useChart } from './hooks/useChart';
-import { CHART_CONTAINER_STYLE } from './constants';
+import { CHART_STYLES } from './config';
 
 const GaugeChart = () => {
   const option: ComposeOption<GaugeSeriesOption> = {
     title: {
       text: '仪表盘示例',
-    },
-    tooltip: {
-      formatter: '{a} <br/>{b} : {c}%',
     },
     series: [
       {
@@ -40,7 +37,7 @@ const GaugeChart = () => {
 
   return (
     <Card title="业务完成情况">
-      <div ref={chartRef} style={CHART_CONTAINER_STYLE} />
+      <div ref={chartRef} style={CHART_STYLES.container} />
     </Card>
   );
 };

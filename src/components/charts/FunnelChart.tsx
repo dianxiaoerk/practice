@@ -2,7 +2,8 @@ import { Card } from '@antd';
 import type { ComposeOption } from 'echarts/core';
 import type { FunnelSeriesOption } from 'echarts/charts';
 import { useChart } from './hooks/useChart';
-import { CHART_CONTAINER_STYLE } from './constants';
+
+import { CHART_STYLES } from './config';
 
 const FunnelChart = () => {
   const option: ComposeOption<FunnelSeriesOption> = {
@@ -15,16 +16,22 @@ const FunnelChart = () => {
       formatter: '{a} <br/>{b} : {c}%',
     },
     legend: {
+      type: 'scroll',
       data: ['展现', '点击', '访问', '咨询', '订单'],
-      top: '30',
+      bottom: 0,
+      left: 'center',
+      width: '80%',
+      pageButtonPosition: 'end',
+      padding: [5, 10],
+      itemGap: 20,
     },
     series: [
       {
         name: '转化率',
         type: 'funnel',
         left: '10%',
-        top: 60,
-        bottom: 60,
+        top: 30,
+        bottom: 40,
         width: '80%',
         min: 0,
         max: 100,
@@ -67,7 +74,7 @@ const FunnelChart = () => {
 
   return (
     <Card title="转化漏斗分析">
-      <div ref={chartRef} style={CHART_CONTAINER_STYLE} />
+      <div ref={chartRef} style={CHART_STYLES.container} />
     </Card>
   );
 };

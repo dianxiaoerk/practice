@@ -2,27 +2,23 @@ import { Card } from '@antd';
 import type { ComposeOption } from 'echarts/core';
 import type { PieSeriesOption } from 'echarts/charts';
 import { useChart } from './hooks/useChart';
-import { CHART_CONTAINER_STYLE } from './constants';
+import { CHART_STYLES } from './config';
 
 const PieChart = () => {
   const option: ComposeOption<PieSeriesOption> = {
+    xAxis: undefined,
+    yAxis: undefined,
     title: {
       text: '访问来源',
-      left: 'center',
-    },
-    tooltip: {
-      trigger: 'item',
-      formatter: '{a} <br/>{b} : {c} ({d}%)',
-    },
-    legend: {
-      orient: 'vertical',
-      left: 'left',
     },
     series: [
       {
         name: '访问来源',
         type: 'pie',
         radius: '50%',
+        center: ['50%', '45%'],
+        top: 30,
+        bottom: 40,
         data: [
           { value: 1048, name: '搜索引擎' },
           { value: 735, name: '直接访问' },
@@ -45,7 +41,7 @@ const PieChart = () => {
 
   return (
     <Card title="访问来源分布">
-      <div ref={chartRef} style={CHART_CONTAINER_STYLE} />
+      <div ref={chartRef} style={CHART_STYLES.container} />
     </Card>
   );
 };

@@ -2,7 +2,7 @@ import { Card } from '@antd';
 import type { ComposeOption } from 'echarts/core';
 import type { TreeSeriesOption } from 'echarts/charts';
 import { useChart } from './hooks/useChart';
-import { CHART_CONTAINER_STYLE } from './constants';
+import { CHART_STYLES } from './config';
 
 const TreeChart = () => {
   const data = {
@@ -51,20 +51,11 @@ const TreeChart = () => {
   const option: ComposeOption<TreeSeriesOption> = {
     title: {
       text: '技术栈树图',
-      left: 'center',
-    },
-    tooltip: {
-      trigger: 'item',
-      formatter: '{b}: {c}',
     },
     series: [
       {
         type: 'tree',
         data: [data],
-        top: '10%',
-        left: '8%',
-        bottom: '8%',
-        right: '8%',
         symbolSize: 7,
         label: {
           position: 'left',
@@ -92,7 +83,7 @@ const TreeChart = () => {
 
   return (
     <Card title="技术栈分布">
-      <div ref={chartRef} style={CHART_CONTAINER_STYLE} />
+      <div ref={chartRef} style={CHART_STYLES.container} />
     </Card>
   );
 };

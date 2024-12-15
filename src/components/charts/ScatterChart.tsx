@@ -1,7 +1,7 @@
 import { Card } from '@antd';
-import type { CallbackDataParams } from 'echarts/types/dist/shared';
+
 import { useScatterChart } from './hooks/useChart';
-import { CHART_CONTAINER_STYLE } from './constants';
+import { CHART_STYLES } from './config';
 
 interface ScatterDataItem {
   value: [number, number, number];
@@ -15,21 +15,6 @@ const ScatterChart = () => {
   const option = {
     title: {
       text: '散点图示例',
-    },
-    tooltip: {
-      trigger: 'item',
-      formatter: (params: CallbackDataParams) => {
-        if (!Array.isArray(params.value)) return '';
-        return `x: ${params.value[0]}<br/>y: ${params.value[1]}<br/>size: ${params.value[2]}`;
-      },
-    },
-    xAxis: {
-      type: 'value',
-      name: 'X轴',
-    },
-    yAxis: {
-      type: 'value',
-      name: 'Y轴',
     },
     series: [
       {
@@ -51,7 +36,7 @@ const ScatterChart = () => {
 
   return (
     <Card title="散点分布图">
-      <div ref={chartRef} style={CHART_CONTAINER_STYLE} />
+      <div ref={chartRef} style={CHART_STYLES.container} />
     </Card>
   );
 };

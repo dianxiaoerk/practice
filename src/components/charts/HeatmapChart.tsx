@@ -1,9 +1,8 @@
 import { Card } from '@antd';
 import type { ComposeOption } from 'echarts/core';
 import type { HeatmapSeriesOption } from 'echarts/charts';
-
 import { useChart } from './hooks/useChart';
-import { CHART_CONTAINER_STYLE } from './constants';
+import { CHART_STYLES } from './config';
 
 const HeatmapChart = () => {
   const hours = [
@@ -39,18 +38,6 @@ const HeatmapChart = () => {
   const option: ComposeOption<HeatmapSeriesOption> = {
     title: {
       text: '访问量热力图',
-      left: 'center',
-    },
-    tooltip: {
-      position: 'top',
-      formatter: (params: { value: number[] }) => {
-        if (!params?.value) return '';
-        const [hourIndex = 0, dayIndex = 0, value = 0] = params.value;
-        return `${days[dayIndex]} ${hours[hourIndex]}<br />访问量: ${value}`;
-      },
-    },
-    grid: {
-      top: '60px',
     },
     xAxis: {
       type: 'category',
@@ -96,7 +83,7 @@ const HeatmapChart = () => {
 
   return (
     <Card title="访问量热力分布">
-      <div ref={chartRef} style={CHART_CONTAINER_STYLE} />
+      <div ref={chartRef} style={CHART_STYLES.container} />
     </Card>
   );
 };

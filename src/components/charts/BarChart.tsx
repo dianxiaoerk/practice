@@ -1,29 +1,17 @@
 import { useState } from 'react';
-import { Card, Spin, message } from '@antd';
+import { Card, Spin, App } from '@antd';
 import type { ComposeOption } from 'echarts/core';
 import type { BarSeriesOption } from 'echarts/charts';
 import { useChart } from './hooks/useChart';
-import { CHART_CONTAINER_STYLE } from './constants';
+import { CHART_STYLES } from './config';
 
 const BarChart = () => {
   const [loading] = useState(false);
+  const { message } = App.useApp();
 
   const option: ComposeOption<BarSeriesOption> = {
     title: {
       text: '柱状图示例',
-    },
-    tooltip: {
-      trigger: 'axis',
-      axisPointer: {
-        type: 'shadow',
-      },
-    },
-    xAxis: {
-      type: 'category',
-      data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-    },
-    yAxis: {
-      type: 'value',
     },
     series: [
       {
@@ -45,7 +33,7 @@ const BarChart = () => {
   return (
     <Card title="基础柱状图">
       <Spin spinning={loading}>
-        <div ref={chartRef} style={CHART_CONTAINER_STYLE} />
+        <div ref={chartRef} style={CHART_STYLES.container} />
       </Spin>
     </Card>
   );

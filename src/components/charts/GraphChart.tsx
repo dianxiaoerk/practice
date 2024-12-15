@@ -2,7 +2,8 @@ import { Card } from '@antd';
 import type { ComposeOption } from 'echarts/core';
 import type { GraphSeriesOption } from 'echarts/charts';
 import { useChart } from './hooks/useChart';
-import { CHART_CONTAINER_STYLE } from './constants';
+
+import { CHART_STYLES } from './config';
 
 interface GraphNode {
   name: string;
@@ -25,7 +26,9 @@ const GraphChart = () => {
     tooltip: {},
     legend: {
       data: ['核心依赖', '开发依赖'],
-      top: 30,
+      bottom: 0,
+      left: 'center',
+      type: 'scroll',
     },
     animationDurationUpdate: 1500,
     animationEasingUpdate: 'quinticInOut' as const,
@@ -104,7 +107,7 @@ const GraphChart = () => {
 
   return (
     <Card title="依赖关系分析">
-      <div ref={chartRef} style={CHART_CONTAINER_STYLE} />
+      <div ref={chartRef} style={CHART_STYLES.container} />
     </Card>
   );
 };
