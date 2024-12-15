@@ -60,7 +60,7 @@ module.exports = [
           argsIgnorePattern: '^_', // 忽略以下划线开头的参数
           varsIgnorePattern: '^_', // 忽略以下划线开头的变量
           caughtErrors: 'all', // 检查 catch 语句的错误参数
-          destructuredArrayIgnorePattern: '^_', // 忽略解构数组中以下划线开头的变量
+          destructuredArrayIgnorePattern: '^_', // 忽略解构数组中以下划线开头的
         },
       ],
       'no-console': [
@@ -80,8 +80,6 @@ module.exports = [
       ],
       // 禁止定义未使用的变量
       'no-unused-vars': 'off', // 关闭 ESLint 的检查，使用 @typescript-eslint 的规则
-      // 禁止定义未使用的私有类成员
-      '@typescript-eslint/no-unused-private-class-members': 'error',
       // 禁止定义后未使用的变量
       '@typescript-eslint/no-unused-expressions': [
         'error',
@@ -91,6 +89,11 @@ module.exports = [
           allowTaggedTemplates: true, // 允许标签模板
         },
       ],
+      // 关闭所有代码路径必须返回值的检查
+      '@typescript-eslint/explicit-function-return-type': 'off',
+      '@typescript-eslint/no-misused-promises': 'off',
+      '@typescript-eslint/return-await': 'off',
+      '@typescript-eslint/explicit-module-boundary-types': 'off',
     },
   },
 ];

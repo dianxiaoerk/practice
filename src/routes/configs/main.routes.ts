@@ -1,5 +1,5 @@
 import { RouteConfig } from '../types/route.types';
-import { HomeOutlined, InfoCircleOutlined } from '@ant-design/icons';
+import { HomeOutlined, InfoCircleOutlined, AreaChartOutlined } from '@ant-design/icons';
 
 export const mainRoutes: RouteConfig[] = [
   {
@@ -51,6 +51,15 @@ export const mainRoutes: RouteConfig[] = [
     meta: {
       icon: InfoCircleOutlined,
       breadcrumb: '关于',
+    },
+  },
+  {
+    id: 'charts',
+    path: '/charts',
+    name: 'Charts',
+    meta: {
+      icon: AreaChartOutlined,
+      breadcrumb: '图表展示',
     },
   },
 ];

@@ -41,4 +41,8 @@ export const permissionRules: PermissionRules = {
       enabled: true,
     },
   },
+
+  canViewCharts: {
+    permission: Permissions.CHARTS_VIEW,
+  },
 };

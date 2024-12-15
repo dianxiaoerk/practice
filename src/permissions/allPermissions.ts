@@ -7,4 +7,7 @@ export enum Permissions {
 
   /** TEST */
   TEST_VIEW = 'test:view',
+
+  /** CHARTS */
+  CHARTS_VIEW = 'charts:view',
 }

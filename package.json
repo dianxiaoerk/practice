@@ -24,6 +24,8 @@
     "antd": "^5.22.2",
     "axios": "^1.7.9",
     "dayjs": "^1.11.13",
+    "echarts": "^5.5.1",
+    "echarts-liquidfill": "^3.1.0",
     "fast-json-stable-stringify": "^2.1.0",
     "lodash": "^4.17.21",
     "md5": "^2.3.0",
