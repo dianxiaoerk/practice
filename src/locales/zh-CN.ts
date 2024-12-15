@@ -17,5 +17,5 @@ export default {
   TEST2: '测试hahah',
   TEST3: '测试哈哈哈',
   TEST4: '这个应该怎么做呢？你说:哈哈哈哈“不行”',
-  WAITING_SEND_JUDGE: '“等待发送判断”{value}',
+  WAITING_SEND_JUDGE: '“等待发送判断”',
 };

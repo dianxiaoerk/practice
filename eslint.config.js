@@ -7,7 +7,7 @@ const globals = require('globals');
 
 module.exports = [
   {
-    ignores: ['node_modules/**', 'dist/**', 'scripts/**', 'src/excluded/**/*.{ts,tsx}'],
+    ignores: ['node_modules/**', 'dist/**', 'src/excluded/**/*.{ts,tsx}'],
   },
   {
     files: ['src/**/*.{ts,tsx}'],
