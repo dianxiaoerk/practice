@@ -16,6 +16,30 @@ const ScatterChart = () => {
     title: {
       text: '散点图示例',
     },
+    xAxis: {
+      type: 'value',
+      data: [],
+      splitLine: {
+        show: true,
+        lineStyle: {
+          type: 'dashed',
+        },
+      },
+      min: 0,
+      max: 100,
+    },
+    yAxis: {
+      type: 'value',
+      data: [],
+      splitLine: {
+        show: true,
+        lineStyle: {
+          type: 'dashed',
+        },
+      },
+      min: 0,
+      max: 100,
+    },
     series: [
       {
         type: 'scatter' as const,

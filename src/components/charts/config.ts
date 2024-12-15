@@ -3,6 +3,12 @@ export const BASE_CHART_CONFIG = {
   // 标题配置
   title: {
     left: 'center', // 标题水平居中
+    bottom: 0, // 将标题移到底部
+    borderWidth: 0, // 移除标题边框
+    textStyle: {
+      fontSize: 14,
+      fontWeight: 'normal',
+    },
   },
   // 提示框配置
   tooltip: {
@@ -17,40 +23,67 @@ export const BASE_CHART_CONFIG = {
     padding: [5, 10], // 内边距 [上下, 左右]
     itemGap: 20, // 图例项之间的间距
     pageButtonPosition: 'end', // 翻页按钮位置
+    pageIconColor: '#999', // 翻页按钮颜色
+    pageIconInactiveColor: '#ccc', // 禁用状态的翻页按钮颜色
+    pageIconSize: 15, // 翻页按钮大小
+    pageTextStyle: {
+      // 页码文字样式
+      color: '#666',
+    },
+    borderWidth: 0, // 移除边框
+    splitLine: {
+      // 移除分割线
+      show: false,
+    },
+    top: undefined, // 清除顶部位置
+    borderColor: 'transparent', // 边框颜色透明
+    borderType: 'solid', // 边框类型
+    backgroundColor: 'transparent', // 背景色透明
+    inactiveColor: '#ccc', // 图例关闭时的颜色
+    textStyle: {
+      // 图例文字样式
+      color: '#666',
+      fontSize: 12,
+    },
+    itemStyle: {
+      // 图例标记的样式
+      borderWidth: 0,
+    },
+    emphasis: {
+      // 图例高亮时的样式
+      borderWidth: 0,
+      borderColor: 'transparent',
+    },
   },
   // 网格配置
   grid: {
-    top: 60, // 距离容器上侧距离
+    top: 20, // 减少顶部间距
     bottom: 60, // 距离容器下侧距离
     left: '10%', // 距离容器左侧距离
     right: '10%', // 距离容器右侧距离
     containLabel: true, // 包含坐标轴标签
   },
-  // X轴配置 - 适用于折线图、柱状图等
-  xAxis: {
-    type: 'category', // 类目轴
-  },
-  // Y轴配置
-  yAxis: {
-    type: 'value', // 数值轴
-  },
+  // 移除默认的坐标轴配置
 } as const;
 
 // 图表容器样式配置
 export const CHART_STYLES = {
   // 容器样式
   container: {
-    height: '400px', // 固定高度
-    width: '100%', // 宽度占满
-    minHeight: '300px', // 最小高度
-    minWidth: '300px', // 最小宽度
-    transition: 'all 0.3s', // 过渡动画
+    height: '400px',
+    width: '100%',
+    minHeight: '300px',
+    minWidth: '300px',
+    transition: 'all 0.3s',
   },
-  // 系列通用样式
-  series: {
-    center: ['50%', '45%'], // 中心点位置 [水平位置, 垂直位置]
-    top: 30, // 上边距
-    bottom: 40, // 下边距
+  // Card 样式
+  card: {
+    '.ant-card-head': {
+      borderBottom: 'none', // 移除 Card 标题下方的分割线
+    },
+    '.ant-card-body': {
+      paddingTop: 0, // 减少顶部内边距
+    },
   },
 } as const;
 

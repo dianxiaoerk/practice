@@ -24,6 +24,16 @@ const FunnelChart = () => {
       pageButtonPosition: 'end',
       padding: [5, 10],
       itemGap: 20,
+      pageIconColor: '#999',
+      pageIconInactiveColor: '#ccc',
+      pageIconSize: 15,
+      pageTextStyle: {
+        color: '#666',
+      },
+      borderWidth: 0,
+      splitLine: {
+        show: false,
+      },
     },
     series: [
       {
