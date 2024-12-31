@@ -25,8 +25,9 @@ interface CacheItem {
 class PermissionCache {
   private cache = new Map<string, CacheItem>();
 
-  private generateKey(accessKey: string, params: any): string {
-    return `${accessKey}:${JSON.stringify(params)}`;
+  private generateKey(rule: PermissionRule, params: any): string {
+    const key = rule.permission ? rule.permission : rule.combine ? `combine:${rule.combine.permissions.join(',')}` : 'unknown';
+    return `${key}:${JSON.stringify(params)}`;
   }
 
   private isAsyncCondition(condition: any): boolean {
@@ -45,7 +46,7 @@ class PermissionCache {
 
     if (!config.enabled) return null;
 
-    const key = this.generateKey(rule.permission, params);
+    const key = this.generateKey(rule, params);
     const cached = this.cache.get(key);
 
     if (!cached) return null;
@@ -75,7 +76,7 @@ class PermissionCache {
 
     if (!config.enabled) return;
 
-    const key = this.generateKey(rule.permission, params);
+    const key = this.generateKey(rule, params);
     this.cache.set(key, {
       result,
       timestamp: Date.now(),
@@ -101,7 +102,7 @@ export const useAccess = () => {
   const { getQuery, getParams } = useRouteFunc();
   // 模拟用户权限数据
   // TODO: 这里应该从后端 API 获取实际的用户权限
-  const permissions = [Permissions.HOME_VIEW, Permissions.TEST_VIEW];
+  const permissions = [Permissions.HOME_VIEW];
   const isAdmin = false;
 
   /**
@@ -123,14 +124,43 @@ export const useAccess = () => {
     () =>
       _.memoize(
         async (rule: PermissionRule, params?: BasePermissionParams): Promise<boolean> => {
-          // 首先检查基础权限
-          if (!hasPermission(rule.permission)) {
+          // 如果是管理员，直接通过所有权限检查
+          if (isAdmin) return true;
+
+          // 处理组合权限
+          if (rule.combine) {
+            // 检查每个子权限
+            const results = await Promise.all(
+              rule.combine.permissions.map(async (permKey) => {
+                // 获取子权限规则
+                const permRule = permissionRules[permKey];
+                if (!permRule) {
+                  console.warn(`Permission rule not found: ${permKey}`);
+                  return false;
+                }
+                // 递归检查子权限
+                return checkRule(permRule, params);
+              }),
+            );
+
+            // 获取检查模式，默认为 ALL（需要满足所有权限）
+            const mode = rule.combine.mode ?? PermissionCheckMode.ALL;
+
+            // 根据模式返回结果：
+            // - ALL 模式：所有子权限都必须为 true
+            // - ANY 模式：任意一个子权限为 true 即可
+            return mode === PermissionCheckMode.ALL ? results.every(Boolean) : results.some(Boolean);
+          }
+
+          // 处理基础权限
+          // 如果指定了权限标识，先检查用户是否拥有该权限
+          if (rule.permission && !hasPermission(rule.permission)) {
             return false;
           }
 
           const { condition } = rule;
 
-          // 如果没有额外条件，只要有权限就通过
+          // 如果没有额外条件，只要基础权限检查通过就可以
           if (!condition) {
             return true;
           }
@@ -140,21 +170,29 @@ export const useAccess = () => {
             return condition;
           }
 
-          // 处理函数条件
+          // 处理函数条件（同步或异步）
           if (typeof condition === 'function') {
-            const result = condition({
+            // 构建条件函数的参数
+            const conditionParams = {
               query: getQuery(),
               params: getParams(),
               ...params,
-            });
+            };
+
+            // 执行条件函数并处理异步结果
+            const result = condition(conditionParams);
             return result instanceof Promise ? await result : result;
           }
 
           return false;
         },
-        (rule, params) => `${rule.permission}:${JSON.stringify(params)}`,
+        // 生成缓存键：
+        // - 对于组合权限，使用所有子权限名称
+        // - 对于基础权限，使用权限标识
+        (rule, params) =>
+          rule.combine ? `combine:${rule.combine.permissions.join(',')}:${JSON.stringify(params)}` : `${rule.permission}:${JSON.stringify(params)}`,
       ),
-    [getQuery, getParams, hasPermission],
+    [getQuery, getParams, hasPermission, isAdmin],
   );
 
   return useMemo(() => {

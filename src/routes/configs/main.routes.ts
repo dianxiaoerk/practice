@@ -62,4 +62,13 @@ export const mainRoutes: RouteConfig[] = [
       breadcrumb: '图表展示',
     },
   },
+  {
+    id: 'richText',
+    path: '/rich-text',
+    name: 'RichText',
+    meta: {
+      icon: AreaChartOutlined,
+      breadcrumb: '富文本编辑器',
+    },
+  },
 ];

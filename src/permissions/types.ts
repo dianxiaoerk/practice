@@ -38,8 +38,8 @@ export type AsyncCondition = (params: BasePermissionParams) => Promise<boolean>;
  * 权限规则定义
  */
 export interface PermissionRule {
-  /** 权限标识 */
-  permission: Permissions;
+  /** 权限标识，如果是组合权限，可以为空 */
+  permission?: Permissions;
   /** 权限名称 */
   name?: string;
   /** 权限描述 */
@@ -48,6 +48,13 @@ export interface PermissionRule {
   condition?: SyncCondition | AsyncCondition;
   /** 缓存配置 */
   cache?: CacheConfig;
+  /** 组合权限配置 */
+  combine?: {
+    /** 权限列表 */
+    permissions: string[];
+    /** 检查模式：满足所有或满足任一，默认为 ALL */
+    mode?: PermissionCheckMode;
+  };
 }
 
 /**

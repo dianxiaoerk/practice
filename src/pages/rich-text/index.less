@@ -1,0 +1,21 @@
+.richTextWrapper {
+  display: grid;
+  grid-template-columns: 240px auto 240px;
+  height: 500px;
+  background: #fff;
+  margin: 20px;
+  border-radius: 8px;
+  overflow: hidden;
+
+  & > div {
+    border: 1px solid #eee; /* 默认边框 */
+    padding: 16px;
+
+    &:first-child {
+      border-right: none; /* 去除左侧边框 */
+    }
+    &:last-child {
+      border-left: none;
+    }
+  }
+}
