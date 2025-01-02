@@ -19,8 +19,9 @@ declare module '*.gif' {
 }
 
 declare module '*.svg' {
-  const value: string;
-  export default value;
+  import * as React from 'react';
+  const content: React.FC<React.SVGProps<SVGSVGElement>>;
+  export default content;
 }
 
 declare module '*.less' {
