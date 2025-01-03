@@ -3,16 +3,20 @@ import styles from './index.less';
 import { LinkPropertiesModal } from './components/LinkPropertiesModal';
 import { useRef } from 'react';
 import { Form } from '@antd';
+import { RichTextProvider, useRichText } from './context';
 
-const RichText = () => {
+const RichTextForm = () => {
   // const [content, setContent] = useState({ text: '', html: '' });
   const richTextRef = useRef<RichTextInputInstance>(null);
   const [form] = Form.useForm();
+  const { setActionData } = useRichText();
 
   return (
     <Form
       form={form}
-      initialValues={{ content: { templateParams: { content: '23423{{_link_1}}' }, paramsDescription: { _link_1: { frontName: 'hahahhehehhe' } } } }}
+      initialValues={{
+        content: { templateParams: { content: '23423{{_link_1}}' }, paramsDescription: { _link_1: { frontName: 'hahahhehehhe' } } },
+      }}
     >
       <Form.Item noStyle shouldUpdate>
         {(form) => {
@@ -63,6 +67,12 @@ const RichText = () => {
                         },
                       ]);
                     }}
+                    onParamClick={(data) => {
+                      setActionData({
+                        type: 'link',
+                        ...data,
+                      });
+                    }}
                   />
                 </Form.Item>
               </div>
@@ -75,6 +85,14 @@ const RichText = () => {
         }}
       </Form.Item>
     </Form>
+  );
+};
+
+const RichText = () => {
+  return (
+    <RichTextProvider>
+      <RichTextForm />
+    </RichTextProvider>
   );
 };
 

@@ -1,7 +1,7 @@
 import { useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { createCustomRichNode } from './customNode';
-import ParamItem from './customNode/ParamItem';
+import { createParamItemWithClick } from './customNode/ParamItem';
 import { transformContentToHtml, transformHtmlToContent } from './utils';
 import Placeholder from '@tiptap/extension-placeholder';
 
@@ -9,12 +9,6 @@ import Placeholder from '@tiptap/extension-placeholder';
 export const CUSTOM_NODE_TYPES = {
   PARAM_ITEM: 'PARAM_ITEM',
 } as const;
-
-/** 创建参数节点 */
-const PARAM_ITEM = createCustomRichNode({
-  name: CUSTOM_NODE_TYPES.PARAM_ITEM,
-  component: ParamItem,
-});
 
 /** 插入参数的选项 */
 export type InsertParamsOptions = {
@@ -38,6 +32,13 @@ export type UseEditorConfigProps = {
   extraData?: Record<string, any>;
   /** 富文本变化回调 */
   onRichTextChange?: (options: InsertParamsOptions) => void;
+  /** 参数点击回调 */
+  onParamClick?: (data: {
+    content: string;
+    name: string;
+    extraData: Record<string, any>;
+    updateAttributes: (attrs: Record<string, any>) => void;
+  }) => void;
 };
 
 /**
@@ -45,7 +46,13 @@ export type UseEditorConfigProps = {
  * @param props 编辑器配置
  * @returns 编辑器实例和插入参数方法
  */
-export const useEditorConfig = ({ onChange, value, extraData = {}, onRichTextChange }: UseEditorConfigProps) => {
+export const useEditorConfig = ({ onChange, value, extraData = {}, onRichTextChange, onParamClick }: UseEditorConfigProps) => {
+  // 创建参数节点
+  const PARAM_ITEM = createCustomRichNode({
+    name: CUSTOM_NODE_TYPES.PARAM_ITEM,
+    component: createParamItemWithClick(onParamClick),
+  });
+
   const editor = useEditor({
     extensions: [StarterKit, PARAM_ITEM, Placeholder.configure({ placeholder: '请输入内容' })],
     content: value ? transformContentToHtml(value, extraData, CUSTOM_NODE_TYPES.PARAM_ITEM) : '',
