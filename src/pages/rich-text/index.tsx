@@ -10,10 +10,14 @@ const RichText = () => {
   const [form] = Form.useForm();
 
   return (
-    <Form form={form}>
+    <Form
+      form={form}
+      initialValues={{ content: { templateParams: { content: '23423{{_link_1}}' }, paramsDescription: { _link_1: { frontName: 'hahahhehehhe' } } } }}
+    >
       <Form.Item noStyle shouldUpdate>
         {(form) => {
           const content = form.getFieldValue('content') || {};
+          const html = form.getFieldValue('html') || '';
           // eslint-disable-next-line no-console
           console.log(content, 'content');
           const { templateParams = { content: '' }, paramsDescription = {} } = content;
@@ -27,12 +31,24 @@ const RichText = () => {
                 <h4>保存的值：{templateParams?.content}</h4>
                 {/* <pre style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-all' }}>{content.html}</pre> */}
                 <h4>paramsDescription：{JSON.stringify(paramsDescription)}</h4>
+                <h4>html:{html}</h4>
               </div>
               <div>
                 <Form.Item name={['content', 'templateParams', 'content']} label="富文本">
                   <RichTextInput
                     ref={richTextRef}
-                    onRichTextChange={({ extraData }) => {
+                    extraData={paramsDescription}
+                    onRichTextChange={({ extraData, html }) => {
+                      if (!extraData) {
+                        form.setFields([
+                          {
+                            name: 'html',
+                            value: html,
+                          },
+                        ]);
+
+                        return;
+                      }
                       form.setFields([
                         {
                           name: ['content', 'paramsDescription'],
@@ -40,6 +56,10 @@ const RichText = () => {
                             ...paramsDescription,
                             ...extraData,
                           },
+                        },
+                        {
+                          name: 'html',
+                          value: html,
                         },
                       ]);
                     }}

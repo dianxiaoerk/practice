@@ -2,64 +2,101 @@ import { useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { createCustomRichNode } from './customNode';
 import ParamItem from './customNode/ParamItem';
-import { parseHTMLToText } from './utils';
+import { transformContentToHtml, transformHtmlToContent } from './utils';
 import Placeholder from '@tiptap/extension-placeholder';
 
+/** 自定义节点类型 */
+export const CUSTOM_NODE_TYPES = {
+  PARAM_ITEM: 'PARAM_ITEM',
+} as const;
+
+/** 创建参数节点 */
 const PARAM_ITEM = createCustomRichNode({
-  name: 'PARAM_ITEM',
+  name: CUSTOM_NODE_TYPES.PARAM_ITEM,
   component: ParamItem,
 });
 
-type insertParamsOptions = {
-  name: string;
-  value: string;
-  extraData?: Record<string, any>;
-};
-
-export type UseEditorConfigProps = {
-  onChange?: (value: string) => void;
+/** 插入参数的选项 */
+export type InsertParamsOptions = {
+  /** 参数显示名称 */
+  name?: string;
+  /** 参数值 */
   value?: string;
-  onRichTextChange?: (options: insertParamsOptions) => void;
+  /** 额外数据 */
+  extraData?: Record<string, any>;
+  /** html结构 */
+  html?: string;
 };
 
-export const useEditorConfig = ({ onChange, value, onRichTextChange }: UseEditorConfigProps) => {
+/** 编辑器配置 Props */
+export type UseEditorConfigProps = {
+  /** 内容变化回调 */
+  onChange?: (value: string) => void;
+  /** 初始内容 */
+  value?: string;
+  /** 额外数据 */
+  extraData?: Record<string, any>;
+  /** 富文本变化回调 */
+  onRichTextChange?: (options: InsertParamsOptions) => void;
+};
+
+/**
+ * 富文本编辑器配置 Hook
+ * @param props 编辑器配置
+ * @returns 编辑器实例和插入参数方法
+ */
+export const useEditorConfig = ({ onChange, value, extraData = {}, onRichTextChange }: UseEditorConfigProps) => {
   const editor = useEditor({
     extensions: [StarterKit, PARAM_ITEM, Placeholder.configure({ placeholder: '请输入内容' })],
-    content: value,
+    content: value ? transformContentToHtml(value, extraData, CUSTOM_NODE_TYPES.PARAM_ITEM) : '',
     onUpdate: ({ editor }) => {
-      const text = parseHTMLToText(editor.getHTML());
-      // eslint-disable-next-line no-console
-      console.log(text, 'text');
-      onChange?.(text);
+      try {
+        const html = editor.getHTML();
+        const text = transformHtmlToContent(html);
+        onChange?.(text);
+        onRichTextChange?.({ html });
+      } catch (error) {
+        console.error('编辑器内容更新失败:', error);
+      }
     },
   });
 
-  const insertParams = (options: insertParamsOptions) => {
+  const insertParams = (options: InsertParamsOptions) => {
     const { name, value, extraData } = options;
-    if (!editor) return;
-    if (!name || !value) {
-      console.error('insertParams 缺少必要参数');
+
+    // 参数校验
+    if (!editor) {
+      console.error('编辑器未初始化');
+      return;
+    }
+    if (!name?.trim() || !value?.trim()) {
+      console.error('insertParams 缺少必要参数: name 和 value 不能为空');
       return;
     }
 
-    editor
-      .chain()
-      .focus()
-      .insertContent({
-        type: 'PARAM_ITEM',
-        attrs: {
-          content: value,
-          name,
-          ['extra-data']: extraData || {},
-          other: {},
-        },
-      })
-      .focus()
-      .run();
-    // eslint-disable-next-line no-console
-    console.log(editor.getHTML(), 'html');
-    onChange?.(parseHTMLToText(editor.getHTML()));
-    onRichTextChange?.({ name, value, extraData });
+    try {
+      editor
+        .chain()
+        .focus()
+        .insertContent({
+          type: CUSTOM_NODE_TYPES.PARAM_ITEM,
+          attrs: {
+            content: value,
+            name,
+            ['extra-data']: extraData || {},
+            other: {},
+          },
+        })
+        .focus()
+        .run();
+
+      const html = editor.getHTML();
+      const text = transformHtmlToContent(html);
+      onChange?.(text);
+      onRichTextChange?.({ ...options, html });
+    } catch (error) {
+      console.error('插入参数失败:', error);
+    }
   };
 
   return {

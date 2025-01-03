@@ -1,47 +1,81 @@
+// 解析HTML为纯文本
 export const parseHTMLToText = (html: string): string => {
   if (!html) return '';
-  // 自定义解析逻辑，提取纯文本和自定义标签内容
   const div = document.createElement('div');
   div.innerHTML = html;
-  const customText = Array.from(div.childNodes)
-    .map((node) => {
-      if (node.nodeType === Node.TEXT_NODE) {
-        return node.textContent; // 纯文本节点
-      } else if (node.nodeType === Node.ELEMENT_NODE) {
-        const element = node as HTMLElement;
-        if (element.tagName === 'SPAN' && element.getAttribute('data-custom-tag')) {
-          return `${element.textContent}`; // 处理自定义标签
-        }
-        return element.textContent;
-      }
-      return '';
-    })
-    .join('');
-
-  return customText;
+  return div.textContent || div.innerText || '';
 };
 
-/***
- * 替换 HTML 内容中的指定值
- * @param html - HTML 字符串
- * @param targetValue - 要替换的值
- * @param newContent - 新的内容
- * @returns 替换后的 HTML 字符串
- */
-export const replaceSpanContent = (html: string, targetValue: string, newContent: string) => {
-  if (!html || !targetValue || !newContent) {
-    console.error('缺少必要参数');
-    return html;
-  }
+// 将文本中的变量占位符转换为自定义节点
+export const transformContentToHtml = (content: string, paramsDescription: Record<string, any> = {}, nodeType: string = 'PARAM_ITEM'): string => {
+  if (!content) return '';
 
-  // 正则表达式匹配带有指定 submit-value 的 <span> 标签
-  const regex = new RegExp(`<span([^>]*\\bsubmit-value="${targetValue}"[^>]*)>(.*?)</span>`, 'g');
+  // 匹配 {{xxx}} 格式的变量
+  const regex = /{{([^}]+)}}/g;
+  let lastIndex = 0;
+  let result = '<p>';
 
-  // 替换匹配到的内容
-  const updatedHtml = html.replace(regex, (_, attrs) => {
-    // 保留原始的属性部分 (attrs)，替换内容部分为 newContent
-    return `<span${attrs}>${newContent}</span>`;
+  // 处理每个匹配项
+  content.replace(regex, (match, key, offset) => {
+    // 添加匹配项之前的普通文本
+    result += content.slice(lastIndex, offset);
+
+    // 添加自定义节点
+    const paramInfo = paramsDescription[key];
+    if (paramInfo) {
+      result += `<span data-custom-tag data-type="${nodeType}" content="${match}" name="${paramInfo.frontName}"></span>`;
+    } else {
+      result += match;
+    }
+
+    lastIndex = offset + match.length;
+    return match;
   });
 
-  return updatedHtml;
+  // 添加最后一段普通文本
+  result += content.slice(lastIndex);
+  result += '</p>';
+
+  return result;
+};
+
+// 将编辑器内容转换为保存格式（纯文本）
+export const transformHtmlToContent = (html: string): string => {
+  const div = document.createElement('div');
+  div.innerHTML = html;
+
+  // 找到所有自定义节点
+  const customNodes = div.querySelectorAll('span[data-custom-tag]');
+
+  // 替换回变量占位符
+  customNodes.forEach((node) => {
+    const content = node.getAttribute('content');
+    if (content) {
+      node.replaceWith(content);
+    }
+  });
+
+  // 获取纯文本内容
+  const text = div.textContent || div.innerText || '';
+
+  // 清理多余的空白字符
+  return text.replace(/\s+/g, ' ').trim();
+};
+
+// 从HTML中提取所有变量
+export const extractVariablesFromHtml = (html: string | undefined): string[] => {
+  if (!html) return [];
+
+  const regex = /{{([^}]+)}}/g;
+  const variables: string[] = [];
+  let match;
+
+  while ((match = regex.exec(html)) !== null) {
+    if (match[1]) {
+      // 确保捕获组存在
+      variables.push(match[1]);
+    }
+  }
+
+  return variables;
 };
