@@ -79,3 +79,14 @@ export const extractVariablesFromHtml = (html: string | undefined): string[] => 
 
   return variables;
 };
+
+/**
+ * 将模板文本中的变量替换为对应的显示值
+ * 例如: "hello {{_link_1}}" => "hello %{linkName}%"
+ */
+export const transformTemplateText = (text: string, paramsDescription: Record<string, any>) => {
+  return text.replace(/\{\{([^}]+)\}\}/g, (match, key) => {
+    const param = paramsDescription[key];
+    return param ? `%{${param.frontName}}%` : match;
+  });
+};

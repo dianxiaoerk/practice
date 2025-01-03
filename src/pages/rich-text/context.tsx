@@ -1,13 +1,18 @@
 import React, { createContext, useContext, useState } from 'react';
 
+export type RichTextAction = 'link' | 'param';
+
 export type RichTextData = {
+  type: RichTextAction;
+  name?: string;
+  content?: string;
+  extraData?: Record<string, any>;
   updateAttributes?: (data: Record<string, any>) => void;
-  [key: string]: any;
 };
 
 type RichTextContextType = {
   actionData: RichTextData | null;
-  setActionData: (data: RichTextData) => void;
+  setActionData: (data: RichTextData | null) => void;
 };
 
 const RichTextContext = createContext<RichTextContextType | null>(null);
