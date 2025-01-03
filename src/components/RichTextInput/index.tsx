@@ -1,7 +1,16 @@
 import { EditorContent } from '@tiptap/react';
 import styles from './index.less';
-import React, { useImperativeHandle } from 'react';
+import React, { useEffect, useImperativeHandle, useRef } from 'react';
 import { useEditorConfig, UseEditorConfigProps, InsertParamsOptions } from './config';
+import { useRichText } from './context';
+import classNames from 'classnames';
+
+enum LineMode {
+  /** 单行 */
+  SINGLE = 'SINGLE',
+  /** 多行 */
+  MULTI = 'MULTI',
+}
 
 type RichTextInputProps = UseEditorConfigProps & {
   /** 参数点击回调 */
@@ -12,6 +21,8 @@ type RichTextInputProps = UseEditorConfigProps & {
     /** 更新节点属性的方法 */
     updateAttributes: (attrs: Record<string, any>) => void;
   }) => void;
+  /** 编辑器模式 */
+  lineMode?: LineMode;
 };
 
 /** 富文本编辑器实例接口 */
@@ -25,7 +36,9 @@ export type RichTextInputInstance = {
  * 支持插入自定义参数节点，并在保存时转换为纯文本格式
  */
 export const RichTextInput = React.forwardRef<RichTextInputInstance, RichTextInputProps>(
-  ({ onChange, value, extraData, onRichTextChange, onParamClick }, ref) => {
+  ({ onChange, value, extraData, onRichTextChange, onParamClick, lineMode = LineMode.SINGLE }, ref) => {
+    const instance = useRef<RichTextInputInstance>();
+    const { setActiveEditor } = useRichText();
     const { editor, insertParams } = useEditorConfig({
       onChange,
       value,
@@ -34,13 +47,30 @@ export const RichTextInput = React.forwardRef<RichTextInputInstance, RichTextInp
       onParamClick,
     });
 
-    useImperativeHandle(ref, () => ({
-      insertParams,
-    }));
+    useEffect(() => {
+      if (editor) {
+        editor.on('focus', () => {
+          setActiveEditor(instance.current!);
+        });
+      }
+    }, [editor, setActiveEditor]);
+
+    useImperativeHandle(ref, () => {
+      const instanceValue = {
+        insertParams,
+      };
+      instance.current = instanceValue;
+      return instanceValue;
+    }, [insertParams]);
 
     return (
       <div>
-        <EditorContent editor={editor} className={styles.tiptapEditor} />
+        <EditorContent
+          editor={editor}
+          className={classNames(styles.tiptapEditor, {
+            [styles.single as string]: lineMode === LineMode.SINGLE,
+          })}
+        />
       </div>
     );
   },

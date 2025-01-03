@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState } from 'react';
+import { RichTextInputInstance } from '@/components/RichTextInput';
 
 export type RichTextAction = 'link' | 'param';
 
@@ -13,14 +14,28 @@ export type RichTextData = {
 type RichTextContextType = {
   actionData: RichTextData | null;
   setActionData: (data: RichTextData | null) => void;
+  activeEditor: RichTextInputInstance | null;
+  setActiveEditor: (editor: RichTextInputInstance | null) => void;
 };
 
 const RichTextContext = createContext<RichTextContextType | null>(null);
 
 export const RichTextProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [actionData, setActionData] = useState<RichTextData | null>(null);
+  const [activeEditor, setActiveEditor] = useState<RichTextInputInstance | null>(null);
 
-  return <RichTextContext.Provider value={{ actionData, setActionData }}>{children}</RichTextContext.Provider>;
+  return (
+    <RichTextContext.Provider
+      value={{
+        actionData,
+        setActionData,
+        activeEditor,
+        setActiveEditor,
+      }}
+    >
+      {children}
+    </RichTextContext.Provider>
+  );
 };
 
 export const useRichText = () => {
