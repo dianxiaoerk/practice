@@ -9,11 +9,11 @@ const ParamItem = React.forwardRef<HTMLSpanElement, NodeViewProps>(
     },
     ref,
   ) => {
-    const { content = '默认内容', submitValue } = node.attrs;
+    const { name = '默认内容', value } = node.attrs;
     return (
-      <NodeViewWrapper as="span" className={'param-item'} ref={ref} data-submit-value={submitValue}>
+      <NodeViewWrapper as="span" className={'param-item'} ref={ref} value={value}>
         <ObjectIcon />
-        {content}
+        {name}
       </NodeViewWrapper>
     );
   },

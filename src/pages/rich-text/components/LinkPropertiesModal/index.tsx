@@ -1,10 +1,14 @@
 import { ModalForm } from '@/components/ModalForm';
 import { RichTextInputInstance } from '@/components/RichTextInput';
 import { Form, Input, Tag } from '@antd';
+import useFormInstance from 'antd/es/form/hooks/useFormInstance';
 import { FC, RefObject, useState } from 'react';
+import { generateNextLinkKey } from '../../config';
 
 export const LinkPropertiesModal: FC<{ richTextRef: RefObject<RichTextInputInstance> }> = ({ richTextRef }) => {
   const [visible, setVisible] = useState(false);
+  const form = useFormInstance();
+
   return (
     <>
       <Tag onClick={() => setVisible(true)}>自定义链接</Tag>
@@ -12,11 +16,16 @@ export const LinkPropertiesModal: FC<{ richTextRef: RefObject<RichTextInputInsta
         open={visible}
         onCancel={() => setVisible(false)}
         onOk={async (data) => {
-          richTextRef?.current?.insertParams({ name: data.link, value: `{{_link_.1}}` });
-          return new Promise((resolve) => {
-            setTimeout(() => {
-              resolve();
-            }, 1);
+          const { paramsDescription } = form.getFieldValue('content') || {};
+          const linkName = generateNextLinkKey(paramsDescription);
+          richTextRef?.current?.insertParams({
+            name: data.link,
+            value: `{{${linkName}}}`,
+            extraData: {
+              [linkName]: {
+                frontName: data.link,
+              },
+            },
           });
         }}
       >

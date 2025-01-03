@@ -23,9 +23,10 @@ export const createCustomRichNode = ({ name = 'custom', atom = true, component }
 
     addAttributes() {
       return {
-        content: {
-          default: '默认文字',
-        },
+        content: '',
+        name: '',
+        ['extra-data']: {},
+        other: {},
       };
     },
 

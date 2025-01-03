@@ -1,16 +1,7 @@
-import { EditorContent, useEditor } from '@tiptap/react';
-import StarterKit from '@tiptap/starter-kit';
+import { EditorContent } from '@tiptap/react';
 import styles from './index.less';
-import { createCustomRichNode } from './customNode';
-import ParamItem from './customNode/ParamItem';
-import Placeholder from '@tiptap/extension-placeholder';
-import { parseHTMLToText } from './utils';
 import React, { useImperativeHandle } from 'react';
-
-const PARAM_ITEM = createCustomRichNode({
-  name: 'PARAM_ITEM',
-  component: ParamItem,
-});
+import { useEditorConfig, UseEditorConfigProps } from './config';
 
 type insertParamsOptions = {
   name: string;
@@ -18,69 +9,15 @@ type insertParamsOptions = {
   extraData?: Record<string, any>;
 };
 
-type RichTextInputProps = {
-  value?: string;
-  onChange?: (value: string) => void;
-  onRichTextChange?: (options: insertParamsOptions) => void;
-};
-
+type RichTextInputProps = UseEditorConfigProps;
 export type RichTextInputInstance = {
   insertParams: (options: insertParamsOptions) => void;
 };
 
-export const RichTextInput = React.forwardRef<RichTextInputInstance, RichTextInputProps>(({ onChange, value }, ref) => {
-  const editor = useEditor({
-    extensions: [StarterKit, PARAM_ITEM, Placeholder.configure({ placeholder: '请输入内容' })],
-    content: value,
-    onUpdate: ({ editor }) => {
-      const text = parseHTMLToText(editor);
-      // eslint-disable-next-line no-console
-      console.log(text, 'text');
-      onChange?.(text);
-    },
-  });
-  // eslint-disable-next-line no-console
-  console.log(value, 'value');
-  // const insertCustomTag = () => {
-  //   if (editor) {
-  //     editor.commands.insertContent({
-  //       type: 'PARAM_ITEM',
-  //       attrs: {
-  //         content: '自定义节点内容',
-  //       },
-  //     });
-  //   }
-  // };
-
-  const insertParams = (options: insertParamsOptions) => {
-    const { name, value, extraData } = options;
-    if (!editor) return;
-    if (!name || !value) {
-      console.error('insertParams 缺少必要参数');
-      return;
-    }
-
-    editor
-      .chain()
-      .focus()
-      .insertContent({
-        type: 'PARAM_ITEM',
-        attrs: {
-          content: name,
-          submitValue: value,
-          extraData: extraData || {},
-        },
-      })
-      .focus()
-      .run();
-    // eslint-disable-next-line no-console
-    console.log(editor.getHTML(), 'html');
-    onChange?.(parseHTMLToText(editor));
-  };
-
+export const RichTextInput = React.forwardRef<RichTextInputInstance, RichTextInputProps>(({ onChange, value, onRichTextChange }, ref) => {
+  const { editor, insertParams } = useEditorConfig({ onChange, value, onRichTextChange });
   useImperativeHandle(ref, () => {
     return {
-      // insertCustomTag,
       insertParams,
     };
   });
