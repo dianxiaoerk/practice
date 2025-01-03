@@ -1,8 +1,9 @@
 import { ModalForm } from '@/components/ModalForm';
+import { RichTextInputInstance } from '@/components/RichTextInput';
 import { Form, Input, Tag } from '@antd';
-import { FC, useState } from 'react';
+import { FC, RefObject, useState } from 'react';
 
-export const LinkPropertiesModal: FC = () => {
+export const LinkPropertiesModal: FC<{ richTextRef: RefObject<RichTextInputInstance> }> = ({ richTextRef }) => {
   const [visible, setVisible] = useState(false);
   return (
     <>
@@ -11,12 +12,11 @@ export const LinkPropertiesModal: FC = () => {
         open={visible}
         onCancel={() => setVisible(false)}
         onOk={async (data) => {
-          // eslint-disable-next-line no-console
-          console.log(data, 'data');
+          richTextRef?.current?.insertParams({ name: data.link, value: `{{_link_.1}}` });
           return new Promise((resolve) => {
             setTimeout(() => {
               resolve();
-            }, 5000);
+            }, 1);
           });
         }}
       >
