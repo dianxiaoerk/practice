@@ -90,3 +90,12 @@ export const transformTemplateText = (text: string, paramsDescription: Record<st
     return param ? `%{${param.frontName}}%` : match;
   });
 };
+
+// 添加更多工具函数
+export const getWordCount = (text: string): number => {
+  return text.trim().split(/\s+/).length;
+};
+
+export const isEditorEmpty = (html: string): boolean => {
+  return !html || html === '<p></p>';
+};

@@ -1,7 +1,7 @@
 import { useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { createCustomRichNode } from './customNode';
-import { createParamItemWithClick } from './customNode/ParamItem';
+import { createParamItemWithClick, ParamClickData } from './customNode/ParamItem';
 import { transformContentToHtml, transformHtmlToContent } from './utils';
 import Placeholder from '@tiptap/extension-placeholder';
 
@@ -33,12 +33,7 @@ export type UseEditorConfigProps = {
   /** 富文本变化回调 */
   onRichTextChange?: (options: InsertParamsOptions) => void;
   /** 参数点击回调 */
-  onParamClick?: (data: {
-    content: string;
-    name: string;
-    extraData: Record<string, any>;
-    updateAttributes: (attrs: Record<string, any>) => void;
-  }) => void;
+  onParamClick?: (data: ParamClickData) => void;
 };
 
 /**
@@ -50,7 +45,29 @@ export const useEditorConfig = ({ onChange, value, extraData = {}, onRichTextCha
   // 创建参数节点
   const PARAM_ITEM = createCustomRichNode({
     name: CUSTOM_NODE_TYPES.PARAM_ITEM,
-    component: createParamItemWithClick(onParamClick),
+    component: createParamItemWithClick((data) => {
+      const { editor, getPos } = data;
+      const pos = typeof getPos === 'function' ? getPos() : null;
+
+      onParamClick?.({
+        ...data,
+        updateAttributes: (attrs) => {
+          // 先更新属性
+          data.updateAttributes(attrs);
+
+          // 统一处理光标位置
+          if (pos !== null && editor) {
+            const node = editor.state.doc.nodeAt(pos);
+            if (node) {
+              setTimeout(() => {
+                editor.commands.setTextSelection(pos + node.nodeSize);
+                editor.commands.focus();
+              }, 0);
+            }
+          }
+        },
+      });
+    }),
   });
 
   const editor = useEditor({
@@ -70,13 +87,15 @@ export const useEditorConfig = ({ onChange, value, extraData = {}, onRichTextCha
 
   const insertParams = (options: InsertParamsOptions) => {
     const { name, value, extraData } = options;
+    const trimmedName = name?.trim();
+    const trimmedValue = value?.trim();
 
     // 参数校验
     if (!editor) {
       console.error('编辑器未初始化');
       return;
     }
-    if (!name?.trim() || !value?.trim()) {
+    if (!trimmedName || !trimmedValue) {
       console.error('insertParams 缺少必要参数: name 和 value 不能为空');
       return;
     }
@@ -88,19 +107,22 @@ export const useEditorConfig = ({ onChange, value, extraData = {}, onRichTextCha
         .insertContent({
           type: CUSTOM_NODE_TYPES.PARAM_ITEM,
           attrs: {
-            content: value,
-            name,
-            ['extra-data']: extraData || {},
-            other: {},
+            content: trimmedValue,
+            name: trimmedName,
+            ['extra-data']: extraData ?? {},
           },
         })
-        .focus()
         .run();
 
       const html = editor.getHTML();
       const text = transformHtmlToContent(html);
       onChange?.(text);
-      onRichTextChange?.({ ...options, html });
+      onRichTextChange?.({
+        name: trimmedName,
+        value: trimmedValue,
+        extraData,
+        html,
+      });
     } catch (error) {
       console.error('插入参数失败:', error);
     }

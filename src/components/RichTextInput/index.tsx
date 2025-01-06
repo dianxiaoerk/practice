@@ -1,6 +1,6 @@
 import { EditorContent } from '@tiptap/react';
 import styles from './index.less';
-import React, { useEffect, useImperativeHandle, useRef } from 'react';
+import React, { useEffect, useImperativeHandle, useRef, memo } from 'react';
 import { useEditorConfig, UseEditorConfigProps, InsertParamsOptions } from './config';
 import { useRichText } from './context';
 import classNames from 'classnames';
@@ -35,43 +35,45 @@ export type RichTextInputInstance = {
  * 富文本编辑器组件
  * 支持插入自定义参数节点，并在保存时转换为纯文本格式
  */
-export const RichTextInput = React.forwardRef<RichTextInputInstance, RichTextInputProps>(
-  ({ onChange, value, extraData, onRichTextChange, onParamClick, lineMode = LineMode.SINGLE }, ref) => {
-    const instance = useRef<RichTextInputInstance>();
-    const { setActiveEditor } = useRichText();
-    const { editor, insertParams } = useEditorConfig({
-      onChange,
-      value,
-      extraData,
-      onRichTextChange,
-      onParamClick,
-    });
+export const RichTextInput = memo(
+  React.forwardRef<RichTextInputInstance, RichTextInputProps>(
+    ({ onChange, value, extraData, onRichTextChange, onParamClick, lineMode = LineMode.SINGLE }, ref) => {
+      const instance = useRef<RichTextInputInstance>();
+      const { setActiveEditor } = useRichText();
+      const { editor, insertParams } = useEditorConfig({
+        onChange,
+        value,
+        extraData,
+        onRichTextChange,
+        onParamClick,
+      });
 
-    useEffect(() => {
-      if (editor) {
-        editor.on('focus', () => {
-          setActiveEditor(instance.current!);
-        });
-      }
-    }, [editor, setActiveEditor]);
+      useEffect(() => {
+        if (editor) {
+          editor.on('focus', () => {
+            setActiveEditor(instance.current!);
+          });
+        }
+      }, [editor, setActiveEditor]);
 
-    useImperativeHandle(ref, () => {
-      const instanceValue = {
-        insertParams,
-      };
-      instance.current = instanceValue;
-      return instanceValue;
-    }, [insertParams]);
+      useImperativeHandle(ref, () => {
+        const instanceValue = {
+          insertParams,
+        };
+        instance.current = instanceValue;
+        return instanceValue;
+      }, [insertParams]);
 
-    return (
-      <div>
-        <EditorContent
-          editor={editor}
-          className={classNames(styles.tiptapEditor, {
-            [styles.single as string]: lineMode === LineMode.SINGLE,
-          })}
-        />
-      </div>
-    );
-  },
+      return (
+        <div>
+          <EditorContent
+            editor={editor}
+            className={classNames(styles.tiptapEditor, {
+              [styles.single as string]: lineMode === LineMode.SINGLE,
+            })}
+          />
+        </div>
+      );
+    },
+  ),
 );
