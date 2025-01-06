@@ -1,6 +1,6 @@
 .richTextWrapper {
   display: grid;
-  grid-template-columns: 240px auto 240px;
+  grid-template-columns: 240px 1fr 240px;
   height: 500px;
   background: #fff;
   margin: 20px;
@@ -8,11 +8,13 @@
   overflow: hidden;
 
   & > div {
-    border: 1px solid #eee; /* 默认边框 */
+    border: 1px solid #eee;
     padding: 16px;
+    min-width: 0;
+    overflow: hidden;
 
     &:first-child {
-      border-right: none; /* 去除左侧边框 */
+      border-right: none;
       word-wrap: break-word;
       overflow-y: auto;
     }
