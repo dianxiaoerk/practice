@@ -1,6 +1,6 @@
 import { ObjectIcon } from '@/assets/icon';
 import { NodeViewProps, NodeViewWrapper } from '@tiptap/react';
-import React from 'react';
+import React, { useCallback } from 'react';
 
 export type ParamClickData = {
   content: string;
@@ -23,19 +23,22 @@ const ParamItem = React.forwardRef<HTMLSpanElement, ParamItemProps>((props, ref)
   const { node, updateAttributes, onParamClick, editor, getPos } = props;
   const { content = '', name = '默认内容', ['extra-data']: extraData = {} } = node.attrs;
 
-  const handleClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    e.preventDefault();
+  const handleClick = useCallback(
+    (e: React.MouseEvent) => {
+      e.stopPropagation();
+      e.preventDefault();
 
-    onParamClick?.({
-      content,
-      name,
-      extraData,
-      updateAttributes,
-      editor,
-      getPos,
-    });
-  };
+      onParamClick?.({
+        content,
+        name,
+        extraData,
+        updateAttributes,
+        editor,
+        getPos,
+      });
+    },
+    [content, name, extraData, updateAttributes, editor, getPos, onParamClick],
+  );
 
   return (
     <NodeViewWrapper as="span" className="param-item" ref={ref} onClick={handleClick} style={{ cursor: 'pointer' }}>

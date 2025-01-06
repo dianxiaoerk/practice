@@ -77,10 +77,25 @@ export const useEditorConfig = ({ onChange, value, extraData = {}, onRichTextCha
       try {
         const html = editor.getHTML();
         const text = transformHtmlToContent(html);
+
+        // 获取当前所有参数节点的信息
+        const currentParams: Record<string, any> = {};
+        editor.state.doc.descendants((node) => {
+          if (node.type.name === CUSTOM_NODE_TYPES.PARAM_ITEM) {
+            const { content, name } = node.attrs;
+            const key = content.replace(/[{}]/g, '');
+            currentParams[key] = {
+              frontName: name,
+            };
+          }
+        });
         onChange?.(text);
-        onRichTextChange?.({ html });
+        onRichTextChange?.({
+          html,
+          extraData: currentParams,
+        });
       } catch (error) {
-        console.error('编辑器内容更新失败:', error);
+        console.error('[RichTextInput] 内容更新失败:', error);
       }
     },
   });
@@ -90,13 +105,12 @@ export const useEditorConfig = ({ onChange, value, extraData = {}, onRichTextCha
     const trimmedName = name?.trim();
     const trimmedValue = value?.trim();
 
-    // 参数校验
     if (!editor) {
-      console.error('编辑器未初始化');
+      console.error('[RichTextInput] 编辑器未初始化');
       return;
     }
     if (!trimmedName || !trimmedValue) {
-      console.error('insertParams 缺少必要参数: name 和 value 不能为空');
+      console.error('[RichTextInput] 参数错误: name 和 value 不能为空', { name, value });
       return;
     }
 
@@ -114,17 +128,10 @@ export const useEditorConfig = ({ onChange, value, extraData = {}, onRichTextCha
         })
         .run();
 
-      const html = editor.getHTML();
-      const text = transformHtmlToContent(html);
-      onChange?.(text);
-      onRichTextChange?.({
-        name: trimmedName,
-        value: trimmedValue,
-        extraData,
-        html,
-      });
+      // 直接触发 onUpdate
+      editor.commands.focus();
     } catch (error) {
-      console.error('插入参数失败:', error);
+      console.error('[RichTextInput] 插入参数失败:', error);
     }
   };
 

@@ -28,31 +28,19 @@ const RichTextForm = () => {
             <div className={styles.richTextWrapper}>
               <div>
                 <h4>纯文本预览：{preview}</h4>
-                <h4>HTML预览：{templateParams?.content}</h4>
+                <h4>HTML预览：{html}</h4>
                 <h4>保存的值：{templateParams?.content}</h4>
                 <h4>paramsDescription：{JSON.stringify(paramsDescription)}</h4>
-                <h4>html:{html}</h4>
               </div>
               <div>
                 <Form.Item name={['content', 'templateParams', 'content']} label="富文本">
                   <RichTextInput
                     extraData={paramsDescription}
                     onRichTextChange={({ extraData, html }) => {
-                      if (!extraData) {
-                        form.setFields([
-                          {
-                            name: 'html',
-                            value: html,
-                          },
-                        ]);
-
-                        return;
-                      }
                       form.setFields([
                         {
                           name: ['content', 'paramsDescription'],
                           value: {
-                            ...paramsDescription,
                             ...extraData,
                           },
                         },
