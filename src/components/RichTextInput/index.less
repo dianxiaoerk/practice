@@ -2,10 +2,11 @@
   border: 1px solid #d9d9d9;
   border-radius: 4px;
   background-color: #ffffff;
-  padding: 2px 8px;
+  padding: 2px 4px;
   font-size: 12px;
-  min-height: 30px;
-  line-height: 1.6;
+  min-height: 32px;
+  display: flex;
+  align-items: top;
 
   div,
   p {
@@ -22,13 +23,38 @@
   }
 
   :global {
-    .is-editor-empty:first-child::before {
-      color: #adb5bd;
-      content: attr(data-placeholder);
-      float: left;
-      height: 0;
-      pointer-events: none;
-      position: absolute;
+    .is-editor-empty {
+      margin-left: 1px;
+      width: auto;
+
+      &:first-child::before {
+        color: #adb5bd;
+        content: attr(data-placeholder);
+        float: left;
+        height: 0;
+        pointer-events: none;
+        position: absolute;
+      }
+    }
+
+    .ProseMirror {
+      line-height: 23px;
+      width: 100%;
+      overflow-x: hidden;
+      overflow-y: visible;
+      min-height: 50px;
+
+      .scrollbar-style(
+          0px,
+          // 高度
+          2px,
+          // 宽度
+          #888,
+          // 滑块颜色
+          transparent,
+          // 轨道颜色
+          4px // 圆角
+        );
     }
 
     .param-item {
@@ -39,8 +65,8 @@
       cursor: pointer;
       border-radius: 2px;
       box-sizing: border-box;
-      padding: 2px 0px;
       margin: 0 4px;
+      padding: 3px 0;
 
       &::before {
         content: ' ';
@@ -64,21 +90,24 @@
 
 .single {
   height: 32px;
-  box-sizing: border-box;
-
+  align-items: center;
   :global {
     .ProseMirror {
+      min-height: 32px;
       overflow-x: visible;
       overflow-y: hidden;
       white-space: nowrap;
       max-width: 100%;
-      width: 100%;
+      line-height: 30px;
 
       span,
       p {
         display: inline-block;
         white-space: nowrap;
         word-break: normal;
+        height: 24px;
+        line-height: 22px;
+        padding: 0;
       }
 
       // 使用滚动条混入

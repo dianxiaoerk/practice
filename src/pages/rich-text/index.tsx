@@ -1,4 +1,4 @@
-import { RichTextInput } from '@/components/RichTextInput';
+import { LineMode, RichTextInput } from '@/components/RichTextInput';
 import styles from './index.less';
 import { LinkPropertiesModal } from './components/LinkPropertiesModal';
 import { Form, Input } from '@antd';
@@ -16,6 +16,8 @@ const RichTextForm = () => {
         content: {
           templateParams: {
             content:
+              '23423{{_link_1}}sdlijgsjsijf就死精神分裂司法解释收到了福建省芙丽芳丝飞机送大礼飞机说法i老大手机烦死啦司法拘留所发生的里发就发送大礼代发',
+            content3:
               '23423{{_link_1}}sdlijgsjsijf就死精神分裂司法解释收到了福建省芙丽芳丝飞机送大礼飞机说法i老大手机烦死啦司法拘留所发生的里发就发送大礼代发',
           },
           paramsDescription: { _link_1: { frontName: 'hahahhehehhe' } },
@@ -67,6 +69,33 @@ const RichTextForm = () => {
                 <Form.Item name={['content', 'templateParams', 'content2']} label="富文本2">
                   <RichTextInput
                     extraData={paramsDescription}
+                    onRichTextChange={({ extraData, html }) => {
+                      form.setFields([
+                        {
+                          name: ['content', 'paramsDescription'],
+                          value: {
+                            ...extraData,
+                          },
+                        },
+                        {
+                          name: 'html',
+                          value: html,
+                        },
+                      ]);
+                    }}
+                    onParamClick={(data) => {
+                      setActionData({
+                        type: 'link',
+                        ...data,
+                      });
+                    }}
+                  />
+                </Form.Item>
+                <Form.Item name={['content', 'templateParams', 'content3']} label="富文本3">
+                  <RichTextInput
+                    extraData={paramsDescription}
+                    lineMode={LineMode.MULTI}
+                    height={100}
                     onRichTextChange={({ extraData, html }) => {
                       form.setFields([
                         {

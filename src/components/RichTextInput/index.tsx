@@ -5,7 +5,7 @@ import { useEditorConfig, UseEditorConfigProps, InsertParamsOptions } from './co
 import { useRichText } from './context';
 import classNames from 'classnames';
 
-enum LineMode {
+export enum LineMode {
   /** 单行 */
   SINGLE = 'SINGLE',
   /** 多行 */
@@ -23,6 +23,8 @@ type RichTextInputProps = UseEditorConfigProps & {
   }) => void;
   /** 编辑器模式 */
   lineMode?: LineMode;
+  /*** 高度 */
+  height?: number;
 };
 
 /** 富文本编辑器实例接口 */
@@ -37,7 +39,7 @@ export type RichTextInputInstance = {
  */
 export const RichTextInput = memo(
   React.forwardRef<RichTextInputInstance, RichTextInputProps>(
-    ({ onChange, value, extraData, onRichTextChange, onParamClick, lineMode = LineMode.SINGLE }, ref) => {
+    ({ onChange, value, extraData, onRichTextChange, onParamClick, lineMode = LineMode.SINGLE, height }, ref) => {
       const instance = useRef<RichTextInputInstance>();
       const { setActiveEditor } = useRichText();
       const { editor, insertParams } = useEditorConfig({
@@ -71,6 +73,7 @@ export const RichTextInput = memo(
             className={classNames(styles.tiptapEditor, {
               [styles.single as string]: lineMode === LineMode.SINGLE,
             })}
+            style={{ height }}
           />
         </div>
       );
