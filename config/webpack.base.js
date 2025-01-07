@@ -114,7 +114,10 @@ module.exports = {
                 javascriptEnabled: true,
                 math: 'always',
                 globalVars: {
-                  hack: `true; @import "${path.resolve(__dirname, '../src/styles/variables.less')}";`,
+                  hack: `true; 
+                    @import "${path.resolve(__dirname, '../src/styles/variables.less')}";
+                    @import "~@/styles/common.less";
+                  `,
                 },
               },
             },
