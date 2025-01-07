@@ -64,6 +64,31 @@ const RichTextForm = () => {
                     }}
                   />
                 </Form.Item>
+                <Form.Item name={['content', 'templateParams', 'content2']} label="富文本2">
+                  <RichTextInput
+                    extraData={paramsDescription}
+                    onRichTextChange={({ extraData, html }) => {
+                      form.setFields([
+                        {
+                          name: ['content', 'paramsDescription'],
+                          value: {
+                            ...extraData,
+                          },
+                        },
+                        {
+                          name: 'html',
+                          value: html,
+                        },
+                      ]);
+                    }}
+                    onParamClick={(data) => {
+                      setActionData({
+                        type: 'link',
+                        ...data,
+                      });
+                    }}
+                  />
+                </Form.Item>
                 <Form.Item name="input" label="请输入">
                   <Input />
                 </Form.Item>
