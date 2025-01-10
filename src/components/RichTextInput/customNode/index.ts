@@ -16,13 +16,15 @@ type CustomNodeAttributes = {
 
 type CreateCustomRichNodeOptions = {
   /** 节点名称，用于标识节点类型 */
-  name?: string;
+  name: string;
   /** 是否作为原子节点处理，默认为 true */
   atom?: boolean;
   /** 节点的 CSS 类名 */
   className?: string;
   /** 节点的渲染组件 */
   component: ComponentType<NodeViewProps>;
+  /** 节点删除前的回调函数 */
+  onBeforeDelete?: (props: { editor: any; node: any }) => boolean;
 };
 
 /**
@@ -30,7 +32,7 @@ type CreateCustomRichNodeOptions = {
  * @param options 节点配置选项
  * @returns Tiptap Node 实例
  */
-export const createCustomRichNode = ({ name = 'custom', atom = true, component }: CreateCustomRichNodeOptions) => {
+export const createCustomRichNode = ({ name = 'custom', atom = true, component, onBeforeDelete }: CreateCustomRichNodeOptions) => {
   return Node.create({
     /** 节点名称，用于在编辑器中标识此类型节点 */
     name,
@@ -46,6 +48,55 @@ export const createCustomRichNode = ({ name = 'custom', atom = true, component }
     draggable: false,
     /** 隔离节点内部，使其不受外部编辑操作影响 */
     isolating: true,
+
+    /**
+     * 添加键盘快捷键处理
+     * @returns 快捷键处理函数对象
+     */
+    addKeyboardShortcuts() {
+      return {
+        /** 处理退格键删除事件 */
+        Backspace: () => {
+          // 获取编辑器当前选区状态
+          const { empty, anchor, from } = this.editor.state.selection;
+
+          // 检查是否有选中内容或者光标前是否是我们的节点
+          // empty: 是否有选中内容
+          // from: 选区起始位置
+          // anchor - 1: 光标前一个位置
+          const nodeAtCursor = !empty ? this.editor.state.doc.nodeAt(from) : this.editor.state.doc.nodeAt(anchor - 1);
+          // 检查节点是否是我们的自定义节点
+          if (nodeAtCursor?.type.name === name) {
+            // 如果提供了删除前回调，则执行
+            if (onBeforeDelete) {
+              onBeforeDelete({ editor: this.editor, node: nodeAtCursor });
+            }
+          }
+          return false; // 允许删除继续进行
+        },
+
+        /** 处理删除键删除事件 */
+        Delete: () => {
+          // 获取编辑器当前选区状态
+          const { empty, anchor, from } = this.editor.state.selection;
+
+          // 检查光标后的节点
+          // empty: 是否有选中内容
+          // from: 选区起始位置
+          // anchor: 当前光标位置
+          const nodeAtCursor = !empty ? this.editor.state.doc.nodeAt(from) : this.editor.state.doc.nodeAt(anchor);
+
+          // 检查节点是否是我们的自定义节点
+          if (nodeAtCursor?.type.name === name) {
+            // 如果提供了删除前回调，则执行
+            if (onBeforeDelete) {
+              onBeforeDelete({ editor: this.editor, node: nodeAtCursor });
+            }
+          }
+          return false; // 允许删除继续进行
+        },
+      };
+    },
 
     /**
      * 定义节点的属性

@@ -39,15 +39,15 @@ export type RichTextInputInstance = {
  */
 export const RichTextInput = memo(
   React.forwardRef<RichTextInputInstance, RichTextInputProps>(
-    ({ onChange, value, extraData, onRichTextChange, onParamClick, lineMode = LineMode.SINGLE, height }, ref) => {
+    ({ onChange, value, onRichTextChange, onParamClick, lineMode = LineMode.SINGLE, height, extraDataName }, ref) => {
       const instance = useRef<RichTextInputInstance>();
       const { setActiveEditor } = useRichText();
       const { editor, insertParams } = useEditorConfig({
         onChange,
         value,
-        extraData,
         onRichTextChange,
         onParamClick,
+        extraDataName,
       });
 
       useEffect(() => {

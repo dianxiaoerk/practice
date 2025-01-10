@@ -85,6 +85,7 @@ export const extractVariablesFromHtml = (html: string | undefined): string[] => 
  * 例如: "hello {{_link_1}}" => "hello %{linkName}%"
  */
 export const transformTemplateText = (text: string, paramsDescription: Record<string, any>) => {
+  if (!text) return '';
   return text.replace(/\{\{([^}]+)\}\}/g, (match, key) => {
     const param = paramsDescription[key];
     return param ? `%{${param.frontName}}%` : match;
