@@ -2,7 +2,7 @@ import { useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { createCustomRichNode } from './customNode';
 import { createParamItemWithClick, ParamClickData } from './customNode/ParamItem';
-import { transformContentToHtml, transformHtmlToContent } from './utils';
+import { decodeExtraData, transformContentToHtml, transformHtmlToContent } from './utils';
 import Placeholder from '@tiptap/extension-placeholder';
 import useFormInstance from 'antd/es/form/hooks/useFormInstance';
 import { NamePath } from 'antd/es/form/interface';
@@ -38,7 +38,7 @@ export type InsertParamsOptions = {
 type UpdateExtraDataMode = {
   mode: UpdateMode;
   keys: string[];
-  datas?: Record<string, any>[];
+  datas?: string[];
 };
 
 /** 编辑器配置 Props */
@@ -59,7 +59,7 @@ type CustomNode = {
   key: string;
   content: string;
   name: string;
-  extraData: Record<string, any>;
+  extraData: string;
 };
 
 /**
@@ -181,6 +181,9 @@ export const useEditorConfig = ({
         // 更新 ref 中存储的节点列表
         customNodesRef.current = currentNodes;
 
+        // 更新 paramsDescription
+        updateParamsDescription(editor);
+
         onChange?.(text);
         onRichTextChange?.({
           html,
@@ -190,6 +193,32 @@ export const useEditorConfig = ({
       }
     },
   });
+
+  // 更新 extraData 的函数
+  const updateParamsDescription = useCallback(
+    (currentEditor: any) => {
+      const currentNodes = getCustomNodesFromEditor(currentEditor);
+      const latestExtraData = form.getFieldValue(extraDataName) || {};
+
+      // 构建新的 extraData，保留原有的值
+      const newExtraData = { ...latestExtraData };
+      currentNodes.forEach((node) => {
+        newExtraData[node.key] = decodeExtraData(node.extraData as string);
+      });
+
+      // 设置新的 extraData
+      form.setFields([
+        {
+          name: extraDataName,
+          value: newExtraData,
+        },
+      ]);
+
+      // 更新 ref 中存储的节点列表
+      customNodesRef.current = currentNodes;
+    },
+    [form, extraDataName],
+  );
 
   //设置extraData的值
   const updateExtraData = useCallback(
@@ -286,6 +315,22 @@ export const useEditorConfig = ({
       };
     }
   }, [editor, onRichTextChange, form]);
+
+  // 监听撤销/重做事件
+  useEffect(() => {
+    if (editor) {
+      const handleHistoryChange = () => {
+        // 在撤销/重做后更新 paramsDescription
+        updateParamsDescription(editor);
+      };
+
+      editor.on('transaction', handleHistoryChange);
+
+      return () => {
+        editor.off('transaction', handleHistoryChange);
+      };
+    }
+  }, [editor, updateParamsDescription]);
 
   return {
     editor,

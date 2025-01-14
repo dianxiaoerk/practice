@@ -1,3 +1,13 @@
+//加密
+export const encodeExtraData = (data: any): string => {
+  return btoa(encodeURIComponent(JSON.stringify(data)));
+};
+
+//解密;
+export const decodeExtraData = (encodedData: string): any => {
+  return JSON.parse(decodeURIComponent(atob(encodedData)));
+};
+
 // 解析HTML为纯文本
 export const parseHTMLToText = (html: string): string => {
   if (!html) return '';
@@ -23,7 +33,7 @@ export const transformContentToHtml = (content: string, paramsDescription: Recor
     // 添加自定义节点
     const paramInfo = paramsDescription[key];
     if (paramInfo) {
-      result += `<span data-custom-tag data-type="${nodeType}" content="${match}" name="${paramInfo.frontName}"></span>`;
+      result += `<span data-custom-tag data-type="${nodeType}" content="${match}" name="${paramInfo.frontName}" extra-data="${encodeExtraData(paramInfo)}"></span>`;
     } else {
       result += match;
     }
