@@ -6,7 +6,7 @@ import { transformContentToHtml, transformHtmlToContent } from './utils';
 import Placeholder from '@tiptap/extension-placeholder';
 import useFormInstance from 'antd/es/form/hooks/useFormInstance';
 import { NamePath } from 'antd/es/form/interface';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import _ from 'lodash';
 
 /** 自定义节点类型 */
@@ -55,6 +55,43 @@ export type UseEditorConfigProps = {
   extraDataName?: NamePath[];
 };
 
+type CustomNode = {
+  key: string;
+  content: string;
+  name: string;
+  extraData: Record<string, any>;
+};
+
+/**
+ * 从编辑器内容中获取所有自定义节点
+ */
+const getCustomNodesFromEditor = (editor: any) => {
+  const customNodes: CustomNode[] = [];
+  const doc = editor.state.doc;
+
+  doc.descendants((node: any) => {
+    if (node.type.name === CUSTOM_NODE_TYPES.PARAM_ITEM) {
+      const content = node.attrs.content;
+      const key = content.replace(/\{\{(.*?)\}\}/g, '$1');
+      customNodes.push({
+        key,
+        content,
+        name: node.attrs.name,
+        extraData: node.attrs['extra-data'],
+      });
+    }
+  });
+
+  return customNodes;
+};
+
+/**
+ * 比较两个自定义节点列表，找出被删除的节点
+ */
+const findRemovedNodes = (prevNodes: CustomNode[], currentNodes: CustomNode[]) => {
+  return prevNodes.filter((prevNode) => !currentNodes.some((currentNode) => currentNode.key === prevNode.key));
+};
+
 /**
  * 富文本编辑器配置 Hook
  * @param props 编辑器配置
@@ -69,6 +106,7 @@ export const useEditorConfig = ({
 }: UseEditorConfigProps) => {
   const form = useFormInstance();
   const currentExtraData = form.getFieldValue(extraDataName) || {};
+  const customNodesRef = useRef<CustomNode[]>([]);
 
   // 创建参数节点
   const PARAM_ITEM = createCustomRichNode({
@@ -80,10 +118,7 @@ export const useEditorConfig = ({
       onParamClick?.({
         ...data,
         updateAttributes: (attrs) => {
-          // 先更新属性
           data.updateAttributes(attrs);
-
-          // 统一处理光标位置
           if (pos !== null && editor) {
             const node = editor.state.doc.nodeAt(pos);
             if (node) {
@@ -112,59 +147,40 @@ export const useEditorConfig = ({
     extensions: [StarterKit, PARAM_ITEM, Placeholder.configure({ placeholder: '请输入内容' })],
     content: value ? transformContentToHtml(value, currentExtraData, CUSTOM_NODE_TYPES.PARAM_ITEM) : '',
     editorProps: {
-      handleKeyDown: (view, event) => {
-        // 检测 Command + Delete 组合键
-        if (event.metaKey && event.key === 'Backspace') {
-          const { from } = view.state.selection;
-          const doc = view.state.doc;
-
-          // 获取当前行的起始位置
-          const $from = doc.resolve(from);
-          const lineStart = $from.before();
-
-          // 只搜索从行首到光标位置的内容
-          const searchFrom = lineStart;
-          const searchTo = from;
-
-          const paramNodes: { key: string; data: any }[] = [];
-
-          // 直接在 nodesBetween 的回调中处理节点，不再使用递归
-          doc.nodesBetween(searchFrom, searchTo, (node) => {
-            if (node.type.name === CUSTOM_NODE_TYPES.PARAM_ITEM) {
-              const content = node.attrs.content;
-              const key = content.replace(/\{\{(.*?)\}\}/g, '$1');
-              paramNodes.push({
-                key,
-                data: node.attrs['extra-data'],
-              });
-            }
+      handleKeyDown: (_, event) => {
+        if (event.key === 'Backspace') {
+          // 直接触发编辑器的 update 事件
+          editor?.emit('update', {
+            editor,
+            transaction: editor?.state.tr,
           });
-
-          if (paramNodes.length > 0) {
-            // 更新 extraData
-            updateExtraData({
-              mode: UpdateMode.DEL,
-              keys: paramNodes.map((node) => node.key),
-              datas: paramNodes.map((node) => node.data),
-            });
-
-            // 手动触发 onUpdate 回调
-            onRichTextChange?.({
-              html: editor?.getHTML(),
-              mode: UpdateMode.DEL,
-            });
-          }
         }
-        return false; // 让事件继续传播，执行默认的删除行为
+        return false;
       },
     },
     onUpdate: ({ editor }) => {
       try {
-        // 获取当前内容
         const html = editor.getHTML();
         const text = transformHtmlToContent(html);
 
-        // 无论是删除节点还是普通输入，都执行相同的更新逻辑
+        // 获取当前编辑器中的所有自定义节点
+        const currentNodes = getCustomNodesFromEditor(editor);
+
+        // 找出被删除的节点
+        const removedNodes = findRemovedNodes(customNodesRef.current, currentNodes);
+
+        // 如果有节点被删除，更新 extraData
+        if (removedNodes.length > 0) {
+          updateExtraData({
+            mode: UpdateMode.DEL,
+            keys: removedNodes.map((node) => node.key),
+            datas: removedNodes.map((node) => node.extraData),
+          });
+        }
+
+        // 更新 ref 中存储的节点列表
+        customNodesRef.current = currentNodes;
+
         onChange?.(text);
         onRichTextChange?.({
           html,

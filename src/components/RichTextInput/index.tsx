@@ -1,6 +1,6 @@
 import { EditorContent } from '@tiptap/react';
 import styles from './index.less';
-import React, { useEffect, useImperativeHandle, useRef, memo } from 'react';
+import React, { useEffect, useRef, memo } from 'react';
 import { useEditorConfig, UseEditorConfigProps, InsertParamsOptions } from './config';
 import { useRichText } from './context';
 import classNames from 'classnames';
@@ -34,49 +34,61 @@ export type RichTextInputInstance = {
 };
 
 /**
+ * 使用富文本编辑器的Hook
+ */
+const useRichTextEditor = (props: RichTextInputProps) => {
+  const { onChange, value, onRichTextChange, onParamClick, extraDataName } = props;
+  const instance = useRef<RichTextInputInstance>();
+  const { setActiveEditor } = useRichText();
+  const { editor, insertParams } = useEditorConfig({
+    onChange,
+    value,
+    onRichTextChange,
+    onParamClick,
+    extraDataName,
+  });
+
+  // 处理编辑器焦点
+  useEffect(() => {
+    if (editor) {
+      editor.on('focus', () => {
+        instance.current = { insertParams };
+        setActiveEditor({ insertParams });
+      });
+    }
+  }, [editor, setActiveEditor, insertParams]);
+
+  return {
+    editor,
+    insertParams,
+  };
+};
+
+/**
+ * 富文本编辑器内容组件
+ */
+const EditorContentWrapper = memo(({ editor, lineMode, height }: { editor: any; lineMode: LineMode; height?: number }) => (
+  <div>
+    <EditorContent
+      editor={editor}
+      className={classNames(styles.tiptapEditor, {
+        [styles.single as string]: lineMode === LineMode.SINGLE,
+      })}
+      style={{ height }}
+    />
+  </div>
+));
+
+/**
  * 富文本编辑器组件
  * 支持插入自定义参数节点，并在保存时转换为纯文本格式
  */
-export const RichTextInput = memo(
-  React.forwardRef<RichTextInputInstance, RichTextInputProps>(
-    ({ onChange, value, onRichTextChange, onParamClick, lineMode = LineMode.SINGLE, height, extraDataName }, ref) => {
-      const instance = useRef<RichTextInputInstance>();
-      const { setActiveEditor } = useRichText();
-      const { editor, insertParams } = useEditorConfig({
-        onChange,
-        value,
-        onRichTextChange,
-        onParamClick,
-        extraDataName,
-      });
+export const RichTextInput = memo(({ lineMode = LineMode.SINGLE, height, ...props }: RichTextInputProps) => {
+  const { editor } = useRichTextEditor(props);
 
-      useEffect(() => {
-        if (editor) {
-          editor.on('focus', () => {
-            setActiveEditor(instance.current!);
-          });
-        }
-      }, [editor, setActiveEditor]);
+  if (!editor) {
+    return null;
+  }
 
-      useImperativeHandle(ref, () => {
-        const instanceValue = {
-          insertParams,
-        };
-        instance.current = instanceValue;
-        return instanceValue;
-      }, [insertParams]);
-
-      return (
-        <div>
-          <EditorContent
-            editor={editor}
-            className={classNames(styles.tiptapEditor, {
-              [styles.single as string]: lineMode === LineMode.SINGLE,
-            })}
-            style={{ height }}
-          />
-        </div>
-      );
-    },
-  ),
-);
+  return <EditorContentWrapper editor={editor} lineMode={lineMode} height={height} />;
+});
