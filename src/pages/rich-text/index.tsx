@@ -1,8 +1,8 @@
-import { LineMode, RichTextInput } from '@/components/RichTextInput';
+import { LineMode, RichTextInput, RichTextProvider, useRichText } from '@/components/RichTextInput';
 import styles from './index.less';
 import { LinkPropertiesModal } from './components/LinkPropertiesModal';
 import { Form, Input } from '@antd';
-import { RichTextProvider, useRichText } from '../../components/RichTextInput/context';
+
 import { transformTemplateText } from '@/components/RichTextInput/utils';
 import { _nameKey } from '@/components/RichTextInput/config';
 

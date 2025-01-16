@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useMemo } from 'react';
+import React, { createContext, useState, useMemo } from 'react';
 import { RichTextInputInstance } from '@/components/RichTextInput';
 
 export type RichTextAction = 'link' | 'param';
@@ -18,7 +18,7 @@ type RichTextContextType = {
   setActiveEditor: (editor: RichTextInputInstance | null) => void;
 };
 
-const RichTextContext = createContext<RichTextContextType | null>(null);
+export const RichTextContext = createContext<RichTextContextType | null>(null);
 
 /**
  * 富文本编辑器上下文提供者
@@ -38,15 +38,4 @@ export const RichTextProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   );
 
   return <RichTextContext.Provider value={contextValue}>{children}</RichTextContext.Provider>;
-};
-
-/**
- * 富文本编辑器上下文Hook
- */
-export const useRichText = () => {
-  const context = useContext(RichTextContext);
-  if (!context) {
-    throw new Error('useRichText must be used within a RichTextProvider');
-  }
-  return context;
 };

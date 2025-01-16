@@ -1,4 +1,4 @@
-import { useEditor } from '@tiptap/react';
+import { useEditor, Editor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { createCustomRichNode } from './customNode';
 import { createParamItemWithClick, ParamClickData } from './customNode/ParamItem';
@@ -183,7 +183,7 @@ export const useEditorConfig = ({
     },
   });
 
-  const updateNodesChange = (editor: any) => {
+  const updateNodesChange = (editor: Editor) => {
     const currentNodes = getCustomNodesFromEditor(editor);
     const cacheNodes = cacheNodesRef.current;
     const currentNodesLength = currentNodes.length;

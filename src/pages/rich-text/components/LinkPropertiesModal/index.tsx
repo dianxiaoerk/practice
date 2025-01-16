@@ -4,7 +4,7 @@ import { Form, Input, Tag } from '@antd';
 import useFormInstance from 'antd/es/form/hooks/useFormInstance';
 import { FC, useEffect, useState } from 'react';
 import { generateNextLinkKey } from '../../config';
-import { useRichText } from '@/components/RichTextInput/context';
+import { useRichText } from '@/components/RichTextInput';
 
 export const LinkPropertiesModal: FC = () => {
   const [visible, setVisible] = useState(false);
