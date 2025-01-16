@@ -5,9 +5,9 @@ export type RichTextAction = 'link' | 'param';
 
 export type RichTextData = {
   type: RichTextAction;
-  name?: string;
+  _name?: string;
   content?: string;
-  extraData?: Record<string, any>;
+  _extra?: Record<string, any>;
   updateAttributes?: (data: Record<string, any>) => void;
 };
 

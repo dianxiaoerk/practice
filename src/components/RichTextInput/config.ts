@@ -2,12 +2,18 @@ import { useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { createCustomRichNode } from './customNode';
 import { createParamItemWithClick, ParamClickData } from './customNode/ParamItem';
-import { decodeExtraData, transformContentToHtml, transformHtmlToContent } from './utils';
+import { decodeExtraData, encodeExtraData, getNodeChangeData, getValueConversion, transformContentToHtml, transformHtmlToContent } from './utils';
 import Placeholder from '@tiptap/extension-placeholder';
 import useFormInstance from 'antd/es/form/hooks/useFormInstance';
 import { NamePath } from 'antd/es/form/interface';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useRef } from 'react';
 import _ from 'lodash';
+
+//默认展示的参数名称值 - 存于额外参数里面 - 用于编辑回显数据 必须要有
+export const _nameKey = '_nameKey';
+
+//包裹的格式 {{}}
+export const _regex = /{{([^}]+)}}/g;
 
 /** 自定义节点类型 */
 export const CUSTOM_NODE_TYPES = {
@@ -23,11 +29,11 @@ export enum UpdateMode {
 /** 插入参数的选项 */
 export type InsertParamsOptions = {
   /** 参数显示名称 */
-  name?: string;
+  _name?: string;
   /** 参数值 */
   value?: string;
   /** 额外数据 */
-  extraData?: Record<string, any>;
+  _extra?: Record<string, any>;
   /** html结构 */
   html?: string;
   /** 方式 */
@@ -38,7 +44,7 @@ export type InsertParamsOptions = {
 type UpdateExtraDataMode = {
   mode: UpdateMode;
   keys: string[];
-  datas?: string[];
+  datas?: Record<string, any>;
 };
 
 /** 编辑器配置 Props */
@@ -55,11 +61,11 @@ export type UseEditorConfigProps = {
   extraDataName?: NamePath[];
 };
 
-type CustomNode = {
+export type CustomNode = {
   key: string;
   content: string;
   name: string;
-  extraData: string;
+  _extra: string;
 };
 
 /**
@@ -77,7 +83,7 @@ const getCustomNodesFromEditor = (editor: any) => {
         key,
         content,
         name: node.attrs.name,
-        extraData: node.attrs['extra-data'],
+        _extra: node.attrs._extra,
       });
     }
   });
@@ -106,7 +112,7 @@ export const useEditorConfig = ({
 }: UseEditorConfigProps) => {
   const form = useFormInstance();
   const currentExtraData = form.getFieldValue(extraDataName) || {};
-  const customNodesRef = useRef<CustomNode[]>([]);
+  const cacheNodesRef = useRef<CustomNode[]>([]);
 
   // 创建参数节点
   const PARAM_ITEM = createCustomRichNode({
@@ -119,6 +125,17 @@ export const useEditorConfig = ({
         ...data,
         updateAttributes: (attrs) => {
           data.updateAttributes(attrs);
+          updateExtraData({
+            mode: UpdateMode.ADD,
+            keys: [getValueConversion(data.content)],
+            datas: [
+              {
+                ...attrs?._extra,
+                [_nameKey]: attrs._name,
+              },
+            ],
+          });
+
           if (pos !== null && editor) {
             const node = editor.state.doc.nodeAt(pos);
             if (node) {
@@ -129,111 +146,90 @@ export const useEditorConfig = ({
         },
       });
     }),
-    onBeforeDelete: ({ editor, node }) => {
-      // 在节点被删除前触发
-      const customEvent = new CustomEvent('paramDeleted', {
-        detail: {
-          content: node.attrs.content,
-          name: node.attrs.name,
-          extraData: node.attrs['extra-data'],
-        },
-      });
-      editor.view.dom.dispatchEvent(customEvent);
-      return true; // 允许删除继续进行
-    },
   });
 
   const editor = useEditor({
     extensions: [StarterKit, PARAM_ITEM, Placeholder.configure({ placeholder: '请输入内容' })],
-    content: value ? transformContentToHtml(value, currentExtraData, CUSTOM_NODE_TYPES.PARAM_ITEM) : '',
-    editorProps: {
-      handleKeyDown: (_, event) => {
-        if (event.key === 'Backspace') {
-          // 直接触发编辑器的 update 事件
-          editor?.emit('update', {
-            editor,
-            transaction: editor?.state.tr,
-          });
-        }
-        return false;
-      },
+    content: value ? transformContentToHtml(value, currentExtraData) : '',
+    // editorProps: {
+    //   // handleKeyDown: (_, event) => {
+    //   //   if (event.key === 'Backspace') {
+    //   //     setTimeout(() => {
+    //   //       // 直接触发编辑器的 update 事件
+    //   //       editor?.emit('update', {
+    //   //         editor,
+    //   //         transaction: editor?.state.tr,
+    //   //       });
+    //   //     }, 0);
+    //   //   }
+    //   //   return false;
+    //   // },
+    // },
+    onCreate: ({ editor }) => {
+      const initialNodes = getCustomNodesFromEditor(editor);
+      cacheNodesRef.current = initialNodes;
+      // console.log('编辑器初始化完成，初始节点：', initialNodes);
     },
     onUpdate: ({ editor }) => {
       try {
         const html = editor.getHTML();
         const text = transformHtmlToContent(html);
-
-        // 获取当前编辑器中的所有自定义节点
-        const currentNodes = getCustomNodesFromEditor(editor);
-
-        // 找出被删除的节点
-        const removedNodes = findRemovedNodes(customNodesRef.current, currentNodes);
-
-        // 如果有节点被删除，更新 extraData
-        if (removedNodes.length > 0) {
-          updateExtraData({
-            mode: UpdateMode.DEL,
-            keys: removedNodes.map((node) => node.key),
-            datas: removedNodes.map((node) => node.extraData),
-          });
-        }
-
-        // 更新 ref 中存储的节点列表
-        customNodesRef.current = currentNodes;
-
-        // 更新 paramsDescription
-        updateParamsDescription(editor);
-
+        updateNodesChange(editor);
         onChange?.(text);
-        onRichTextChange?.({
-          html,
-        });
+        onRichTextChange?.({ html });
       } catch (error) {
         console.error('[RichTextInput] 内容更新失败:', error);
       }
     },
   });
 
-  // 更新 extraData 的函数
-  const updateParamsDescription = useCallback(
-    (currentEditor: any) => {
-      const currentNodes = getCustomNodesFromEditor(currentEditor);
-      const latestExtraData = form.getFieldValue(extraDataName) || {};
+  const updateNodesChange = (editor: any) => {
+    const currentNodes = getCustomNodesFromEditor(editor);
+    const cacheNodes = cacheNodesRef.current;
+    const currentNodesLength = currentNodes.length;
+    const cacheNodesLength = cacheNodes.length;
+    //更新或删除普通内容 无需操作
+    if (currentNodesLength === cacheNodesLength) return;
+    //新增或删除撤销
+    if (currentNodesLength > cacheNodesLength) {
+      const { keys, datas } = getNodeChangeData(currentNodes);
 
-      // 构建新的 extraData，保留原有的值
-      const newExtraData = { ...latestExtraData };
-      currentNodes.forEach((node) => {
-        newExtraData[node.key] = decodeExtraData(node.extraData as string);
+      updateExtraData({
+        mode: UpdateMode.ADD,
+        keys,
+        datas,
       });
-
-      // 设置新的 extraData
-      form.setFields([
-        {
-          name: extraDataName,
-          value: newExtraData,
-        },
-      ]);
-
-      // 更新 ref 中存储的节点列表
-      customNodesRef.current = currentNodes;
-    },
-    [form, extraDataName],
-  );
+    }
+    if (currentNodesLength < cacheNodesLength) {
+      //删除操作
+      const removedNodes = findRemovedNodes(cacheNodes, currentNodes);
+      const { keys, datas } = getNodeChangeData(removedNodes);
+      updateExtraData({
+        mode: UpdateMode.DEL,
+        keys,
+        datas,
+      });
+    }
+    // console.log('updateNodesChange 触发');
+    cacheNodesRef.current = currentNodes;
+  };
 
   //设置extraData的值
   const updateExtraData = useCallback(
-    ({ mode, keys, datas: data = [] }: UpdateExtraDataMode) => {
+    ({ mode, keys, datas = [] }: UpdateExtraDataMode) => {
       // 从 form 中直接获取最新值
       const latestExtraData = form.getFieldValue(extraDataName) || {};
-
       let finalData = { ...latestExtraData } as Record<string, any>;
-
       switch (mode) {
         case UpdateMode.ADD:
+          const newData = Object.assign(
+            {},
+            ...keys.map((key, index) => ({ [key]: _.isString(datas[index]) ? decodeExtraData(datas[index]) : datas[index] })),
+          );
           // 批量添加
           finalData = {
             ...finalData,
-            ...data[0],
+            ...newData,
           };
           break;
         default:
@@ -241,7 +237,6 @@ export const useEditorConfig = ({
           finalData = _.omit(finalData, keys);
           break;
       }
-
       form.setFields([
         {
           name: extraDataName,
@@ -253,8 +248,8 @@ export const useEditorConfig = ({
   );
 
   const insertParams = (options: InsertParamsOptions) => {
-    const { name, value, extraData } = options;
-    const trimmedName = name?.trim();
+    const { _name, value, _extra } = options;
+    const trimmedName = _name?.trim();
     const trimmedValue = value?.trim();
 
     if (!editor) {
@@ -262,10 +257,10 @@ export const useEditorConfig = ({
       return;
     }
     if (!trimmedName || !trimmedValue) {
-      console.error('[RichTextInput] 参数错误: name 和 value 不能为空', { name, value });
+      console.error('[RichTextInput] 参数错误: name 和 value 不能为空', { _name, value });
       return;
     }
-    updateExtraData({ mode: UpdateMode.ADD, keys: [trimmedValue], datas: [extraData!] });
+
     try {
       editor
         .chain()
@@ -273,9 +268,12 @@ export const useEditorConfig = ({
         .insertContent({
           type: CUSTOM_NODE_TYPES.PARAM_ITEM,
           attrs: {
-            content: trimmedValue,
-            name: trimmedName,
-            ['extra-data']: extraData ?? {},
+            content: getValueConversion(value!),
+            _name: trimmedName,
+            _extra: encodeExtraData({
+              ..._extra,
+              [_nameKey]: trimmedName,
+            }),
           },
         })
         .run();
@@ -286,51 +284,6 @@ export const useEditorConfig = ({
       console.error('[RichTextInput] 插入参数失败:', error);
     }
   };
-
-  useEffect(() => {
-    if (editor) {
-      const handleParamDelete = (event: CustomEvent) => {
-        const { content, extraData: data } = event.detail;
-        const key = content.replace(/\{\{(.*?)\}\}/g, '$1');
-
-        // 这里处理参数被删除的逻辑
-        updateExtraData({
-          mode: UpdateMode.DEL,
-          keys: [key],
-          datas: [data],
-        });
-        onRichTextChange?.({
-          html: editor.getHTML(),
-          mode: UpdateMode.DEL,
-          name: key,
-          value,
-        });
-      };
-
-      const editorElement = editor.view.dom;
-      editorElement.addEventListener('paramDeleted', handleParamDelete as EventListener);
-
-      return () => {
-        editorElement.removeEventListener('paramDeleted', handleParamDelete as EventListener);
-      };
-    }
-  }, [editor, onRichTextChange, form]);
-
-  // 监听撤销/重做事件
-  useEffect(() => {
-    if (editor) {
-      const handleHistoryChange = () => {
-        // 在撤销/重做后更新 paramsDescription
-        updateParamsDescription(editor);
-      };
-
-      editor.on('transaction', handleHistoryChange);
-
-      return () => {
-        editor.off('transaction', handleHistoryChange);
-      };
-    }
-  }, [editor, updateParamsDescription]);
 
   return {
     editor,

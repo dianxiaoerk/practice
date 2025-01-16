@@ -4,6 +4,7 @@ import { LinkPropertiesModal } from './components/LinkPropertiesModal';
 import { Form, Input } from '@antd';
 import { RichTextProvider, useRichText } from '../../components/RichTextInput/context';
 import { transformTemplateText } from '@/components/RichTextInput/utils';
+import { _nameKey } from '@/components/RichTextInput/config';
 
 const RichTextForm = () => {
   const [form] = Form.useForm();
@@ -18,7 +19,7 @@ const RichTextForm = () => {
             content:
               '23423{{_link_1}}sdlijgsjsijf就死精神分裂司法解释收到了福建省芙丽芳丝飞机送大礼飞机说法i老大手机烦死啦司法拘留所发生的里发就发送大礼代发',
           },
-          paramsDescription: { _link_1: { frontName: 'hahahhehehhe' } },
+          paramsDescription: { _link_1: { link: 'hahahhehehhe', [_nameKey]: 'hahahhehehhe' } },
         },
       }}
     >

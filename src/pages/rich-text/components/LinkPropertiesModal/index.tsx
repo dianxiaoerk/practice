@@ -15,28 +15,28 @@ export const LinkPropertiesModal: FC = () => {
   useEffect(() => {
     if (!actionData) return;
     setVisible(true);
-    modalForm.setFieldsValue({ link: actionData.name });
+    modalForm.setFieldsValue(actionData._extra);
   }, [actionData, form]);
 
-  const handleOk = async (data) => {
+  const handleOk = async (data: any) => {
     if (actionData) {
       actionData?.updateAttributes?.({
-        name: data.link,
+        _extra: {
+          ...data,
+        },
+        _name: data.link,
       });
       setActionData(null);
       return;
     }
     const { paramsDescription } = form.getFieldValue('content') || {};
     const linkName = generateNextLinkKey(paramsDescription);
+
     if (activeEditor) {
       activeEditor.insertParams({
-        name: data.link,
-        value: `{{${linkName}}}`,
-        extraData: {
-          [linkName]: {
-            frontName: data.link,
-          },
-        },
+        _name: data.link,
+        value: linkName,
+        _extra: data,
       });
     }
     setActionData(null);

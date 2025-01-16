@@ -1,3 +1,5 @@
+import { _nameKey, _regex, CustomNode } from './config';
+
 //加密
 export const encodeExtraData = (data: any): string => {
   return btoa(encodeURIComponent(JSON.stringify(data)));
@@ -16,24 +18,22 @@ export const parseHTMLToText = (html: string): string => {
   return div.textContent || div.innerText || '';
 };
 
-// 将文本中的变量占位符转换为自定义节点
+// 将文本中的变量占位符转换为自定义节点 - 数据回显
 export const transformContentToHtml = (content: string, paramsDescription: Record<string, any> = {}, nodeType: string = 'PARAM_ITEM'): string => {
   if (!content) return '';
 
-  // 匹配 {{xxx}} 格式的变量
-  const regex = /{{([^}]+)}}/g;
   let lastIndex = 0;
   let result = '<p>';
 
   // 处理每个匹配项
-  content.replace(regex, (match, key, offset) => {
+  content.replace(_regex, (match, key, offset) => {
     // 添加匹配项之前的普通文本
     result += content.slice(lastIndex, offset);
 
     // 添加自定义节点
     const paramInfo = paramsDescription[key];
     if (paramInfo) {
-      result += `<span data-custom-tag data-type="${nodeType}" content="${match}" name="${paramInfo.frontName}" extra-data="${encodeExtraData(paramInfo)}"></span>`;
+      result += `<span data-custom-tag data-type="${nodeType}" content="${match}" _name="${paramInfo[_nameKey]}" _extra="${encodeExtraData(paramInfo)}"></span>`;
     } else {
       result += match;
     }
@@ -91,22 +91,27 @@ export const extractVariablesFromHtml = (html: string | undefined): string[] => 
 };
 
 /**
- * 将模板文本中的变量替换为对应的显示值
+ * 将模板文本中的变量替换为对应的显示值 - 预览
  * 例如: "hello {{_link_1}}" => "hello %{linkName}%"
  */
 export const transformTemplateText = (text: string, paramsDescription: Record<string, any>) => {
   if (!text) return '';
   return text.replace(/\{\{([^}]+)\}\}/g, (match, key) => {
     const param = paramsDescription[key];
-    return param ? `%{${param.frontName}}%` : match;
+    return param ? `%{${param[_nameKey]}}%` : match;
   });
 };
 
-// 添加更多工具函数
-export const getWordCount = (text: string): number => {
-  return text.trim().split(/\s+/).length;
+//组合变更以后key的数据
+export const getNodeChangeData = (nodes: CustomNode[]) => {
+  const keys = nodes.map((node) => node.key);
+  const datas = nodes.map((node) => node._extra);
+  return { keys, datas };
 };
 
-export const isEditorEmpty = (html: string): boolean => {
-  return !html || html === '<p></p>';
+//插值转换
+export const getValueConversion = (str: string) => {
+  if (_regex.test(str)) return str.replace(_regex, '$1');
+  // 如果字符串是普通形式，则加上 {{}}
+  return `{{${str}}}`;
 };

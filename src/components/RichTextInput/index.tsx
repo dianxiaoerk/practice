@@ -1,6 +1,6 @@
 import { EditorContent } from '@tiptap/react';
 import styles from './index.less';
-import React, { useEffect, useRef, memo } from 'react';
+import { useEffect, useRef, memo } from 'react';
 import { useEditorConfig, UseEditorConfigProps, InsertParamsOptions } from './config';
 import { useRichText } from './context';
 import classNames from 'classnames';
