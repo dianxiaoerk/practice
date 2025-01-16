@@ -63,3 +63,10 @@ export type RichTextInputInstance = {
   /** 插入参数到编辑器 */
   insertParams: (options: InsertParamsOptions) => void;
 };
+
+export type CustomNode = {
+  key: string;
+  content: string;
+  name: string;
+  _extra: string;
+};

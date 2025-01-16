@@ -6,6 +6,7 @@ import type { RichTextInputProps } from './types';
 import { LineMode } from './types';
 export * from './hooks';
 export * from './context';
+export * from './utils';
 
 export const RichTextInput = memo(({ lineMode = LineMode.SINGLE, height, ...props }: RichTextInputProps) => {
   const { editor } = useRichTextEditor(props);

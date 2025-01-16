@@ -8,24 +8,9 @@ import useFormInstance from 'antd/es/form/hooks/useFormInstance';
 import { NamePath } from 'antd/es/form/interface';
 import { useCallback, useRef } from 'react';
 import _ from 'lodash';
+import { _nameKey, CUSTOM_NODE_TYPES, UpdateMode } from './utils/constants';
+import { CustomNode } from './types';
 
-//默认展示的参数名称值 - 存于额外参数里面 - 用于编辑回显数据 必须要有
-export const _nameKey = '_nameKey';
-
-//包裹的格式 {{}}
-export const _regex = /{{([^}]+)}}/g;
-
-/** 自定义节点类型 */
-export const CUSTOM_NODE_TYPES = {
-  PARAM_ITEM: 'PARAM_ITEM',
-} as const;
-
-export enum UpdateMode {
-  /** 添加 */
-  ADD = 'ADD',
-  /** 删除 */
-  DEL = 'DELETE',
-}
 /** 插入参数的选项 */
 export type InsertParamsOptions = {
   /** 参数显示名称 */
@@ -59,13 +44,6 @@ export type UseEditorConfigProps = {
   onParamClick?: (data: ParamClickData) => void;
   /** 额外参数存的地址 */
   extraDataName?: NamePath[];
-};
-
-export type CustomNode = {
-  key: string;
-  content: string;
-  name: string;
-  _extra: string;
 };
 
 /**
@@ -151,20 +129,6 @@ export const useEditorConfig = ({
   const editor = useEditor({
     extensions: [StarterKit, PARAM_ITEM, Placeholder.configure({ placeholder: '请输入内容' })],
     content: value ? transformContentToHtml(value, currentExtraData) : '',
-    // editorProps: {
-    //   // handleKeyDown: (_, event) => {
-    //   //   if (event.key === 'Backspace') {
-    //   //     setTimeout(() => {
-    //   //       // 直接触发编辑器的 update 事件
-    //   //       editor?.emit('update', {
-    //   //         editor,
-    //   //         transaction: editor?.state.tr,
-    //   //       });
-    //   //     }, 0);
-    //   //   }
-    //   //   return false;
-    //   // },
-    // },
     onCreate: ({ editor }) => {
       const initialNodes = getCustomNodesFromEditor(editor);
       cacheNodesRef.current = initialNodes;

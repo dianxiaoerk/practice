@@ -1,10 +1,7 @@
-import { LineMode, RichTextInput, RichTextProvider, useRichText } from '@/components/RichTextInput';
+import { _nameKey, LineMode, RichTextInput, RichTextProvider, transformTemplateText, useRichText } from '@/components/RichTextInput';
 import styles from './index.less';
 import { LinkPropertiesModal } from './components/LinkPropertiesModal';
 import { Form, Input } from '@antd';
-
-import { transformTemplateText } from '@/components/RichTextInput/utils';
-import { _nameKey } from '@/components/RichTextInput/config';
 
 const RichTextForm = () => {
   const [form] = Form.useForm();
