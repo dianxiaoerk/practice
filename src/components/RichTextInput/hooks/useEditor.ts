@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useEditorConfig } from '../config';
+import { useEditorConfig } from '../hooks/useEditorConfig';
 import { useRichText } from './useRichText';
 import type { RichTextInputProps, RichTextInputInstance } from '../types';
 

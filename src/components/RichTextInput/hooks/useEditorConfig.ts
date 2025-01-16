@@ -1,15 +1,25 @@
 import { useEditor, Editor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
-import { createCustomRichNode } from './customNode';
-import { createParamItemWithClick, ParamClickData } from './customNode/ParamItem';
-import { decodeExtraData, encodeExtraData, getNodeChangeData, getValueConversion, transformContentToHtml, transformHtmlToContent } from './utils';
+import { createCustomRichNode } from '../customNode';
+import { createParamItemWithClick, ParamClickData } from '../customNode/ParamItem';
+import {
+  decodeExtraData,
+  encodeExtraData,
+  getNodeChangeData,
+  getValueConversion,
+  transformContentToHtml,
+  transformHtmlToContent,
+  _nameKey,
+  CUSTOM_NODE_TYPES,
+  UpdateMode,
+} from '../utils';
 import Placeholder from '@tiptap/extension-placeholder';
 import useFormInstance from 'antd/es/form/hooks/useFormInstance';
 import { NamePath } from 'antd/es/form/interface';
 import { useCallback, useRef } from 'react';
 import _ from 'lodash';
-import { _nameKey, CUSTOM_NODE_TYPES, UpdateMode } from './utils/constants';
-import { CustomNode } from './types';
+
+import { CustomNode } from '../types';
 
 /** 插入参数的选项 */
 export type InsertParamsOptions = {
