@@ -32,7 +32,6 @@ const ParamItem = React.forwardRef<HTMLSpanElement, ParamItemProps>((props, ref)
       onParamClick?.({
         content,
         _name,
-        // extraData: decodeExtraData(extraData),
         _extra: decodeExtraData(_extra),
         updateAttributes,
         editor,

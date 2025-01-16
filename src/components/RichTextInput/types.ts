@@ -1,6 +1,6 @@
 import { NamePath } from 'antd/es/form/interface';
-import { InsertParamsOptions } from './config';
 import { ParamClickData } from './customNode/ParamItem';
+import { InsertParamsOptions } from './hooks/useEditorConfig';
 
 export interface EditorContent {
   html: string;
