@@ -1,7 +1,7 @@
 import { EditorContent } from '@tiptap/react';
 import classNames from 'classnames';
 import { memo } from 'react';
-import { LineMode } from '../types';
+import { LineMode } from '../../types';
 import styles from './index.less';
 
 interface EditorContentProps {
