@@ -4,7 +4,7 @@ import { Form, Input, Tag } from '@antd';
 import useFormInstance from 'antd/es/form/hooks/useFormInstance';
 import { FC, useEffect, useState } from 'react';
 import { generateNextLinkKey } from '../../config';
-import { useRichText } from '@/components/RichTextInput';
+import { _nameKey, useRichText } from '@/components/RichTextInput';
 
 export const LinkPropertiesModal: FC = () => {
   const [visible, setVisible] = useState(false);
@@ -19,13 +19,16 @@ export const LinkPropertiesModal: FC = () => {
   }, [actionData, form]);
 
   const handleOk = async (data: any) => {
+    let submitData = {
+      _extra: {
+        ...data,
+        [_nameKey]: data.link,
+      },
+      _name: data.link,
+    };
+
     if (actionData) {
-      actionData?.updateAttributes?.({
-        _extra: {
-          ...data,
-        },
-        _name: data.link,
-      });
+      actionData?.updateAttributes?.(submitData);
       setActionData(null);
       return;
     }
@@ -35,7 +38,7 @@ export const LinkPropertiesModal: FC = () => {
     if (activeEditor) {
       activeEditor.insertParams({
         _name: data.link,
-        value: linkName,
+        _content: linkName,
         _extra: data,
       });
     }

@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import React, { memo } from 'react';
 import { EditorContentWrapper } from './components/EditorContent';
 import { RichTextErrorBoundary } from './components/ErrorBoundary';
 import { useRichTextEditor } from './hooks/useEditor';

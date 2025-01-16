@@ -13,8 +13,7 @@ const RichTextForm = () => {
       initialValues={{
         content: {
           templateParams: {
-            content:
-              '23423{{_link_1}}sdlijgsjsijf就死精神分裂司法解释收到了福建省芙丽芳丝飞机送大礼飞机说法i老大手机烦死啦司法拘留所发生的里发就发送大礼代发',
+            content: '23423{{_link_1}}sdlijgsjsijf就',
           },
           paramsDescription: { _link_1: { link: 'hahahhehehhe', [_nameKey]: 'hahahhehehhe' } },
         },
@@ -44,6 +43,11 @@ const RichTextForm = () => {
                   <Form.Item name={['content', 'templateParams', 'content']} label="富文本">
                     <RichTextInput
                       extraDataName={['content', 'paramsDescription']}
+                      onRichTextChange={(data) => {
+                        form.setFieldsValue({
+                          html: data.html,
+                        });
+                      }}
                       onParamClick={(data) => {
                         setActionData({
                           type: 'link',

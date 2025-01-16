@@ -65,8 +65,7 @@ export type RichTextInputInstance = {
 };
 
 export type CustomNode = {
-  key: string;
-  content: string;
-  name: string;
+  _content: string;
+  _name: string;
   _extra: string;
 };

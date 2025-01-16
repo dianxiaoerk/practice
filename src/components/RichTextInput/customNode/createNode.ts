@@ -19,7 +19,7 @@ export const createCustomRichNode = ({ name, component }: CreateCustomNodeOption
 
     addAttributes() {
       return {
-        content: { default: '' },
+        _content: { default: '' },
         _name: { default: '' },
         _extra: { default: '' },
       };
@@ -30,13 +30,12 @@ export const createCustomRichNode = ({ name, component }: CreateCustomNodeOption
         {
           tag: 'span[data-custom-tag]',
           getAttrs: (element) => {
-            if (typeof element === 'string') return false;
-            if (element.getAttribute('data-type') !== name) return false;
-            return {
-              content: element.getAttribute('content'),
-              _name: element.getAttribute('_name'),
-              _extra: element.getAttribute('_extra'),
-            };
+            if (typeof element === 'string' || element.getAttribute('data-type') !== name) {
+              return false;
+            }
+
+            const attrs = ['_content', '_name', '_extra'];
+            return Object.fromEntries(attrs.map((attr) => [attr, element.getAttribute(attr)]));
           },
         },
       ];

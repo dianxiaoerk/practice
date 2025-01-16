@@ -26,7 +26,7 @@ export type InsertParamsOptions = {
   /** 参数显示名称 */
   _name?: string;
   /** 参数值 */
-  value?: string;
+  _content?: string;
   /** 额外数据 */
   _extra?: Record<string, any>;
   /** html结构 */
@@ -65,13 +65,8 @@ const getCustomNodesFromEditor = (editor: any) => {
 
   doc.descendants((node: any) => {
     if (node.type.name === CUSTOM_NODE_TYPES.PARAM_ITEM) {
-      const content = node.attrs.content;
-      const key = content.replace(/\{\{(.*?)\}\}/g, '$1');
       customNodes.push({
-        key,
-        content,
-        name: node.attrs.name,
-        _extra: node.attrs._extra,
+        ...node.attrs,
       });
     }
   });
@@ -83,7 +78,7 @@ const getCustomNodesFromEditor = (editor: any) => {
  * 比较两个自定义节点列表，找出被删除的节点
  */
 const findRemovedNodes = (prevNodes: CustomNode[], currentNodes: CustomNode[]) => {
-  return prevNodes.filter((prevNode) => !currentNodes.some((currentNode) => currentNode.key === prevNode.key));
+  return prevNodes.filter((prevNode) => !currentNodes.some((currentNode) => currentNode._content === prevNode._content));
 };
 
 /**
@@ -115,7 +110,7 @@ export const useEditorConfig = ({
           data.updateAttributes(attrs);
           updateExtraData({
             mode: UpdateMode.ADD,
-            keys: [getValueConversion(data.content)],
+            keys: [getValueConversion(data._content)],
             datas: [
               {
                 ...attrs?._extra,
@@ -162,8 +157,32 @@ export const useEditorConfig = ({
     const cacheNodes = cacheNodesRef.current;
     const currentNodesLength = currentNodes.length;
     const cacheNodesLength = cacheNodes.length;
+
     //更新或删除普通内容 无需操作
-    if (currentNodesLength === cacheNodesLength) return;
+    if (currentNodesLength === cacheNodesLength) {
+      // 检查节点内容是否有变化
+      const hasNodeChanged = currentNodes.some((currentNode, index) => {
+        const cacheNode = cacheNodes[index];
+
+        return (
+          cacheNode &&
+          currentNode._content === cacheNode._content &&
+          (currentNode._extra !== cacheNode._extra || currentNode._name !== cacheNode._name)
+        );
+      });
+
+      if (hasNodeChanged) {
+        const { keys, datas } = getNodeChangeData(currentNodes);
+        updateExtraData({
+          mode: UpdateMode.ADD,
+          keys,
+          datas,
+        });
+      }
+      cacheNodesRef.current = currentNodes;
+      return;
+    }
+
     //新增或删除撤销
     if (currentNodesLength > cacheNodesLength) {
       const { keys, datas } = getNodeChangeData(currentNodes);
@@ -211,6 +230,7 @@ export const useEditorConfig = ({
           finalData = _.omit(finalData, keys);
           break;
       }
+
       form.setFields([
         {
           name: extraDataName,
@@ -222,16 +242,16 @@ export const useEditorConfig = ({
   );
 
   const insertParams = (options: InsertParamsOptions) => {
-    const { _name, value, _extra } = options;
+    const { _name, _content, _extra } = options;
     const trimmedName = _name?.trim();
-    const trimmedValue = value?.trim();
+    const trimmedValue = _content?.trim();
 
     if (!editor) {
       console.error('[RichTextInput] 编辑器未初始化');
       return;
     }
     if (!trimmedName || !trimmedValue) {
-      console.error('[RichTextInput] 参数错误: name 和 value 不能为空', { _name, value });
+      console.error('[RichTextInput] 参数错误: name 和 value 不能为空', { _name, _content });
       return;
     }
 
@@ -242,7 +262,7 @@ export const useEditorConfig = ({
         .insertContent({
           type: CUSTOM_NODE_TYPES.PARAM_ITEM,
           attrs: {
-            content: getValueConversion(value!),
+            _content: getValueConversion(_content!),
             _name: trimmedName,
             _extra: encodeExtraData({
               ..._extra,
