@@ -227,8 +227,9 @@ export const useEditorConfig = ({
   );
 
   const insertParams = (options: InsertParamsOptions) => {
-    const { _name, _key, _extra } = options;
-    const trimmedName = _name?.trim();
+    const { _name = '', _key = '', _extra = {} } = options;
+    const showName = _name || _extra?.[_nameKey];
+    const trimmedName = showName?.trim();
     const trimmedValue = _key?.trim();
 
     if (!editor) {

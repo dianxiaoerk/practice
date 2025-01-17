@@ -22,7 +22,7 @@ export type ParamItemProps = NodeViewProps & {
  */
 const ParamItem = React.forwardRef<HTMLSpanElement, ParamItemProps>((props, ref) => {
   const { node, updateAttributes, onParamClick, editor, getPos } = props;
-  const { _key = '', _name = '', _extra } = node.attrs;
+  const { _key = '', _name = '', _extra = {} } = node.attrs;
   const showName = _name || _extra[_nameKey] || '暂无内容';
 
   const handleClick = useCallback(
