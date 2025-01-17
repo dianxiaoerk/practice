@@ -227,13 +227,13 @@ export const useEditorConfig = ({
   const insertParams = (options: InsertParamsOptions) => {
     const { _key = '', _extra } = options;
     const showName = _extra?.[_nameKey] || _key;
-    const trimmedName = showName?.trim();
+
     if (!editor) {
       console.error('[RichTextInput] 编辑器未初始化');
       return;
     }
-    if (!trimmedName) {
-      console.error('[RichTextInput] 参数错误: _key 不能为空', { _key });
+    if (!_key) {
+      console.error('[RichTextInput] 参数错误: _key  不能为空', { _key });
       return;
     }
 
@@ -247,7 +247,7 @@ export const useEditorConfig = ({
             _key,
             _extra: encodeExtraData({
               ..._extra,
-              [_nameKey]: trimmedName,
+              [_nameKey]: showName,
             }),
           },
         })

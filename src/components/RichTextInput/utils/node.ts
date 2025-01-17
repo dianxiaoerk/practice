@@ -1,5 +1,5 @@
 // 节点操作相关的工具函数
-import { _regex, getFullTemplate } from './constants';
+import { _regex } from './constants';
 import type { CustomNode } from '../types';
 import { decodeExtraData } from './codec';
 
@@ -19,18 +19,10 @@ export const extractVariablesFromHtml = (html: string | undefined): string[] => 
 };
 
 /**
- * 插值转换
- */
-export const getValueConversion = (str: string) => {
-  if (_regex.test(str)) return str.replace(_regex, '$1');
-  return getFullTemplate(str);
-};
-
-/**
  * 获取节点变更数据
  */
 export const getNodeChangeData = (nodes: CustomNode[]) => {
   const keys = nodes.map((node) => node._key);
-  const datas = nodes.map((node) => (typeof node._extra === 'string' ? decodeExtraData(node._extra) : node._extra));
+  const datas = nodes.map((node) => decodeExtraData(node?._extra));
   return { keys, datas };
 };

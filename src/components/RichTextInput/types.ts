@@ -31,7 +31,9 @@ export type InsertParamsOptions = {
 };
 
 /** 编辑器节点数据结构 */
-export type CustomNode = InsertParamsOptions;
+export type CustomNode = Omit<InsertParamsOptions, '_extra'> & {
+  _extra: string;
+};
 
 /** 编辑器实例接口 */
 export type RichTextInputInstance = {
