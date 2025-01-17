@@ -6,7 +6,6 @@ import {
   decodeExtraData,
   encodeExtraData,
   getNodeChangeData,
-  getValueConversion,
   transformContentToHtml,
   transformHtmlToContent,
   _nameKey,
@@ -89,7 +88,7 @@ export const useEditorConfig = ({
             });
             updateExtraData({
               mode: UpdateMode.ADD,
-              keys: [getValueConversion(data._key)],
+              keys: [data._key],
               datas: [attrs?._extra],
             });
 
@@ -229,14 +228,12 @@ export const useEditorConfig = ({
     const { _key = '', _extra } = options;
     const showName = _extra?.[_nameKey] || _key;
     const trimmedName = showName?.trim();
-    const trimmedValue = _key?.trim();
-
     if (!editor) {
       console.error('[RichTextInput] 编辑器未初始化');
       return;
     }
-    if (!trimmedName || !trimmedValue) {
-      console.error('[RichTextInput] 参数错误: name 和 value 不能为空', { _key });
+    if (!trimmedName) {
+      console.error('[RichTextInput] 参数错误: _key 不能为空', { _key });
       return;
     }
 
@@ -247,7 +244,7 @@ export const useEditorConfig = ({
         .insertContent({
           type: CUSTOM_NODE_TYPES.PARAM_ITEM,
           attrs: {
-            _key: getValueConversion(_key!),
+            _key,
             _extra: encodeExtraData({
               ..._extra,
               [_nameKey]: trimmedName,

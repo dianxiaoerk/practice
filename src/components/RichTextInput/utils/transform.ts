@@ -1,5 +1,5 @@
 // 转换相关的工具函数
-import { _regex, _nameKey } from './constants';
+import { _regex, _nameKey, getFullTemplate } from './constants';
 import { encodeExtraData } from './codec';
 
 /** 转换错误类型 */
@@ -69,7 +69,7 @@ export const transformHtmlToContent = withErrorHandling((html: string): string =
   customNodes.forEach((node) => {
     const content = node.getAttribute('_key');
     if (content) {
-      node.replaceWith(content);
+      node.replaceWith(getFullTemplate(content));
     }
   });
   return div.textContent?.replace(/\s+/g, ' ').trim() || '';
@@ -80,7 +80,8 @@ export const transformHtmlToContent = withErrorHandling((html: string): string =
  */
 export const transformTemplateText = withErrorHandling((text: string, paramsDescription: Record<string, any>) => {
   if (!text) return '';
-  return text.replace(/\{\{([^}]+)\}\}/g, (match, key) => {
+
+  return text.replace(_regex, (match, key) => {
     const param = paramsDescription[key];
     return param ? `%{${param[_nameKey]}}%` : match;
   });

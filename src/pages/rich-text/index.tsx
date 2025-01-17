@@ -81,6 +81,11 @@ const RichTextForm = () => {
                           ...data,
                         });
                       }}
+                      onRichTextChange={(data) => {
+                        form.setFieldsValue({
+                          html: data.html,
+                        });
+                      }}
                     />
                   </Form.Item>
                   <Form.Item name="input" label="请输入">
@@ -92,7 +97,9 @@ const RichTextForm = () => {
                   <LinkPropertiesModal />
                 </div>
               </div>
-              <div>{preview2}</div>
+              <div>
+                {preview2} ---- {templateParams?.content2}
+              </div>
               <div>{preview3}</div>
             </>
           );

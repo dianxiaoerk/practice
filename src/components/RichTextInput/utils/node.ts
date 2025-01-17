@@ -30,7 +30,7 @@ export const getValueConversion = (str: string) => {
  * 获取节点变更数据
  */
 export const getNodeChangeData = (nodes: CustomNode[]) => {
-  const keys = nodes.map((node) => getValueConversion(node._key));
+  const keys = nodes.map((node) => node._key);
   const datas = nodes.map((node) => (typeof node._extra === 'string' ? decodeExtraData(node._extra) : node._extra));
   return { keys, datas };
 };
