@@ -31,15 +31,6 @@ export type InsertParamsOptions = {
 /** 编辑器节点数据结构 */
 export type CustomNode = InsertParamsOptions;
 
-/** 编辑器实例方法 */
-export type EditorInstance = {
-  getHTML: () => string;
-  getJSON: () => Record<string, any>;
-  isEmpty: () => boolean;
-  focus: () => void;
-  blur: () => void;
-};
-
 /** 编辑器实例接口 */
 export type RichTextInputInstance = {
   /** 插入参数到编辑器 */
