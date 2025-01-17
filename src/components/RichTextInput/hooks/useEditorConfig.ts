@@ -79,30 +79,29 @@ export const useEditorConfig = ({
       const { editor, getPos } = data;
       const pos = typeof getPos === 'function' ? getPos() : null;
 
-      onParamClick?.({
-        ...data,
-        updateAttributes: (attrs) => {
-          data.updateAttributes(attrs);
-          updateExtraData({
-            mode: UpdateMode.ADD,
-            keys: [getValueConversion(data._key)],
-            datas: [
-              {
-                ...attrs?._extra,
-                [_nameKey]: attrs._name,
-              },
-            ],
-          });
+      !readonly &&
+        onParamClick?.({
+          ...data,
+          updateAttributes: (attrs) => {
+            data.updateAttributes({
+              ...attrs,
+              _extra: encodeExtraData(attrs?._extra),
+            });
+            updateExtraData({
+              mode: UpdateMode.ADD,
+              keys: [getValueConversion(data._key)],
+              datas: [attrs?._extra],
+            });
 
-          if (pos !== null && editor) {
-            const node = editor.state.doc.nodeAt(pos);
-            if (node) {
-              editor.commands.setTextSelection(pos + node.nodeSize);
-              editor.commands.focus();
+            if (pos !== null && editor) {
+              const node = editor.state.doc.nodeAt(pos);
+              if (node) {
+                editor.commands.setTextSelection(pos + node.nodeSize);
+                editor.commands.focus();
+              }
             }
-          }
-        },
-      });
+          },
+        });
     }),
   });
 
@@ -135,7 +134,7 @@ export const useEditorConfig = ({
         const text = transformHtmlToContent(html);
         updateNodesChange(editor);
         onChange?.(text);
-        onRichTextChange?.({ html, _key: '99999' });
+        onRichTextChange?.({ html });
       } catch (error) {
         console.error('[RichTextInput] 内容更新失败:', error);
       }

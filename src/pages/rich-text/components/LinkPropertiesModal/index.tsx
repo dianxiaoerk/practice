@@ -24,7 +24,6 @@ export const LinkPropertiesModal: FC = () => {
         ...data,
         [_nameKey]: data.link,
       },
-      _name: data.link,
     };
 
     if (actionData) {
