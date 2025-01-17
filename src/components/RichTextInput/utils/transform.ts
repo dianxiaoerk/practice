@@ -1,33 +1,7 @@
 // 转换相关的工具函数
 import { _regex, _nameKey, getFullTemplate } from './constants';
 import { encodeExtraData } from './codec';
-
-/** 转换错误类型 */
-export class TransformError extends Error {
-  constructor(
-    message: string,
-    public originalError?: unknown,
-  ) {
-    super(message);
-    this.name = 'TransformError';
-  }
-}
-
-/**
- * 错误处理包装器
- * @param fn 需要包装的函数
- * @param errorMessage 错误信息
- * @returns 包装后的函数
- */
-function withErrorHandling<T extends (...args: any[]) => any>(fn: T, errorMessage: string): (...args: Parameters<T>) => ReturnType<T> {
-  return (...args: Parameters<T>): ReturnType<T> => {
-    try {
-      return fn(...args);
-    } catch (error) {
-      throw new TransformError(`${errorMessage}: ${error instanceof Error ? error.message : String(error)}`, error);
-    }
-  };
-}
+import { withErrorHandling } from './errorHandler';
 
 /**
  * 将文本中的变量占位符转换为自定义节点 - 数据回显
@@ -80,7 +54,6 @@ export const transformHtmlToContent = withErrorHandling((html: string): string =
  */
 export const transformTemplateText = withErrorHandling((text: string, paramsDescription: Record<string, any>) => {
   if (!text) return '';
-
   return text.replace(_regex, (match, key) => {
     const param = paramsDescription[key];
     return param ? `%{${param[_nameKey]}}%` : match;

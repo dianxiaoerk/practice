@@ -29,7 +29,8 @@ export const useRichTextEditor = (props: RichTextInputProps) => {
         editor.off('focus', handleFocus);
       };
     }
-  }, [editor, setActiveEditor, insertParams]);
+    return undefined;
+  }, [editor, insertParams, setActiveEditor]);
 
   return {
     editor,
