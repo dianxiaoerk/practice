@@ -18,21 +18,18 @@ import useFormInstance from 'antd/es/form/hooks/useFormInstance';
 import { NamePath } from 'antd/es/form/interface';
 import { useCallback, useRef } from 'react';
 import _ from 'lodash';
+import { Node as ProseMirrorNode } from 'prosemirror-model';
 
 import { CustomNode } from '../types';
 
 /** 插入参数的选项 */
 export type InsertParamsOptions = {
-  /** 参数显示名称 */
+  /** 保存文本占位的名称 额外参数key */
+  _key: string;
+  /** 节点占位显示名称 */
   _name?: string;
-  /** 参数值 */
-  _content?: string;
   /** 额外数据 */
   _extra?: Record<string, any>;
-  /** html结构 */
-  html?: string;
-  /** 方式 */
-  mode?: UpdateMode;
 };
 
 /** 更新extraData的参数 */
@@ -42,6 +39,11 @@ type UpdateExtraDataMode = {
   datas?: Record<string, any>;
 };
 
+/** 富文本变化回调参数 */
+export type RichTextChangeOptions = {
+  html?: string;
+} & Partial<InsertParamsOptions>;
+
 /** 编辑器配置 Props */
 export type UseEditorConfigProps = {
   /** 内容变化回调 */
@@ -49,25 +51,25 @@ export type UseEditorConfigProps = {
   /** 初始内容 */
   value?: string;
   /** 富文本变化回调 */
-  onRichTextChange?: (options: InsertParamsOptions) => void;
+  onRichTextChange?: (options: RichTextChangeOptions) => void;
   /** 参数点击回调 */
   onParamClick?: (data: ParamClickData) => void;
   /** 额外参数存的地址 */
   extraDataName?: NamePath[];
+  /** 是否只读 */
+  readonly?: boolean;
 };
 
 /**
  * 从编辑器内容中获取所有自定义节点
  */
-const getCustomNodesFromEditor = (editor: any) => {
+const getCustomNodesFromEditor = (editor: Editor) => {
   const customNodes: CustomNode[] = [];
   const doc = editor.state.doc;
 
-  doc.descendants((node: any) => {
+  doc.descendants((node: ProseMirrorNode) => {
     if (node.type.name === CUSTOM_NODE_TYPES.PARAM_ITEM) {
-      customNodes.push({
-        ...node.attrs,
-      });
+      customNodes.push(node.attrs as CustomNode);
     }
   });
 
@@ -78,7 +80,7 @@ const getCustomNodesFromEditor = (editor: any) => {
  * 比较两个自定义节点列表，找出被删除的节点
  */
 const findRemovedNodes = (prevNodes: CustomNode[], currentNodes: CustomNode[]) => {
-  return prevNodes.filter((prevNode) => !currentNodes.some((currentNode) => currentNode._content === prevNode._content));
+  return prevNodes.filter((prevNode) => !currentNodes.some((currentNode) => currentNode._key === prevNode._key));
 };
 
 /**
@@ -92,6 +94,7 @@ export const useEditorConfig = ({
   extraDataName = ['content', 'extraData'],
   onRichTextChange,
   onParamClick,
+  readonly,
 }: UseEditorConfigProps) => {
   const form = useFormInstance();
   const currentExtraData = form.getFieldValue(extraDataName) || {};
@@ -110,7 +113,7 @@ export const useEditorConfig = ({
           data.updateAttributes(attrs);
           updateExtraData({
             mode: UpdateMode.ADD,
-            keys: [getValueConversion(data._content)],
+            keys: [getValueConversion(data._key)],
             datas: [
               {
                 ...attrs?._extra,
@@ -134,10 +137,10 @@ export const useEditorConfig = ({
   const editor = useEditor({
     extensions: [StarterKit, PARAM_ITEM, Placeholder.configure({ placeholder: '请输入内容' })],
     content: value ? transformContentToHtml(value, currentExtraData) : '',
+    editable: !readonly,
     onCreate: ({ editor }) => {
       const initialNodes = getCustomNodesFromEditor(editor);
       cacheNodesRef.current = initialNodes;
-      // console.log('编辑器初始化完成，初始节点：', initialNodes);
     },
     onUpdate: ({ editor }) => {
       try {
@@ -145,7 +148,7 @@ export const useEditorConfig = ({
         const text = transformHtmlToContent(html);
         updateNodesChange(editor);
         onChange?.(text);
-        onRichTextChange?.({ html });
+        onRichTextChange?.({ html, _key: '99999' });
       } catch (error) {
         console.error('[RichTextInput] 内容更新失败:', error);
       }
@@ -164,11 +167,7 @@ export const useEditorConfig = ({
       const hasNodeChanged = currentNodes.some((currentNode, index) => {
         const cacheNode = cacheNodes[index];
 
-        return (
-          cacheNode &&
-          currentNode._content === cacheNode._content &&
-          (currentNode._extra !== cacheNode._extra || currentNode._name !== cacheNode._name)
-        );
+        return cacheNode && currentNode._key === cacheNode._key && (currentNode._extra !== cacheNode._extra || currentNode._name !== cacheNode._name);
       });
 
       if (hasNodeChanged) {
@@ -242,16 +241,16 @@ export const useEditorConfig = ({
   );
 
   const insertParams = (options: InsertParamsOptions) => {
-    const { _name, _content, _extra } = options;
+    const { _name, _key, _extra } = options;
     const trimmedName = _name?.trim();
-    const trimmedValue = _content?.trim();
+    const trimmedValue = _key?.trim();
 
     if (!editor) {
       console.error('[RichTextInput] 编辑器未初始化');
       return;
     }
     if (!trimmedName || !trimmedValue) {
-      console.error('[RichTextInput] 参数错误: name 和 value 不能为空', { _name, _content });
+      console.error('[RichTextInput] 参数错误: name 和 value 不能为空', { _name, _key });
       return;
     }
 
@@ -262,7 +261,7 @@ export const useEditorConfig = ({
         .insertContent({
           type: CUSTOM_NODE_TYPES.PARAM_ITEM,
           attrs: {
-            _content: getValueConversion(_content!),
+            _key: getValueConversion(_key!),
             _name: trimmedName,
             _extra: encodeExtraData({
               ..._extra,

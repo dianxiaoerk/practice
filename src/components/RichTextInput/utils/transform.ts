@@ -15,7 +15,7 @@ export const transformContentToHtml = (content: string, paramsDescription: Recor
     result += content.slice(lastIndex, offset);
     const paramInfo = paramsDescription[key];
     if (paramInfo) {
-      result += `<span data-custom-tag data-type="${nodeType}" _content="${match}" _name="${paramInfo[_nameKey]}" _extra="${encodeExtraData(paramInfo)}"></span>`;
+      result += `<span data-custom-tag data-type="${nodeType}" _key="${match}" _name="${paramInfo[_nameKey]}" _extra="${encodeExtraData(paramInfo)}"></span>`;
     } else {
       result += match;
     }
@@ -37,7 +37,7 @@ export const transformHtmlToContent = (html: string): string => {
   div.innerHTML = html;
   const customNodes = div.querySelectorAll('span[data-custom-tag]');
   customNodes.forEach((node) => {
-    const content = node.getAttribute('_content');
+    const content = node.getAttribute('_key');
     if (content) {
       node.replaceWith(content);
     }

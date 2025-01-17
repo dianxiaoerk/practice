@@ -43,6 +43,7 @@ const RichTextForm = () => {
                   <Form.Item name={['content', 'templateParams', 'content']} label="富文本">
                     <RichTextInput
                       extraDataName={['content', 'paramsDescription']}
+                      readonly
                       onRichTextChange={(data) => {
                         form.setFieldsValue({
                           html: data.html,

@@ -1,18 +1,16 @@
 import { NamePath } from 'antd/es/form/interface';
 import { ParamClickData } from './customNode/ParamItem';
-import { InsertParamsOptions } from './hooks/useEditorConfig';
+import { InsertParamsOptions, RichTextChangeOptions } from './hooks/useEditorConfig';
+import { EditorContentProps as TiptapEditorContentProps } from '@tiptap/react';
 
-export interface EditorContent {
+/** 编辑器内容格式 */
+export type EditorContent = {
   html: string;
   text: string;
   json?: Record<string, any>;
-}
+};
 
-export interface EditorChangeEvent {
-  content: EditorContent;
-  source: 'user' | 'api';
-}
-
+/** 编辑器模式 */
 export enum LineMode {
   /** 单行 */
   SINGLE = 'SINGLE',
@@ -20,6 +18,14 @@ export enum LineMode {
   MULTI = 'MULTI',
 }
 
+/** 编辑器节点数据结构 */
+export type CustomNode = {
+  _key: string;
+  _name: string;
+  _extra: string;
+};
+
+/** 编辑器实例方法 */
 export type EditorInstance = {
   getHTML: () => string;
   getJSON: () => Record<string, any>;
@@ -28,44 +34,41 @@ export type EditorInstance = {
   blur: () => void;
 };
 
-export type EditorOptions = {
-  placeholder?: string;
-  readonly?: boolean;
-  autofocus?: boolean;
-  maxLength?: number;
-};
-
-export interface RichTextInputProps {
-  /** 内容变化回调 */
-  onChange?: (value: string) => void;
-  /** 初始内容 */
-  value?: string;
-  /** 富文本变化回调 */
-  onRichTextChange?: (options: InsertParamsOptions) => void;
-  /** 参数点击回调 */
-  onParamClick?: (data: ParamClickData) => void;
-  /** 额外参数存的地址 */
-  extraDataName?: NamePath[];
-  /** 编辑器模式 */
-  lineMode?: LineMode;
-  /** 高度 */
-  height?: number;
-  /** 配置选项 */
-  options?: EditorOptions;
-  /** 类名 */
-  className?: string;
-  /** 样式 */
-  style?: React.CSSProperties;
-}
-
-/** 富文本编辑器实例接口 */
+/** 编辑器实例接口 */
 export type RichTextInputInstance = {
   /** 插入参数到编辑器 */
   insertParams: (options: InsertParamsOptions) => void;
 };
 
-export type CustomNode = {
-  _content: string;
-  _name: string;
-  _extra: string;
-};
+/** 编辑器基础属性 */
+interface BaseEditorProps {
+  /** 编辑器模式 */
+  lineMode?: LineMode;
+  /** 高度 */
+  height?: number;
+  /** 占位符 */
+  placeholder?: string;
+  /** 只读模式 */
+  readonly?: boolean;
+  /** 自动聚焦 */
+  autofocus?: boolean;
+  /** 最大长度 */
+  maxLength?: number;
+}
+
+/** 编辑器内容组件属性 */
+export type EditorContentProps = Omit<TiptapEditorContentProps, 'ref'> & BaseEditorProps;
+
+/** 编辑器属性 */
+export interface RichTextInputProps extends Partial<BaseEditorProps> {
+  /** 内容变化回调 */
+  onChange?: (value: string) => void;
+  /** 初始内容 */
+  value?: string;
+  /** 富文本变化回调 */
+  onRichTextChange?: (options: RichTextChangeOptions) => void;
+  /** 参数点击回调 */
+  onParamClick?: (data: ParamClickData) => void;
+  /** 额外参数存的地址 */
+  extraDataName?: NamePath[];
+}
