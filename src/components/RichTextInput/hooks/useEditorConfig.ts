@@ -108,6 +108,20 @@ export const useEditorConfig = ({
 
   const editor = useEditor({
     extensions: [StarterKit, PARAM_ITEM, Placeholder.configure({ placeholder: placeholder ?? '请输入内容' })],
+    editorProps: {
+      handleDOMEvents: {
+        //复制的时候去除自定义节点 只支持复制文本（如果复制中包含自定义节点会影响存储的自定义属性 他们的_key是在插入的时候生成的唯一key）
+        copy: (view, event) => {
+          // 获取选中的内容
+          const { from, to } = view.state.selection;
+          const selectedText = view.state.doc.textBetween(from, to);
+          // 将纯文本放入剪贴板
+          event.clipboardData?.setData('text/plain', selectedText);
+          event.preventDefault();
+          return true;
+        },
+      },
+    },
     content: value ? transformContentToHtml(value, currentExtraData) : '',
     editable: !readonly,
     autofocus,
