@@ -61,6 +61,7 @@ const RichTextForm = () => {
                     <RichTextInput
                       extraDataName={['content', 'paramsDescription']}
                       autofocus
+                      placeholder="请输入"
                       onParamClick={(data) => {
                         setActionData({
                           type: 'link',

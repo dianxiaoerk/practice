@@ -12,8 +12,7 @@ export const RichTextInput = memo(({ ...props }: RichTextInputProps) => {
     return null;
   }
 
-  const editorProps = _.omit(props, ['onChange', 'value', 'onRichTextChange', 'onParamClick', 'extraDataName', 'autofocus']);
-
+  const editorProps = _.omit(props, ['onChange', 'value', 'onRichTextChange', 'onParamClick', 'extraDataName', 'autofocus', 'placeholder']);
   return (
     <RichTextErrorBoundary>
       <EditorContentWrapper editor={editor} {...editorProps} />

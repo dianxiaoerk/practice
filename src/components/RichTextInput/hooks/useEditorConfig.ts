@@ -18,7 +18,6 @@ import useFormInstance from 'antd/es/form/hooks/useFormInstance';
 import { useCallback, useRef } from 'react';
 import _ from 'lodash';
 import { Node as ProseMirrorNode } from 'prosemirror-model';
-
 import { CustomNode, RichTextInputProps } from '../types';
 
 /** 插入参数的选项 */
@@ -77,6 +76,7 @@ export const useEditorConfig = ({
   onParamClick,
   readonly,
   autofocus,
+  placeholder,
 }: RichTextInputProps) => {
   const form = useFormInstance();
   const currentExtraData = form.getFieldValue(extraDataName) || {};
@@ -117,7 +117,7 @@ export const useEditorConfig = ({
   });
 
   const editor = useEditor({
-    extensions: [StarterKit, PARAM_ITEM, Placeholder.configure({ placeholder: '请输入内容' })],
+    extensions: [StarterKit, PARAM_ITEM, Placeholder.configure({ placeholder: placeholder ?? '请输入内容' })],
     content: value ? transformContentToHtml(value, currentExtraData) : '',
     editable: !readonly,
     autofocus,

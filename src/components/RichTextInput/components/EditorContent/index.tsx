@@ -10,10 +10,14 @@ export const EditorContentWrapper = memo(
       <EditorContent
         {...props}
         editor={editor}
-        className={classNames(styles.tiptapEditor, className, {
-          [styles.single as string]: lineMode === LineMode.SINGLE,
-          [styles.readonly as string]: readonly,
-        })}
+        className={classNames(
+          styles.tiptapEditor,
+          {
+            [styles.single as string]: lineMode === LineMode.SINGLE,
+            [styles.readonly as string]: readonly,
+          },
+          className,
+        )}
         style={{ height, ...style }}
       />
     </div>

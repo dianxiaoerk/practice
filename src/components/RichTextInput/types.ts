@@ -46,14 +46,15 @@ interface BaseEditorProps {
   lineMode?: LineMode;
   /** 高度 */
   height?: number;
+  /** 最大长度 - 编辑器本身自带的字符限制会影响中文输入法下的输入 */
+  // maxLength?: number;
   /** 占位符 */
   placeholder?: string;
   /** 只读模式 */
   readonly?: boolean;
   /** 自动聚焦 */
   autofocus?: boolean;
-  /** 最大长度 */
-  maxLength?: number;
+  className?: string;
 }
 
 /** 编辑器内容组件属性 */
