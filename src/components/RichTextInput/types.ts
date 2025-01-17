@@ -1,6 +1,6 @@
 import { NamePath } from 'antd/es/form/interface';
 import { ParamClickData } from './customNode/ParamItem';
-import { InsertParamsOptions, RichTextChangeOptions } from './hooks/useEditorConfig';
+import { RichTextChangeOptions } from './hooks/useEditorConfig';
 import { EditorContentProps as TiptapEditorContentProps } from '@tiptap/react';
 
 /** 编辑器内容格式 */
@@ -18,12 +18,18 @@ export enum LineMode {
   MULTI = 'MULTI',
 }
 
-/** 编辑器节点数据结构 */
-export type CustomNode = {
+/** 插入参数的选项 */
+export type InsertParamsOptions = {
+  /** 保存文本占位的名称 额外参数key */
   _key: string;
-  _name: string;
-  _extra: string;
+  /** 节点占位显示名称 */
+  _name?: string;
+  /** 额外数据 */
+  _extra?: Record<string, any>;
 };
+
+/** 编辑器节点数据结构 */
+export type CustomNode = InsertParamsOptions;
 
 /** 编辑器实例方法 */
 export type EditorInstance = {

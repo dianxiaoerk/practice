@@ -18,17 +18,7 @@ import useFormInstance from 'antd/es/form/hooks/useFormInstance';
 import { useCallback, useRef } from 'react';
 import _ from 'lodash';
 import { Node as ProseMirrorNode } from 'prosemirror-model';
-import { CustomNode, RichTextInputProps } from '../types';
-
-/** 插入参数的选项 */
-export type InsertParamsOptions = {
-  /** 保存文本占位的名称 额外参数key */
-  _key: string;
-  /** 节点占位显示名称 */
-  _name?: string;
-  /** 额外数据 */
-  _extra?: Record<string, any>;
-};
+import type { CustomNode, InsertParamsOptions, RichTextInputProps } from '../types';
 
 /** 更新extraData的参数 */
 type UpdateExtraDataMode = {
