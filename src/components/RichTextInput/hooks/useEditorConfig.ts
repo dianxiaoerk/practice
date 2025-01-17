@@ -1,20 +1,23 @@
-import { useEditor, Editor } from '@tiptap/react';
+import { useEditor, Editor, EditorOptions } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { createCustomRichNode } from '../customNode';
 import { createParamItemWithClick } from '../customNode/ParamItem';
 import {
   decodeExtraData,
   encodeExtraData,
-  getNodeChangeData,
   transformContentToHtml,
   transformHtmlToContent,
   _nameKey,
   CUSTOM_NODE_TYPES,
   UpdateMode,
+  withErrorHandling,
+  getChangedNodesData,
+  getAddedNodesData,
+  getRemovedNodesData,
 } from '../utils';
 import Placeholder from '@tiptap/extension-placeholder';
 import useFormInstance from 'antd/es/form/hooks/useFormInstance';
-import { useCallback, useRef } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import _ from 'lodash';
 import { Node as ProseMirrorNode } from 'prosemirror-model';
 import type { CustomNode, InsertParamsOptions, RichTextInputProps } from '../types';
@@ -23,7 +26,7 @@ import type { CustomNode, InsertParamsOptions, RichTextInputProps } from '../typ
 type UpdateExtraDataMode = {
   mode: UpdateMode;
   keys: string[];
-  datas?: Record<string, any>;
+  datas?: string[];
 };
 
 /** 富文本变化回调参数 */
@@ -39,7 +42,7 @@ const getCustomNodesFromEditor = (editor: Editor) => {
   const doc = editor.state.doc;
 
   doc.descendants((node: ProseMirrorNode) => {
-    if (node.type.name === CUSTOM_NODE_TYPES.PARAM_ITEM) {
+    if (node.type.name === 'PARAM_ITEM') {
       customNodes.push(node.attrs as CustomNode);
     }
   });
@@ -51,7 +54,8 @@ const getCustomNodesFromEditor = (editor: Editor) => {
  * 比较两个自定义节点列表，找出被删除的节点
  */
 const findRemovedNodes = (prevNodes: CustomNode[], currentNodes: CustomNode[]) => {
-  return prevNodes.filter((prevNode) => !currentNodes.some((currentNode) => currentNode._key === prevNode._key));
+  const currentNodesMap = new Map(currentNodes.map((node) => [node._key, node]));
+  return prevNodes.filter((prevNode) => !currentNodesMap.has(prevNode._key));
 };
 
 /**
@@ -72,90 +76,104 @@ export const useEditorConfig = ({
   const cacheNodesRef = useRef<CustomNode[]>([]);
 
   // 创建参数节点
-  const PARAM_ITEM = createCustomRichNode({
-    name: CUSTOM_NODE_TYPES.PARAM_ITEM,
-    component: createParamItemWithClick((data) => {
-      const { editor, getPos } = data;
-      const pos = typeof getPos === 'function' ? getPos() : null;
+  const PARAM_ITEM = useMemo(
+    () =>
+      createCustomRichNode({
+        name: 'PARAM_ITEM',
+        component: createParamItemWithClick((data) => {
+          const { editor, getPos } = data;
+          const pos = typeof getPos === 'function' ? getPos() : null;
 
-      !readonly &&
-        onParamClick?.({
-          ...data,
-          updateAttributes: (attrs) => {
-            data.updateAttributes({
-              ...attrs,
-              _extra: encodeExtraData(attrs?._extra),
-            });
-            updateExtraData({
-              mode: UpdateMode.ADD,
-              keys: [data._key],
-              datas: [attrs?._extra],
-            });
+          !readonly &&
+            onParamClick?.({
+              ...data,
+              updateAttributes: (attrs) => {
+                const _extra = encodeExtraData(attrs?._extra);
+                data.updateAttributes({
+                  ...attrs,
+                  _extra,
+                });
+                updateExtraData({
+                  mode: UpdateMode.ADD,
+                  keys: [data._key],
+                  datas: [_extra],
+                });
 
-            if (pos !== null && editor) {
-              const node = editor.state.doc.nodeAt(pos);
-              if (node) {
-                editor.commands.setTextSelection(pos + node.nodeSize);
-                editor.commands.focus();
-              }
-            }
+                if (pos !== null && editor) {
+                  const node = editor.state.doc.nodeAt(pos);
+                  if (node) {
+                    editor.commands.setTextSelection(pos + node.nodeSize);
+                    editor.commands.focus();
+                  }
+                }
+              },
+            });
+        }),
+      }),
+    [readonly, onParamClick],
+  );
+
+  // 编辑器配置
+  const editorConfig = useMemo<Partial<EditorOptions>>(
+    () => ({
+      extensions: [StarterKit, PARAM_ITEM, Placeholder.configure({ placeholder: placeholder ?? '请输入内容' })],
+      editorProps: {
+        handleDOMEvents: {
+          copy: (view, event) => {
+            const { from, to } = view.state.selection;
+            const selectedText = view.state.doc.textBetween(from, to, ' ');
+            event.clipboardData?.setData('text/plain', selectedText);
+            event.preventDefault();
+            return true;
           },
-        });
-    }),
-  });
-
-  const editor = useEditor({
-    extensions: [StarterKit, PARAM_ITEM, Placeholder.configure({ placeholder: placeholder ?? '请输入内容' })],
-    editorProps: {
-      handleDOMEvents: {
-        //复制的时候去除自定义节点 只支持复制文本（如果复制中包含自定义节点会影响存储的自定义属性 他们的_key是在插入的时候生成的唯一key）
-        copy: (view, event) => {
-          // 获取选中的内容
-          const { from, to } = view.state.selection;
-          const selectedText = view.state.doc.textBetween(from, to);
-          // 将纯文本放入剪贴板
-          event.clipboardData?.setData('text/plain', selectedText);
-          event.preventDefault();
-          return true;
         },
       },
-    },
-    content: value ? transformContentToHtml(value, currentExtraData) : '',
-    editable: !readonly,
-    autofocus,
-    onCreate: ({ editor }) => {
-      const initialNodes = getCustomNodesFromEditor(editor);
-      cacheNodesRef.current = initialNodes;
-    },
-    onUpdate: ({ editor }) => {
-      try {
-        const html = editor.getHTML();
-        const text = transformHtmlToContent(html);
-        updateNodesChange(editor);
-        onChange?.(text);
-        onRichTextChange?.({ html });
-      } catch (error) {
-        console.error('[RichTextInput] 内容更新失败:', error);
-      }
-    },
-  });
+      content: value ? transformContentToHtml(value, currentExtraData) : '',
+      editable: !readonly,
+      autofocus,
+      onCreate: ({ editor }) => {
+        const initialNodes = getCustomNodesFromEditor(editor);
+        cacheNodesRef.current = initialNodes;
+      },
+      onUpdate: _.debounce(
+        withErrorHandling(({ editor }) => {
+          try {
+            const html = editor.getHTML();
+            const text = transformHtmlToContent(html);
+            updateNodesChange(editor);
+            onChange?.(text);
+            onRichTextChange?.({ html });
+          } catch (error) {
+            console.error('[RichTextInput] 内容更新失败:', error);
+          }
+        }, '[RichTextInput] 内容更新失败'),
+        100,
+      ),
+    }),
+    [value, currentExtraData, readonly, autofocus, placeholder, PARAM_ITEM, onChange, onRichTextChange],
+  );
 
-  const updateNodesChange = (editor: Editor) => {
+  const editor = useEditor(editorConfig);
+
+  // 更新节点变化
+  const updateNodesChange = useCallback((editor: Editor) => {
     const currentNodes = getCustomNodesFromEditor(editor);
     const cacheNodes = cacheNodesRef.current;
     const currentNodesLength = currentNodes.length;
     const cacheNodesLength = cacheNodes.length;
 
+    // 使用 Map 优化查找效率
+    const cacheNodesMap = new Map(cacheNodes.map((node) => [node._key, node]));
+
     //更新或删除普通内容 无需操作
     if (currentNodesLength === cacheNodesLength) {
-      // 检查节点内容是否有变化
-      const hasNodeChanged = currentNodes.some((currentNode, index) => {
-        const cacheNode = cacheNodes[index];
-        return cacheNode && currentNode._key === cacheNode._key && currentNode._extra !== cacheNode._extra;
+      const hasNodeChanged = currentNodes.some((currentNode) => {
+        const cacheNode = cacheNodesMap.get(currentNode._key);
+        return cacheNode && currentNode._extra !== cacheNode._extra;
       });
 
       if (hasNodeChanged) {
-        const { keys, datas } = getNodeChangeData(currentNodes);
+        const { keys, datas } = getChangedNodesData(currentNodes, cacheNodes);
         updateExtraData({
           mode: UpdateMode.ADD,
           keys,
@@ -168,8 +186,7 @@ export const useEditorConfig = ({
 
     //新增或删除撤销
     if (currentNodesLength > cacheNodesLength) {
-      const { keys, datas } = getNodeChangeData(currentNodes);
-
+      const { keys, datas } = getAddedNodesData(currentNodes, cacheNodes);
       updateExtraData({
         mode: UpdateMode.ADD,
         keys,
@@ -179,86 +196,76 @@ export const useEditorConfig = ({
     if (currentNodesLength < cacheNodesLength) {
       //删除操作
       const removedNodes = findRemovedNodes(cacheNodes, currentNodes);
-      const { keys, datas } = getNodeChangeData(removedNodes);
+      const { keys, datas } = getRemovedNodesData(removedNodes);
       updateExtraData({
         mode: UpdateMode.DEL,
         keys,
         datas,
       });
     }
-    // console.log('updateNodesChange 触发');
     cacheNodesRef.current = currentNodes;
-  };
+  }, []);
 
   //设置extraData的值
   const updateExtraData = useCallback(
-    ({ mode, keys, datas = [] }: UpdateExtraDataMode) => {
-      // 从 form 中直接获取最新值
-      const latestExtraData = form.getFieldValue(extraDataName) || {};
-      let finalData = { ...latestExtraData } as Record<string, any>;
-      switch (mode) {
-        case UpdateMode.ADD:
-          const newData = Object.assign(
-            {},
-            ...keys.map((key, index) => ({ [key]: _.isString(datas[index]) ? decodeExtraData(datas[index]) : datas[index] })),
-          );
-          // 批量添加
-          finalData = {
-            ...finalData,
-            ...newData,
-          };
-          break;
-        default:
-          // 批量删除
-          finalData = _.omit(finalData, keys);
-          break;
+    withErrorHandling(({ mode, keys, datas = [] }: UpdateExtraDataMode) => {
+      if (!Array.isArray(keys) || keys.length === 0) {
+        console.warn('[RichTextInput] updateExtraData: 无效的 keys', { keys });
+        return;
       }
 
-      form.setFields([
-        {
-          name: extraDataName,
-          value: finalData,
-        },
-      ]);
-    },
+      if (mode === UpdateMode.ADD && (!Array.isArray(datas) || datas.length !== keys.length)) {
+        console.warn('[RichTextInput] updateExtraData: keys 和 datas 长度不匹配', { keys, datas });
+        return;
+      }
+
+      const currentValue = form.getFieldValue(extraDataName) || {};
+      let finalData = { ...currentValue };
+
+      if (mode === UpdateMode.ADD) {
+        const newData = keys.reduce(
+          withErrorHandling((acc, key, index) => {
+            acc[key] = decodeExtraData(datas[index] || '');
+            return acc;
+          }, '[RichTextInput] 解码数据失败'),
+          {} as Record<string, any>,
+        );
+
+        finalData = { ...finalData, ...newData };
+      } else {
+        finalData = _.omit(finalData, keys);
+      }
+
+      form.setFieldValue(extraDataName, finalData);
+    }, '[RichTextInput] updateExtraData 失败'),
     [form, extraDataName],
   );
 
-  const insertParams = (options: InsertParamsOptions) => {
-    const { _key = '', _extra } = options;
-    const showName = _extra?.[_nameKey] || _key;
-
-    if (!editor) {
-      console.error('[RichTextInput] 编辑器未初始化');
-      return;
-    }
-    if (!_key) {
-      console.error('[RichTextInput] 参数错误: _key  不能为空', { _key });
-      return;
-    }
-
-    try {
+  const insertParams = useCallback(
+    withErrorHandling((options: InsertParamsOptions) => {
+      const { _key = '', _extra } = options;
+      if (!editor || !_key) {
+        console.error('[RichTextInput] 参数错误:', { editor: !!editor, _key });
+        return;
+      }
+      const showName = _extra?.[_nameKey] || _key;
+      const encodedExtra = encodeExtraData({
+        ..._extra,
+        [_nameKey]: showName,
+      });
       editor
         .chain()
         .focus()
         .insertContent({
           type: CUSTOM_NODE_TYPES.PARAM_ITEM,
-          attrs: {
-            _key,
-            _extra: encodeExtraData({
-              ..._extra,
-              [_nameKey]: showName,
-            }),
-          },
+          attrs: { _key, _extra: encodedExtra },
         })
         .run();
 
-      // 手动触发 onUpdate
       editor.commands.focus();
-    } catch (error) {
-      console.error('[RichTextInput] 插入参数失败:', error);
-    }
-  };
+    }, '[RichTextInput] 插入参数失败'),
+    [editor],
+  );
 
   return {
     editor,
