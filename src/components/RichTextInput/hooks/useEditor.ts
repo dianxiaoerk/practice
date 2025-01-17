@@ -17,7 +17,35 @@ export const useRichTextEditor = (props: RichTextInputProps) => {
   useEffect(() => {
     if (editor) {
       const handleFocus = () => {
-        const editorInstance: RichTextInputInstance = { insertParams };
+        const editorInstance: RichTextInputInstance = {
+          insertParams,
+          getContent: () => ({
+            html: editor.getHTML(),
+            text: editor.getText(),
+            json: editor.getJSON(),
+          }),
+          setContent: (content: string) => {
+            editor.commands.setContent(content);
+          },
+          clear: () => {
+            editor.commands.clearContent();
+          },
+          focus: () => {
+            editor.commands.focus();
+          },
+          blur: () => {
+            editor.commands.blur();
+          },
+          isEmpty: () => {
+            return editor.isEmpty;
+          },
+          isEditable: () => {
+            return editor.isEditable;
+          },
+          setEditable: (editable: boolean) => {
+            editor.setEditable(editable);
+          },
+        };
         instance.current = editorInstance;
         setActiveEditor(editorInstance);
       };

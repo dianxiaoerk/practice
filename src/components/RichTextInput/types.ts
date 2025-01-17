@@ -36,10 +36,26 @@ export type CustomNode = Omit<InsertParamsOptions, '_extra'> & {
 };
 
 /** 编辑器实例接口 */
-export type RichTextInputInstance = {
-  /** 插入参数到编辑器 */
+export interface RichTextInputInstance {
+  /** 插入参数方法 */
   insertParams: (options: InsertParamsOptions) => void;
-};
+  /** 获取编辑器内容 */
+  getContent: () => EditorContent;
+  /** 设置编辑器内容 */
+  setContent: (content: string) => void;
+  /** 清空编辑器内容 */
+  clear: () => void;
+  /** 聚焦编辑器 */
+  focus: () => void;
+  /** 失焦编辑器 */
+  blur: () => void;
+  /** 是否为空 */
+  isEmpty: () => boolean;
+  /** 是否可编辑 */
+  isEditable: () => boolean;
+  /** 设置编辑器是否可编辑 */
+  setEditable: (editable: boolean) => void;
+}
 
 /** 编辑器基础属性 */
 interface BaseEditorProps {

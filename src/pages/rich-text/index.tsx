@@ -22,7 +22,6 @@ const RichTextForm = () => {
       <Form.Item noStyle shouldUpdate>
         {(form) => {
           const content = form.getFieldValue('content') || {};
-
           const html = form.getFieldValue('html') || '';
           // eslint-disable-next-line no-console
           console.log(content, 'content');
