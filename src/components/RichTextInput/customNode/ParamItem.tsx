@@ -5,7 +5,6 @@ import { _nameKey, decodeExtraData } from '../utils';
 
 export type ParamClickData = {
   _key: string;
-  _name?: string;
   _extra: Record<string, any>;
   updateAttributes: (attrs: Record<string, any>) => void;
   editor?: Editor;
@@ -22,8 +21,9 @@ export type ParamItemProps = NodeViewProps & {
  */
 const ParamItem = React.forwardRef<HTMLSpanElement, ParamItemProps>((props, ref) => {
   const { node, updateAttributes, onParamClick, editor, getPos } = props;
-  const { _key = '', _name = '', _extra = {} } = node.attrs;
-  const showName = _name || _extra[_nameKey] || '暂无内容';
+  const { _key = '', _extra = {} } = node.attrs;
+  const extraData = decodeExtraData(_extra);
+  const showName = extraData[_nameKey] || _key;
 
   const handleClick = useCallback(
     (e: React.MouseEvent) => {
@@ -32,14 +32,13 @@ const ParamItem = React.forwardRef<HTMLSpanElement, ParamItemProps>((props, ref)
 
       onParamClick?.({
         _key,
-        _name,
         _extra: decodeExtraData(_extra),
         updateAttributes,
         editor,
         getPos,
       });
     },
-    [_key, _name, _extra, updateAttributes, editor, getPos, onParamClick],
+    [_key, _extra, updateAttributes, editor, getPos, onParamClick],
   );
 
   return (

@@ -36,7 +36,6 @@ export const LinkPropertiesModal: FC = () => {
 
     if (activeEditor) {
       activeEditor.insertParams({
-        _name: data.link,
         _key: linkName,
         _extra: submitData._extra,
       });

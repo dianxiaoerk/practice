@@ -152,8 +152,7 @@ export const useEditorConfig = ({
       // 检查节点内容是否有变化
       const hasNodeChanged = currentNodes.some((currentNode, index) => {
         const cacheNode = cacheNodes[index];
-
-        return cacheNode && currentNode._key === cacheNode._key && (currentNode._extra !== cacheNode._extra || currentNode._name !== cacheNode._name);
+        return cacheNode && currentNode._key === cacheNode._key && currentNode._extra !== cacheNode._extra;
       });
 
       if (hasNodeChanged) {
@@ -227,8 +226,8 @@ export const useEditorConfig = ({
   );
 
   const insertParams = (options: InsertParamsOptions) => {
-    const { _name = '', _key = '', _extra = {} } = options;
-    const showName = _name || _extra?.[_nameKey];
+    const { _key = '', _extra } = options;
+    const showName = _extra?.[_nameKey] || _key;
     const trimmedName = showName?.trim();
     const trimmedValue = _key?.trim();
 
@@ -237,7 +236,7 @@ export const useEditorConfig = ({
       return;
     }
     if (!trimmedName || !trimmedValue) {
-      console.error('[RichTextInput] 参数错误: name 和 value 不能为空', { _name, _key });
+      console.error('[RichTextInput] 参数错误: name 和 value 不能为空', { _key });
       return;
     }
 
@@ -249,7 +248,6 @@ export const useEditorConfig = ({
           type: CUSTOM_NODE_TYPES.PARAM_ITEM,
           attrs: {
             _key: getValueConversion(_key!),
-            _name: trimmedName,
             _extra: encodeExtraData({
               ..._extra,
               [_nameKey]: trimmedName,

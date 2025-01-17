@@ -2,6 +2,7 @@ import { NamePath } from 'antd/es/form/interface';
 import { ParamClickData } from './customNode/ParamItem';
 import { RichTextChangeOptions } from './hooks/useEditorConfig';
 import { EditorContentProps as TiptapEditorContentProps } from '@tiptap/react';
+import { _nameKey } from './utils';
 
 /** 编辑器内容格式 */
 export type EditorContent = {
@@ -22,10 +23,11 @@ export enum LineMode {
 export type InsertParamsOptions = {
   /** 保存文本占位的名称 额外参数key */
   _key: string;
-  /** 节点占位显示名称 */
-  _name?: string;
   /** 额外数据 */
-  _extra?: Record<string, any>;
+  _extra: Record<string, any> & {
+    /** 节点占位显示名称 */
+    [_nameKey]: string; //这个和_name是同样的效果 且这个是必传的因为涉及到数据回显显示 _name可以不传
+  };
 };
 
 /** 编辑器节点数据结构 */
