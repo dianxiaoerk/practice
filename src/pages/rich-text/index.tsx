@@ -60,6 +60,7 @@ const RichTextForm = () => {
                   <Form.Item name={['content', 'templateParams', 'content2']} label="富文本2">
                     <RichTextInput
                       extraDataName={['content', 'paramsDescription']}
+                      autofocus
                       onParamClick={(data) => {
                         setActionData({
                           type: 'link',

@@ -1,7 +1,7 @@
 import { useEditor, Editor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { createCustomRichNode } from '../customNode';
-import { createParamItemWithClick, ParamClickData } from '../customNode/ParamItem';
+import { createParamItemWithClick } from '../customNode/ParamItem';
 import {
   decodeExtraData,
   encodeExtraData,
@@ -15,12 +15,11 @@ import {
 } from '../utils';
 import Placeholder from '@tiptap/extension-placeholder';
 import useFormInstance from 'antd/es/form/hooks/useFormInstance';
-import { NamePath } from 'antd/es/form/interface';
 import { useCallback, useRef } from 'react';
 import _ from 'lodash';
 import { Node as ProseMirrorNode } from 'prosemirror-model';
 
-import { CustomNode } from '../types';
+import { CustomNode, RichTextInputProps } from '../types';
 
 /** 插入参数的选项 */
 export type InsertParamsOptions = {
@@ -43,22 +42,6 @@ type UpdateExtraDataMode = {
 export type RichTextChangeOptions = {
   html?: string;
 } & Partial<InsertParamsOptions>;
-
-/** 编辑器配置 Props */
-export type UseEditorConfigProps = {
-  /** 内容变化回调 */
-  onChange?: (value: string) => void;
-  /** 初始内容 */
-  value?: string;
-  /** 富文本变化回调 */
-  onRichTextChange?: (options: RichTextChangeOptions) => void;
-  /** 参数点击回调 */
-  onParamClick?: (data: ParamClickData) => void;
-  /** 额外参数存的地址 */
-  extraDataName?: NamePath[];
-  /** 是否只读 */
-  readonly?: boolean;
-};
 
 /**
  * 从编辑器内容中获取所有自定义节点
@@ -85,8 +68,6 @@ const findRemovedNodes = (prevNodes: CustomNode[], currentNodes: CustomNode[]) =
 
 /**
  * 富文本编辑器配置 Hook
- * @param props 编辑器配置
- * @returns 编辑器实例和插入参数方法
  */
 export const useEditorConfig = ({
   onChange,
@@ -95,7 +76,8 @@ export const useEditorConfig = ({
   onRichTextChange,
   onParamClick,
   readonly,
-}: UseEditorConfigProps) => {
+  autofocus,
+}: RichTextInputProps) => {
   const form = useFormInstance();
   const currentExtraData = form.getFieldValue(extraDataName) || {};
   const cacheNodesRef = useRef<CustomNode[]>([]);
@@ -138,6 +120,7 @@ export const useEditorConfig = ({
     extensions: [StarterKit, PARAM_ITEM, Placeholder.configure({ placeholder: '请输入内容' })],
     content: value ? transformContentToHtml(value, currentExtraData) : '',
     editable: !readonly,
+    autofocus,
     onCreate: ({ editor }) => {
       const initialNodes = getCustomNodesFromEditor(editor);
       cacheNodesRef.current = initialNodes;
