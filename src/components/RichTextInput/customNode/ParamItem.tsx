@@ -2,6 +2,7 @@ import { ObjectIcon } from '@/assets/icon';
 import { Editor, NodeViewProps, NodeViewWrapper } from '@tiptap/react';
 import React, { useCallback } from 'react';
 import { _nameKey, decodeExtraData } from '../utils';
+import styles from './index.less';
 
 export type ParamClickData = {
   _key: string;
@@ -42,7 +43,7 @@ const ParamItem = React.forwardRef<HTMLSpanElement, ParamItemProps>((props, ref)
   );
 
   return (
-    <NodeViewWrapper as="span" className="param-item" ref={ref} onClick={handleClick} style={{ cursor: 'pointer' }}>
+    <NodeViewWrapper as="span" className={styles.paramItem} ref={ref} onClick={handleClick} style={{ cursor: 'pointer' }}>
       <ObjectIcon />
       {showName}
     </NodeViewWrapper>

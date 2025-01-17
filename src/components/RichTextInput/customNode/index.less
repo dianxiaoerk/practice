@@ -1,0 +1,28 @@
+.paramItem {
+  display: inline;
+  border: 1px solid rgba(56, 128, 255, 0.1);
+  background-color: #fbfdff;
+  color: #3880ff;
+  cursor: pointer;
+  border-radius: 2px;
+  box-sizing: border-box;
+  margin: 0 4px;
+  padding: 3px 0;
+
+  &::before {
+    content: ' ';
+    margin-right: 4px;
+  }
+
+  &::after {
+    content: ' ';
+    margin-left: 4px;
+  }
+
+  svg {
+    color: inherit;
+    font-size: 14px;
+    transform: translateY(1px);
+    margin-right: 2px;
+  }
+}
