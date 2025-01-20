@@ -13,6 +13,7 @@ module.exports = [
       'node_modules/**', // 忽略 node_modules 目录
       'dist/**', // 忽略构建输出目录
       'src/excluded/**/*.{ts,tsx}', // 忽略特定源码目录
+      '.history/**',
     ],
   },
   // TypeScript 和 React 文件的配置

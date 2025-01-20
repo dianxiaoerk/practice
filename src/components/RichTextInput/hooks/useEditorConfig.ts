@@ -17,7 +17,7 @@ import {
 } from '../utils';
 import Placeholder from '@tiptap/extension-placeholder';
 import useFormInstance from 'antd/es/form/hooks/useFormInstance';
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import _ from 'lodash';
 import { Node as ProseMirrorNode } from 'prosemirror-model';
 import type { CustomNode, InsertParamsOptions, RichTextInputProps } from '../types';
@@ -137,17 +137,13 @@ export const useEditorConfig = ({
       },
       onUpdate: _.debounce(
         withErrorHandling(({ editor }) => {
-          try {
-            const html = editor.getHTML();
-            const text = transformHtmlToContent(html);
-            updateNodesChange(editor);
-            onChange?.(text);
-            onRichTextChange?.({ html });
-          } catch (error) {
-            console.error('[RichTextInput] 内容更新失败:', error);
-          }
+          const html = editor.getHTML();
+          const text = transformHtmlToContent(html);
+          updateNodesChange(editor);
+          onChange?.(text);
+          onRichTextChange?.({ html });
         }, '[RichTextInput] 内容更新失败'),
-        100,
+        200,
       ),
     }),
     [value, currentExtraData, readonly, autofocus, placeholder, PARAM_ITEM, onChange, onRichTextChange],
@@ -266,6 +262,16 @@ export const useEditorConfig = ({
     }, '[RichTextInput] 插入参数失败'),
     [editor],
   );
+
+  // 监听 value 变化，更新编辑器内容
+  useEffect(() => {
+    if (editor && value !== undefined) {
+      const content = transformContentToHtml(value, currentExtraData);
+      if (content !== editor.getHTML()) {
+        editor.commands.setContent(content);
+      }
+    }
+  }, [editor, value, currentExtraData]);
 
   return {
     editor,

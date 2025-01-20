@@ -1,7 +1,8 @@
-import { _nameKey, LineMode, RichTextInput, RichTextProvider, transformTemplateText, useRichText } from '@/components/RichTextInput';
+import { _nameKey, LineMode, RichTextProvider, transformTemplateText, useRichText } from '@/components/RichTextInput';
 import styles from './index.less';
 import { LinkPropertiesModal } from './components/LinkPropertiesModal';
-import { Form, Input } from '@antd';
+import { Button, Form, Input } from '@antd';
+import { FormRichTextInput } from '@/components/RichTextInput';
 
 const RichTextForm = () => {
   const [form] = Form.useForm();
@@ -31,6 +32,7 @@ const RichTextForm = () => {
           const preview3 = transformTemplateText(templateParams?.content3, currentParamsDescription);
           return (
             <>
+              <Button onClick={() => form.resetFields()}>清空</Button>
               <div className={styles.richTextWrapper}>
                 <div>
                   <h4>纯文本预览：{preview1}</h4>
@@ -39,54 +41,60 @@ const RichTextForm = () => {
                   <h4>paramsDescription：{JSON.stringify(currentParamsDescription)}</h4>
                 </div>
                 <div>
-                  <Form.Item name={['content', 'templateParams', 'content']} label="富文本">
-                    <RichTextInput
-                      extraDataName={['content', 'paramsDescription']}
-                      readonly
-                      onRichTextChange={(data) => {
+                  <FormRichTextInput
+                    name={['content', 'templateParams', 'content']}
+                    label="富文本"
+                    richTextProps={{
+                      extraDataName: ['content', 'paramsDescription'],
+                      readonly: true,
+                      onRichTextChange: (data) => {
                         form.setFieldsValue({
                           html: data.html,
                         });
-                      }}
-                      onParamClick={(data) => {
+                      },
+                      onParamClick: (data) => {
                         setActionData({
                           type: 'link',
                           ...data,
                         });
-                      }}
-                    />
-                  </Form.Item>
-                  <Form.Item name={['content', 'templateParams', 'content2']} label="富文本2">
-                    <RichTextInput
-                      extraDataName={['content', 'paramsDescription']}
-                      autofocus
-                      placeholder="请输入"
-                      onParamClick={(data) => {
+                      },
+                    }}
+                  />
+                  <FormRichTextInput
+                    name={['content', 'templateParams', 'content2']}
+                    label="富文本2"
+                    richTextProps={{
+                      extraDataName: ['content', 'paramsDescription'],
+                      autofocus: true,
+                      placeholder: '请输入',
+                      onParamClick: (data) => {
                         setActionData({
                           type: 'link',
                           ...data,
                         });
-                      }}
-                    />
-                  </Form.Item>
-                  <Form.Item name={['content', 'templateParams', 'content3']} label="富文本3">
-                    <RichTextInput
-                      extraDataName={['content', 'paramsDescription']}
-                      lineMode={LineMode.MULTI}
-                      height={100}
-                      onParamClick={(data) => {
+                      },
+                    }}
+                  />
+                  <FormRichTextInput
+                    name={['content', 'templateParams', 'content3']}
+                    label="富文本3"
+                    richTextProps={{
+                      extraDataName: ['content', 'paramsDescription'],
+                      lineMode: LineMode.MULTI,
+                      height: 100,
+                      onParamClick: (data) => {
                         setActionData({
                           type: 'link',
                           ...data,
                         });
-                      }}
-                      onRichTextChange={(data) => {
+                      },
+                      onRichTextChange: (data) => {
                         form.setFieldsValue({
                           html: data.html,
                         });
-                      }}
-                    />
-                  </Form.Item>
+                      },
+                    }}
+                  />
                   <Form.Item name="input" label="请输入">
                     <Input />
                   </Form.Item>

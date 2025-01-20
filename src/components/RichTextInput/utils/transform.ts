@@ -17,7 +17,8 @@ export const transformContentToHtml = withErrorHandling(
       result += content.slice(lastIndex, offset);
       const paramInfo = paramsDescription[key];
       if (paramInfo) {
-        result += `<span data-custom-tag data-type="${nodeType}" _key="${match}" _extra="${encodeExtraData(paramInfo)}"></span>`;
+        const key = _regex.test(match) ? match.replace(_regex, '$1') : match;
+        result += `<span data-custom-tag data-type="${nodeType}" _key="${key}" _extra="${encodeExtraData(paramInfo)}"></span>`;
       } else {
         result += match;
       }
