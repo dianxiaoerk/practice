@@ -265,13 +265,10 @@ export const useEditorConfig = ({
 
   // 监听 value 变化，更新编辑器内容
   useEffect(() => {
-    if (editor && value !== undefined) {
-      const content = transformContentToHtml(value, currentExtraData);
-      if (content !== editor.getHTML()) {
-        editor.commands.setContent(content);
-      }
+    if (editor && value === '') {
+      editor.commands.clearContent();
     }
-  }, [editor, value, currentExtraData]);
+  }, [editor, value]);
 
   return {
     editor,
