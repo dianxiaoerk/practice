@@ -1,4 +1,4 @@
-import { RichTextProvider, transformTemplateText } from '@/components/RichTextInput';
+import { RichTextProvider, transformTemplateText, useRichText } from '@/components/RichTextInput';
 import styles from './index.less';
 import { LinkPropertiesModal } from './components/LinkPropertiesModal';
 import { Button, Form, Input } from '@antd';
@@ -7,7 +7,7 @@ import { FormTemplateRichTextInput } from '@/components/RichTextInput/FormRichTe
 
 const RichTextForm = () => {
   const [form] = Form.useForm();
-  // const { setActionData } = useRichText();
+  const { setActionData } = useRichText();
 
   return (
     <Form
@@ -101,9 +101,15 @@ const RichTextForm = () => {
                   <Form.Item label="消息内容配置">
                     <FormTemplateRichTextInput
                       name={['content', 'templateParams']}
-                      // template="您好，${name}先生，您本次消费获得${score}积分，总积分剩余${score_total}积分。回T退订。"
+                      template="您好，${name}先生，您本次消费获得${score}积分，总积分剩余${score_total}积分。回T退订。"
                       richTextProps={{
                         extraDataName: ['content', 'paramsDescription'],
+                        onParamClick: (data) => {
+                          setActionData({
+                            type: 'link',
+                            ...data,
+                          });
+                        },
                       }}
                     />
                   </Form.Item>

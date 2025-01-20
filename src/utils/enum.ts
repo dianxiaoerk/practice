@@ -16,7 +16,6 @@ export interface Option<T> {
   label: string;
 }
 
-import { formatMessage } from './i18n';
 import { TimeType } from '@/constants';
 
 /**
