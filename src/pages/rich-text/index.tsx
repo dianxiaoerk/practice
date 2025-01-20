@@ -101,7 +101,7 @@ const RichTextForm = () => {
                   <Form.Item label="消息内容配置">
                     <FormTemplateRichTextInput
                       name={['content', 'templateParams']}
-                      template="您好，${name}先生，您本次消费获得${score}积分，总积分剩余${score_total}积分。回T退订。"
+                      // template="您好，${name}先生，您本次消费获得${score}积分，总积分剩余${score_total}积分。回T退订。"
                       richTextProps={{
                         extraDataName: ['content', 'paramsDescription'],
                       }}
