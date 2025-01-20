@@ -265,7 +265,7 @@ export const useEditorConfig = ({
 
   // 监听 value 变化，更新编辑器内容
   useEffect(() => {
-    if (editor && value === '') {
+    if (editor && !value) {
       editor.commands.clearContent();
     }
   }, [editor, value]);

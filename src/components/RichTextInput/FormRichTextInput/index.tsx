@@ -2,13 +2,21 @@ import { Form, FormItemProps } from '@antd';
 import { RichTextInput, RichTextInputProps } from '..';
 import { memo } from 'react';
 
-interface FormRichTextInputProps extends FormItemProps {
+export interface FormRichTextInputProps extends FormItemProps {
   richTextProps?: Partial<RichTextInputProps>;
 }
+export * from './FormTemplateRichTextInput';
 
-export const FormRichTextInput = memo(({ richTextProps = {}, ...props }: FormRichTextInputProps) => {
+export const FormRichTextInput = memo(({ richTextProps = {}, required = false, ...props }: FormRichTextInputProps) => {
+  const { placeholder } = richTextProps;
+  const rules = [
+    {
+      required,
+      message: placeholder,
+    },
+  ];
   return (
-    <Form.Item {...props}>
+    <Form.Item {...props} rules={rules} required={false}>
       <RichTextInput {...richTextProps} />
     </Form.Item>
   );

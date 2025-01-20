@@ -1,23 +1,24 @@
-import { _nameKey, LineMode, RichTextProvider, transformTemplateText, useRichText } from '@/components/RichTextInput';
+import { RichTextProvider, transformTemplateText } from '@/components/RichTextInput';
 import styles from './index.less';
 import { LinkPropertiesModal } from './components/LinkPropertiesModal';
 import { Button, Form, Input } from '@antd';
-import { FormRichTextInput } from '@/components/RichTextInput';
+
+import { FormTemplateRichTextInput } from '@/components/RichTextInput/FormRichTextInput';
 
 const RichTextForm = () => {
   const [form] = Form.useForm();
-  const { setActionData } = useRichText();
+  // const { setActionData } = useRichText();
 
   return (
     <Form
       form={form}
-      initialValues={{
-        content: {
-          templateParams: {
-            content: '23423{{_link_1}}sdlijgsjsijf就',
-          },
-          paramsDescription: { _link_1: { link: 'hahahhehehhe', [_nameKey]: 'hahahhehehhe' } },
-        },
+      labelCol={{ span: 5 }} // label 宽度占比
+      wrapperCol={{ span: 18 }} // 内容区域宽度占比
+      labelAlign="right" // label 文本对齐方式
+      onFinish={async () => {
+        await form.validateFields();
+        // eslint-disable-next-line no-console
+        console.log(form.getFieldsValue(), 'form.getFieldsValue()');
       }}
     >
       <Form.Item noStyle shouldUpdate>
@@ -32,7 +33,7 @@ const RichTextForm = () => {
           const preview3 = transformTemplateText(templateParams?.content3, currentParamsDescription);
           return (
             <>
-              <Button onClick={() => form.resetFields()}>清空</Button>
+              <Button onClick={() => form.resetFields(['content'])}>清空</Button>
               <div className={styles.richTextWrapper}>
                 <div>
                   <h4>纯文本预览：{preview1}</h4>
@@ -41,9 +42,10 @@ const RichTextForm = () => {
                   <h4>paramsDescription：{JSON.stringify(currentParamsDescription)}</h4>
                 </div>
                 <div>
-                  <FormRichTextInput
+                  {/* <FormRichTextInput
                     name={['content', 'templateParams', 'content']}
                     label="富文本"
+                    required
                     richTextProps={{
                       extraDataName: ['content', 'paramsDescription'],
                       readonly: true,
@@ -59,14 +61,15 @@ const RichTextForm = () => {
                         });
                       },
                     }}
-                  />
-                  <FormRichTextInput
+                  /> */}
+                  {/* <FormRichTextInput
                     name={['content', 'templateParams', 'content2']}
                     label="富文本2"
+                    required
                     richTextProps={{
                       extraDataName: ['content', 'paramsDescription'],
                       autofocus: true,
-                      placeholder: '请输入',
+                      placeholder: '请输入content2',
                       onParamClick: (data) => {
                         setActionData({
                           type: 'link',
@@ -74,8 +77,8 @@ const RichTextForm = () => {
                         });
                       },
                     }}
-                  />
-                  <FormRichTextInput
+                  /> */}
+                  {/* <FormRichTextInput
                     name={['content', 'templateParams', 'content3']}
                     label="富文本3"
                     richTextProps={{
@@ -94,7 +97,16 @@ const RichTextForm = () => {
                         });
                       },
                     }}
-                  />
+                  /> */}
+                  <Form.Item label="消息内容配置">
+                    <FormTemplateRichTextInput
+                      name={['content', 'templateParams']}
+                      template="您好，${name}先生，您本次消费获得${score}积分，总积分剩余${score_total}积分。回T退订。"
+                      richTextProps={{
+                        extraDataName: ['content', 'paramsDescription'],
+                      }}
+                    />
+                  </Form.Item>
                   <Form.Item name="input" label="请输入">
                     <Input />
                   </Form.Item>
@@ -108,6 +120,9 @@ const RichTextForm = () => {
                 {preview2} ---- {templateParams?.content2}
               </div>
               <div>{preview3}</div>
+              <Button type="primary" htmlType="submit">
+                提交数据
+              </Button>
             </>
           );
         }}
