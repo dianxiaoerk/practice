@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { MenuOutlined } from '@ant-design/icons';
 import { DragItem } from './components/DragElement';
+import DragElementDemo from './components/DragElement/demo';
 
 interface DragItem {
   id: number;
@@ -38,30 +39,33 @@ const DragPage = () => {
   };
 
   return (
-    <table border={1} style={{ margin: '0px auto', width: 500, textAlign: 'center' }}>
-      <thead>
-        <tr>
-          <th>拖动</th>
-          <th>姓名</th>
-          <th>年龄</th>
-          <th>职业</th>
-        </tr>
-      </thead>
-      <tbody>
-        {list.map((item, index) => (
-          <DragItem key={item.id} type="table" data={item} index={index} moveItem={moveItem}>
-            <tr>
-              <td data-handle>
-                <MenuOutlined style={{ fontSize: 20 }} />
-              </td>
-              <td>{item.name}</td>
-              <td data-handle>{item.age}</td>
-              <td>{item.job}</td>
-            </tr>
-          </DragItem>
-        ))}
-      </tbody>
-    </table>
+    <>
+      <table border={1} style={{ margin: '0px auto', width: 500, textAlign: 'center' }}>
+        <thead>
+          <tr>
+            <th>拖动</th>
+            <th>姓名</th>
+            <th>年龄</th>
+            <th>职业</th>
+          </tr>
+        </thead>
+        <tbody>
+          {list.map((item, index) => (
+            <DragItem key={item.id} type="table" data={item} index={index} moveItem={moveItem}>
+              <tr>
+                <td data-handle>
+                  <MenuOutlined style={{ fontSize: 20 }} />
+                </td>
+                <td>{item.name}</td>
+                <td data-handle>{item.age}</td>
+                <td>{item.job}</td>
+              </tr>
+            </DragItem>
+          ))}
+        </tbody>
+      </table>
+      <DragElementDemo />
+    </>
   );
 };
 
