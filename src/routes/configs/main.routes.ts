@@ -71,4 +71,13 @@ export const mainRoutes: RouteConfig[] = [
       breadcrumb: '富文本编辑器',
     },
   },
+  {
+    id: 'drag',
+    path: '/drag',
+    name: '拖拽',
+    meta: {
+      icon: AreaChartOutlined,
+      breadcrumb: '拖拽',
+    },
+  },
 ];
