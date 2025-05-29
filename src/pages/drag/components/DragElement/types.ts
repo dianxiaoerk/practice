@@ -2,7 +2,6 @@ import { HTMLAttributes, CSSProperties } from 'react';
 
 // 基础拖拽数据类型
 export interface DragData {
-  id: number | string;
   [key: string]: any;
 }
 
@@ -57,6 +56,6 @@ export interface DragCollectedProps {
 // 拖拽项数据
 export interface DragItemData {
   index: number;
-  id: number | string;
+  data: DragData;
   type?: string;
 }

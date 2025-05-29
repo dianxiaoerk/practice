@@ -1,7 +1,8 @@
 import React, { memo, useRef, useCallback, useMemo } from 'react';
 import { useDrag, useDrop } from 'react-dnd';
+import { isEqual } from 'lodash';
 import { DragItemProps, DragData, DragItemData, DragCollectedProps } from '../types';
-import { findHandleElements, injectHandleRefs, checkCanDrag } from '../utils';
+import { findHandleElements, injectHandleRefs } from '../utils';
 import { DRAG_CONFIG } from '../config';
 
 function DragItemComponent<T extends DragData>({
@@ -55,7 +56,7 @@ function DragItemComponent<T extends DragData>({
     type,
     item: () => {
       callbacks.onDragStart?.(data);
-      return { index, id: data.id, type };
+      return { index, data, type };
     },
     collect: (monitor) => ({
       isDragging: monitor.isDragging(),
@@ -63,9 +64,21 @@ function DragItemComponent<T extends DragData>({
       itemType: monitor.getItemType(),
     }),
     canDrag: (monitor) => {
-      const event = monitor.getInitialClientOffset();
-      if (handleElements.length === 0) return true;
-      return checkCanDrag(handleElements, handleRefs, event);
+      // 获取鼠标初始位置
+      const initialOffset = monitor.getInitialClientOffset();
+      // 使用getInitialClientOffset获取鼠标位置下的元素
+      if (initialOffset) {
+        const target = document.elementFromPoint(initialOffset.x, initialOffset.y) as HTMLElement;
+
+        if (target) {
+          const handleElement = target.closest('[data-handle]');
+          // 根据handle元素决定是否允许拖拽
+          if (!handleElement) return false;
+          return handleElement.getAttribute('data-handle') === 'true';
+        }
+      }
+
+      return false;
     },
     end: (_item) => {
       callbacks.onDragEnd?.(data);
@@ -128,15 +141,12 @@ function DragItemComponent<T extends DragData>({
 
 const compareProps = <T extends DragData>(prevProps: DragItemProps<T>, nextProps: DragItemProps<T>) => {
   // 优化重渲染判断
-  if (prevProps.data.id !== nextProps.data.id || prevProps.index !== nextProps.index || prevProps.type !== nextProps.type) {
+  if (!isEqual(prevProps.data, nextProps.data) || prevProps.index !== nextProps.index || prevProps.type !== nextProps.type) {
     return false;
   }
 
   // 检查options和callbacks的变化
-  if (
-    JSON.stringify(prevProps.options) !== JSON.stringify(nextProps.options) ||
-    JSON.stringify(prevProps.callbacks) !== JSON.stringify(nextProps.callbacks)
-  ) {
+  if (!isEqual(prevProps.options, nextProps.options) || !isEqual(prevProps.callbacks, nextProps.callbacks)) {
     return false;
   }
 
