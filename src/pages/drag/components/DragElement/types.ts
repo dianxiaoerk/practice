@@ -7,13 +7,14 @@ export interface DragData {
 
 // 拖拽句柄属性
 export interface DragHandleProps extends HTMLAttributes<HTMLElement> {
-  'data-handle'?: boolean;
   ref?: React.Ref<HTMLElement>;
   style?: React.CSSProperties;
+  [DRAG_ATTRIBUTES.HANDLE]?: boolean;
+  [DRAG_ATTRIBUTES.WRAPPER]?: boolean;
 }
 
 // 拖拽样式配置
-export interface DragStyles {
+export interface DragItemStyleProps {
   dragging?: CSSProperties;
   handle?: CSSProperties;
   dropTarget?: CSSProperties;
@@ -41,7 +42,7 @@ export interface DragItemProps<T extends DragData = DragData> {
   index: number;
   moveItem: (dragIndex: number, hoverIndex: number) => void;
   className?: string;
-  style?: DragStyles;
+  style?: DragItemStyleProps;
   options?: DragOptions;
   callbacks?: DragCallbacks<T>;
 }
@@ -59,3 +60,36 @@ export interface DragItemData {
   data: DragData;
   type?: string;
 }
+
+// 拖拽相关常量
+export const DRAG_ATTRIBUTES = {
+  HANDLE: 'data-drag',
+  WRAPPER: 'data-drop',
+} as const;
+
+// 拖拽配置接口
+export interface DragItemOptions {
+  allowHorizontal?: boolean;
+  allowVertical?: boolean;
+  dragDelay?: number;
+  dragTolerance?: number;
+  customCanDrag?: (monitor: any) => boolean;
+}
+
+// 回调函数接口
+export interface DragItemCallbacks<T> {
+  onDragStart?: (data: T) => void;
+  onDragEnd?: (data: T) => void;
+  onHover?: (sourceIndex: number, targetIndex: number) => void;
+  onDragEnter?: (data: T) => void;
+  onDragLeave?: (data: T) => void;
+  onIsDragging?: (isDragging: boolean) => void;
+}
+
+// 默认配置
+export const DEFAULT_OPTIONS: DragItemOptions = {
+  allowHorizontal: true,
+  allowVertical: true,
+  dragDelay: 0,
+  dragTolerance: 3,
+};

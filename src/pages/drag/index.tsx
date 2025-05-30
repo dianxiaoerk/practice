@@ -53,7 +53,7 @@ const DragPage = () => {
           {list.map((item, index) => (
             <DragItem key={item.id} type="table" data={item} index={index} moveItem={moveItem}>
               <tr>
-                <td data-handle={index !== 3}>
+                <td data-drag={true} data-drop={true}>
                   <MenuOutlined style={{ fontSize: 20 }} />
                 </td>
                 <td>{item.name}</td>

@@ -1,13 +1,19 @@
 import React from 'react';
-import { DragHandleProps } from './types';
+import { DragHandleProps, DRAG_ATTRIBUTES } from './types';
+
+// 定义 DragAttribute 类型
+type DragAttribute = (typeof DRAG_ATTRIBUTES)[keyof typeof DRAG_ATTRIBUTES];
 
 /**
  * 查找所有拖拽句柄元素
  */
-export const findHandleElements = (child: React.ReactElement<DragHandleProps>): React.ReactElement<DragHandleProps>[] => {
+export const findHandleElements = (
+  child: React.ReactElement<DragHandleProps>,
+  customAttributes: DragAttribute = DRAG_ATTRIBUTES.HANDLE,
+): React.ReactElement<DragHandleProps>[] => {
   const results: React.ReactElement<DragHandleProps>[] = [];
 
-  if (child.props['data-handle']) {
+  if (child.props[customAttributes]) {
     results.push(child);
   }
 
@@ -24,38 +30,34 @@ export const findHandleElements = (child: React.ReactElement<DragHandleProps>): 
  * 注入拖拽句柄引用
  */
 export const injectHandleRefs = (
-  child: React.ReactElement<DragHandleProps>,
-  handleRefs: React.MutableRefObject<(HTMLElement | null)[]>,
-  handleIndex = 0,
-): React.ReactElement<DragHandleProps> => {
-  if (child.props['data-handle']) {
-    return React.cloneElement<DragHandleProps>(child, {
-      ref: (el: HTMLElement | null) => {
-        handleRefs.current[handleIndex] = el;
-      },
-      style: {
-        ...child.props.style,
-        cursor: 'move',
-      },
-    });
+  element: React.ReactElement,
+  refs: React.MutableRefObject<(HTMLElement | null)[]>,
+  index: number,
+): React.ReactElement => {
+  if (!element || !element.props) {
+    return element;
   }
 
-  if (child.props.children) {
-    let currentHandleIndex = handleIndex;
-    return React.cloneElement<DragHandleProps>(child, {
-      ...child.props,
-      children: React.Children.map(child.props.children, (c) => {
-        if (!React.isValidElement(c)) return c;
-        const element = injectHandleRefs(c as React.ReactElement<DragHandleProps>, handleRefs, currentHandleIndex);
-        if (c.props['data-handle']) {
-          currentHandleIndex++;
-        }
-        return element;
-      }),
-    });
-  }
+  const children = React.Children.toArray(element.props.children);
+  const newChildren = children.map((child, i) => {
+    if (!React.isValidElement(child)) {
+      return child;
+    }
 
-  return child;
+    const isDragElement = child.props[DRAG_ATTRIBUTES.HANDLE] === true;
+
+    return React.cloneElement(child as React.ReactElement<{ ref?: any; style?: any }>, {
+      ref: (node: HTMLElement | null) => {
+        refs.current[index + i] = node;
+      },
+      ...(isDragElement ? { style: { ...child.props.style, cursor: 'move' } } : {}),
+    });
+  });
+
+  return React.cloneElement(element, {
+    ...element.props,
+    children: newChildren,
+  });
 };
 
 /**
