@@ -72,6 +72,15 @@ export const mainRoutes: RouteConfig[] = [
     },
   },
   {
+    id: 'codeText',
+    path: '/code-text',
+    name: 'CodeText',
+    meta: {
+      icon: AreaChartOutlined,
+      breadcrumb: '代码编辑器',
+    },
+  },
+  {
     id: 'drag',
     path: '/drag',
     name: '拖拽',

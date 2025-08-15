@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { MenuOutlined } from '@ant-design/icons';
 import { DragItem } from './components/DragElement';
-import DragElementDemo from './components/DragElement/demo';
 
 interface DragItem {
   id: number;
@@ -64,7 +63,6 @@ const DragPage = () => {
           ))}
         </tbody>
       </table>
-      <DragElementDemo />
     </>
   );
 };

@@ -1,0 +1,5 @@
+export enum EDITOR_CODE_TYPE {
+  JSON = 'JSON',
+  JAVASCRIPT = 'JAVASCRIPT',
+  CSS = 'CSS',
+}

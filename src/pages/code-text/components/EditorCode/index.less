@@ -1,0 +1,21 @@
+.editorWrapper {
+  border: 1px solid #efefef;
+}
+
+.readonlyModal {
+  :global {
+    .monaco-editor {
+      .view-overlays .current-line-exact {
+        border-color: transparent;
+      }
+
+      .cursor {
+        display: none !important;
+      }
+
+      .cursors-layer {
+        display: none !important;
+      }
+    }
+  }
+}
