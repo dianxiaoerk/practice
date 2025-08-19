@@ -81,6 +81,15 @@ export const mainRoutes: RouteConfig[] = [
     },
   },
   {
+    id: 'emailCode',
+    path: '/email-code',
+    name: 'EmailCode',
+    meta: {
+      icon: AreaChartOutlined,
+      breadcrumb: '邮件编辑器',
+    },
+  },
+  {
     id: 'drag',
     path: '/drag',
     name: '拖拽',
