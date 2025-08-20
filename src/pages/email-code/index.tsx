@@ -1,5 +1,7 @@
+import EmailCode from './components/EmailCode';
+
 const EmailCodePage = () => {
-  return <div>邮件</div>;
+  return <EmailCode />;
 };
 
 export default EmailCodePage;
