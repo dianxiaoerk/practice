@@ -1,0 +1,120 @@
+@import '../common';
+
+// 工具栏按钮样式
+.toolbarButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  color: #666;
+  transition: all 0.2s;
+
+  &:hover {
+    background-color: #f5f5f5;
+    color: #333;
+  }
+
+  &:active {
+    background-color: #e6e6e6;
+  }
+}
+
+.toolbarButtonActive {
+  background-color: #e6f7ff;
+  color: #1890ff;
+
+  &:hover {
+    background-color: #bae7ff;
+  }
+}
+
+.toolbarButtonDisabled {
+  color: #ccc;
+  cursor: not-allowed;
+
+  &:hover {
+    background: transparent;
+    color: #ccc;
+  }
+}
+
+.menuBarWrapper {
+  background: white;
+  border: @border-style;
+  border-bottom: 0;
+  padding: 8px;
+
+  :global {
+    .ant-divider {
+      background-color: #e3e5ec;
+    }
+
+    .ant-select {
+      height: 28px !important;
+      line-height: 28px !important;
+
+      .ant-select-selector {
+        border: none !important;
+        background: #f5f5f5 !important;
+        border-radius: 4px !important;
+        box-shadow: none !important;
+        font-size: 12px !important;
+        padding: 0 8px !important;
+        height: 28px !important;
+
+        &:hover {
+          border: none !important;
+          background: #f0f0f0 !important;
+          box-shadow: none !important;
+        }
+
+        &:focus,
+        &:focus-within {
+          border: none !important;
+          box-shadow: none !important;
+          outline: none !important;
+        }
+      }
+
+      &.ant-select-focused .ant-select-selector {
+        border: none !important;
+        box-shadow: none !important;
+        background: #f0f0f0 !important;
+      }
+
+      .ant-select-selection-item {
+        height: 28px !important;
+        line-height: 28px !important;
+      }
+
+      .ant-select-arrow {
+        color: #999 !important;
+        font-size: 8px !important;
+      }
+    }
+
+    // 下拉框样式
+    .ant-select-dropdown {
+      border: 1px solid #e8e8e8 !important;
+      border-radius: 6px !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+
+      .ant-select-item {
+        padding: 0 !important;
+
+        &:hover {
+          background: #f5f5f5 !important;
+        }
+
+        &.ant-select-item-option-selected {
+          background: #e6f7ff !important;
+        }
+      }
+    }
+  }
+}

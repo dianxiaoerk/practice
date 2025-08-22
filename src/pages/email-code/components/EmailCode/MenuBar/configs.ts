@@ -1,0 +1,210 @@
+import { useState, useEffect, useCallback } from 'react';
+import { Editor } from '@tiptap/react';
+
+// 字体族配置
+export const FONT_FAMILIES = [
+  {
+    name: '默认',
+    value: '',
+    preview: 'inherit',
+  },
+  {
+    name: '宋体',
+    value: 'SimSun, serif',
+    preview: 'SimSun, serif',
+  },
+  {
+    name: '黑体',
+    value: 'SimHei, sans-serif',
+  },
+  {
+    name: '微软雅黑',
+    value: 'Microsoft YaHei, sans-serif',
+  },
+  {
+    name: '楷体',
+    value: 'KaiTi, serif',
+  },
+  {
+    name: 'Arial',
+    value: 'Arial, sans-serif',
+  },
+  {
+    name: 'Times New Roman',
+    value: 'Times New Roman, serif',
+  },
+  {
+    name: 'Helvetica',
+    value: 'Helvetica, sans-serif',
+  },
+  {
+    name: 'Georgia',
+    value: 'Georgia, serif',
+  },
+];
+
+// 字体大小配置
+export const FONT_SIZES = [10, 12, 14, 16, 18, 20, 24];
+
+// 通用编辑器属性管理Hook
+export const useEditorAttribute = (editor: Editor | null, attributeName: string, styleKey: string = 'textStyle') => {
+  const [currentValue, setCurrentValue] = useState<string>('');
+
+  // 监听编辑器状态变化
+  useEffect(() => {
+    if (!editor) return;
+
+    const updateValue = () => {
+      const attributes = editor.getAttributes(styleKey);
+      const value = attributes[attributeName] || '';
+      setCurrentValue(value);
+    };
+
+    // 初始化值
+    updateValue();
+
+    // 监听编辑器更新事件
+    editor.on('selectionUpdate', updateValue);
+    editor.on('transaction', updateValue);
+
+    return () => {
+      editor.off('selectionUpdate', updateValue);
+      editor.off('transaction', updateValue);
+    };
+  }, [editor, attributeName, styleKey]);
+
+  return currentValue;
+};
+
+// 字体管理Hook
+export const useFontFamily = (editor: Editor | null) => {
+  const currentFont = useEditorAttribute(editor, 'fontFamily');
+
+  const setFontFamily = useCallback(
+    (fontValue: string) => {
+      if (!editor) return;
+
+      if (fontValue) {
+        editor.chain().focus().setFontFamily(fontValue).run();
+      } else {
+        editor.chain().focus().unsetFontFamily().run();
+      }
+    },
+    [editor],
+  );
+
+  const canSetFontFamily = useCallback(() => {
+    if (!editor) return false;
+    return editor.can().setFontFamily('Arial');
+  }, [editor]);
+
+  return {
+    currentFont,
+    setFontFamily,
+    canSetFontFamily: canSetFontFamily(),
+  };
+};
+
+// 字体大小管理Hook
+export const useFontSize = (editor: Editor | null) => {
+  const currentSize = useEditorAttribute(editor, 'fontSize') || '14px';
+
+  const setFontSize = useCallback(
+    (sizeValue: string) => {
+      if (!editor) return;
+
+      if (sizeValue) {
+        editor.chain().focus().setFontSize(sizeValue).run();
+      } else {
+        editor.chain().focus().unsetFontSize().run();
+      }
+    },
+    [editor],
+  );
+
+  const canSetFontSize = useCallback(() => {
+    if (!editor) return false;
+    return editor.can().setFontSize('14px');
+  }, [editor]);
+
+  return {
+    currentSize,
+    setFontSize,
+    canSetFontSize: canSetFontSize(),
+  };
+};
+
+// 文字颜色管理Hook
+export const useTextColor = (editor: Editor | null) => {
+  const currentColor = useEditorAttribute(editor, 'color');
+
+  const setTextColor = useCallback(
+    (colorValue: string) => {
+      if (!editor) return;
+
+      if (colorValue) {
+        editor.chain().focus().setColor(colorValue).run();
+      } else {
+        editor.chain().focus().unsetColor().run();
+      }
+    },
+    [editor],
+  );
+
+  const canSetColor = useCallback(() => {
+    if (!editor) return false;
+    return editor.can().setColor('#000000');
+  }, [editor]);
+
+  return {
+    currentColor,
+    setTextColor,
+    canSetColor: canSetColor(),
+  };
+};
+
+// 列表缩进管理Hook
+export const useListIndent = (editor: Editor | null) => {
+  // 增加缩进
+  const increaseIndent = useCallback(() => {
+    if (!editor) return;
+
+    // 只对列表项进行缩进
+    if (editor.isActive('listItem')) {
+      editor.chain().focus().sinkListItem('listItem').run();
+    }
+  }, [editor]);
+
+  // 减少缩进
+  const decreaseIndent = useCallback(() => {
+    if (!editor) return;
+
+    // 只对列表项进行缩进
+    if (editor.isActive('listItem')) {
+      editor.chain().focus().liftListItem('listItem').run();
+    }
+  }, [editor]);
+
+  // 检查是否可以增加缩进
+  const canIncreaseIndent = useCallback(() => {
+    if (!editor) return false;
+
+    // 只有在列表项中才能缩进
+    return editor.isActive('listItem') && editor.can().sinkListItem('listItem');
+  }, [editor]);
+
+  // 检查是否可以减少缩进
+  const canDecreaseIndent = useCallback(() => {
+    if (!editor) return false;
+
+    // 只有在列表项中才能减少缩进
+    return editor.isActive('listItem') && editor.can().liftListItem('listItem');
+  }, [editor]);
+
+  return {
+    increaseIndent,
+    decreaseIndent,
+    canIncreaseIndent: canIncreaseIndent(),
+    canDecreaseIndent: canDecreaseIndent(),
+  };
+};
