@@ -2,31 +2,16 @@ import styles from './index.less';
 
 import { EditorContent } from '@tiptap/react';
 
-import { useGetEmailCodeEditorConfigs } from '@/pages/email-code/components/EmailCode/configs';
+import { useGetEmailCodeEditorConfigs, useGetSourceModeConfigs } from './configs';
 import { MenuBar } from '@/pages/email-code/components/EmailCode/MenuBar';
 
 export default () => {
-  // const [sourceMode, setSourceMode] = useState(false);
   // const [previewMode, setPreviewMode] = useState(false);
   // const [previewDevice, setPreviewDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
-  // const [htmlContent, setHtmlContent] = useState('');
 
   const { editor } = useGetEmailCodeEditorConfigs();
 
-  // 切换源码模式
-  // const toggleSourceMode = () => {
-  //   if (!editor) return;
-  //
-  //   if (!sourceMode) {
-  //     // 切换到源码模式，保存当前HTML内容
-  //     setHtmlContent(editor.getHTML());
-  //     setPreviewMode(false); // 关闭预览模式
-  //   } else {
-  //     // 切换到富文本模式，应用HTML内容到编辑器
-  //     editor.commands.setContent(htmlContent);
-  //   }
-  //   setSourceMode(!sourceMode);
-  // };
+  const { sourceMode, toggleSourceMode, sourceEditor } = useGetSourceModeConfigs(editor);
 
   // 切换预览模式
   // const togglePreviewMode = () => {
@@ -37,16 +22,6 @@ export default () => {
   //   }
   //   setPreviewMode(!previewMode);
   // };
-
-  // HTML源码编辑器
-  // const SourceEditor = () => (
-  //   <textarea
-  //     className={styles.sourceEditor}
-  //     value={htmlContent}
-  //     onChange={(e) => setHtmlContent(e.target.value)}
-  //     placeholder="在此编辑HTML源码..."
-  //   />
-  // );
 
   //
   // // 获取设备配置
@@ -67,12 +42,13 @@ export default () => {
     <div>
       <MenuBar
         editor={editor}
-        // sourceMode={sourceMode}
+        sourceMode={sourceMode}
         // previewMode={previewMode}
-        // onToggleSource={toggleSourceMode}
+        onToggleSource={toggleSourceMode}
         // onTogglePreview={togglePreviewMode}
       />
-      <EditorContent className={styles.editorContentWrapper} editor={editor} />
+      {sourceMode ? sourceEditor : <EditorContent className={styles.editorContentWrapper} editor={editor} />}
+
       {/*{sourceMode ? <SourceEditor /> : previewMode ? <EmailPreview /> : <EditorContent className={styles.editorContentWrapper} editor={editor} />}*/}
     </div>
   );

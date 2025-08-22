@@ -20,14 +20,12 @@ import { Divider, Space } from '@antd';
 
 export type MenuBarProps = {
   editor: Editor;
+  /** 源码模式 */
+  sourceMode: boolean;
+  onToggleSource: () => void;
 };
 
-export type EditorStateValue = {
-  fontFamily: any;
-  [key: string]: any;
-};
-
-export const MenuBar: FC<MenuBarProps> = memo(({ editor }) => {
+export const MenuBar: FC<MenuBarProps> = memo(({ editor, sourceMode = false, onToggleSource }) => {
   const editorState = useEditorState({
     editor,
     selector: (ctx) => {
@@ -129,15 +127,15 @@ export const MenuBar: FC<MenuBarProps> = memo(({ editor }) => {
           title={'有序列表'}
           Icon={OrderedListOutlined}
         />
-        <ToolbarButton Icon={MenuUnfoldOutlined} />
+        <ToolbarButton title={'增加缩进'} Icon={MenuUnfoldOutlined} />
         <ToolbarButton title={'减少缩进'} Icon={MenuFoldOutlined} />
         <ToolbarButton title={'行间距'} Icon={LineHeightOutlined} />
         <Divider type={'vertical'} />
         {/* <div className={styles.divider} /> */}
         <ToolbarButton title={'插入图片'} Icon={Image} />
         <ToolbarButton title={'插入表格'} Icon={Grid3X3} />
-        <ToolbarButton title={'插入横线'} Icon={Minus} />
-        <ToolbarButton title={'源码'} Icon={CodeXml} />
+        <ToolbarButton onClick={() => editor.chain().focus().setHorizontalRule().run()} title={'水平分割线'} Icon={Minus} />
+        <ToolbarButton onClick={onToggleSource} active={sourceMode} title={'源码'} Icon={CodeXml} />
         <Divider type={'vertical'} />
         {/* <div className={styles.divider} /> */}
         <ToolbarButton title={'插入超链接'} Icon={Link} />
