@@ -17,6 +17,7 @@ import { FontFamilySelector } from './FontFamilySelector';
 import { FontSizeSelector } from './FontSizeSelector';
 import { Divider, Space } from '@antd';
 import { LineHeightSelector } from './LineHeightSelector';
+import { AlignmentMethodSelector } from './AlignmentMethodSelector';
 
 export type MenuBarProps = {
   editor: Editor;
@@ -112,7 +113,8 @@ export const MenuBar: FC<MenuBarProps> = memo(({ editor, sourceMode = false, onT
         {/* <div className={styles.divider} /> */}
         <span>字体颜色</span>
         <span>选中背景颜色</span>
-        <span>居中调整/下拉</span>
+        {/* 对齐方式 */}
+        <AlignmentMethodSelector editor={editor} />
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleBulletList().run()}
           active={editorState.isBulletList}

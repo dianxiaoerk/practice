@@ -188,6 +188,44 @@ export const useLineHeight = (editor: Editor | null) => {
   };
 };
 
+// 文本对齐管理Hook
+export const useTextAlign = (editor: Editor | null) => {
+  const getCurrentAlignment = useCallback(() => {
+    if (!editor) return 'left';
+
+    if (editor.isActive({ textAlign: 'left' })) return 'left';
+    if (editor.isActive({ textAlign: 'center' })) return 'center';
+    if (editor.isActive({ textAlign: 'right' })) return 'right';
+    if (editor.isActive({ textAlign: 'justify' })) return 'justify';
+
+    return 'left'; // 默认左对齐
+  }, [editor]);
+
+  const setTextAlign = useCallback(
+    (alignment: string) => {
+      if (!editor) return;
+
+      editor.chain().focus().setTextAlign(alignment).run();
+    },
+    [editor],
+  );
+
+  const canSetTextAlign = useCallback(() => {
+    if (!editor) return false;
+    return editor.can().setTextAlign('left');
+  }, [editor]);
+
+  return {
+    currentAlignment: getCurrentAlignment(),
+    setTextAlign,
+    canSetTextAlign: canSetTextAlign(),
+    isAlignLeft: editor?.isActive({ textAlign: 'left' }) ?? false,
+    isAlignCenter: editor?.isActive({ textAlign: 'center' }) ?? false,
+    isAlignRight: editor?.isActive({ textAlign: 'right' }) ?? false,
+    isAlignJustify: editor?.isActive({ textAlign: 'justify' }) ?? false,
+  };
+};
+
 // 列表缩进管理Hook
 export const useListIndent = (editor: Editor | null) => {
   // 增加缩进
