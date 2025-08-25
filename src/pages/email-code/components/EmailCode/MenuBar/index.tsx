@@ -112,8 +112,8 @@ export const MenuBar: FC<MenuBarProps> = memo(({ editor, sourceMode = false, onT
           title={'有序列表'}
           Icon={OrderedListOutlined}
         />
-        <ToolbarButton title={'增加缩进'} Icon={MenuUnfoldOutlined} />
-        <ToolbarButton title={'减少缩进'} Icon={MenuFoldOutlined} />
+        <ToolbarButton onClick={() => editor.chain().focus().indent().run()} title={'增加缩进'} Icon={MenuUnfoldOutlined} />
+        <ToolbarButton onClick={() => editor.chain().focus().outdent().run()} title={'减少缩进'} Icon={MenuFoldOutlined} />
         {/*行高*/}
         <LineHeightSelector editor={editor} />
         <Divider type={'vertical'} />

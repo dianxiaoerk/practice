@@ -6,10 +6,12 @@ import Highlight from '@tiptap/extension-highlight';
 import { useCallback, useState, useMemo } from 'react';
 import { Editor } from '@tiptap/core';
 import styles from './index.less';
+import IndentExtension from './IndentExtension';
 
 const extensions = [
   TextStyleKit,
   StarterKit,
+  IndentExtension,
   TextAlign.configure({
     types: ['paragraph', 'heading'],
     defaultAlignment: 'left',
