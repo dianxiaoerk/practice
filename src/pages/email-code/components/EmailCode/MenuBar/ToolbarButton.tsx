@@ -1,17 +1,18 @@
-import { memo, ElementType, forwardRef } from 'react';
+import { memo, ElementType, forwardRef, CSSProperties } from 'react';
 import classnames from 'classnames';
 import styles from './index.less';
 
 interface ToolbarButtonProps {
+  Icon: ElementType;
   disabled?: boolean;
   active?: boolean;
   onClick?: () => void;
   title?: string;
-  Icon: ElementType;
+  style?: CSSProperties;
 }
 
 export const ToolbarButton = memo(
-  forwardRef<HTMLButtonElement, ToolbarButtonProps>(({ disabled, active, onClick, title, Icon }, ref) => {
+  forwardRef<HTMLButtonElement, ToolbarButtonProps>(({ disabled, active, onClick, title, Icon, style }, ref) => {
     return (
       <button
         ref={ref}
@@ -23,6 +24,7 @@ export const ToolbarButton = memo(
         title={title}
         type="button"
         disabled={disabled}
+        style={style}
       >
         <Icon size={16} />
       </button>
