@@ -271,3 +271,39 @@ export const useListIndent = (editor: Editor | null) => {
     canDecreaseIndent: canDecreaseIndent(),
   };
 };
+
+// 背景颜色管理Hook
+export const useBackgroundColor = (editor: Editor | null) => {
+  const getCurrentBackgroundColor = useCallback(() => {
+    if (!editor) return '';
+
+    // 获取当前高亮颜色
+    const attrs = editor.getAttributes('highlight');
+    return attrs.color || '';
+  }, [editor]);
+
+  const setBackgroundColor = useCallback(
+    (colorValue: string) => {
+      if (!editor) return;
+
+      if (colorValue) {
+        editor.chain().focus().setHighlight({ color: colorValue }).run();
+      } else {
+        editor.chain().focus().unsetHighlight().run();
+      }
+    },
+    [editor],
+  );
+
+  const canSetBackgroundColor = useCallback(() => {
+    if (!editor) return false;
+    return editor.can().setHighlight({ color: '#ffff00' });
+  }, [editor]);
+
+  return {
+    currentBackgroundColor: getCurrentBackgroundColor(),
+    setBackgroundColor,
+    canSetBackgroundColor: canSetBackgroundColor(),
+    isHighlighted: editor?.isActive('highlight') ?? false,
+  };
+};

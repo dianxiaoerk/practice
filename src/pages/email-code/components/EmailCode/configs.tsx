@@ -2,6 +2,7 @@ import { useEditor } from '@tiptap/react';
 import { TextStyleKit } from '@tiptap/extension-text-style';
 import StarterKit from '@tiptap/starter-kit';
 import TextAlign from '@tiptap/extension-text-align';
+import Highlight from '@tiptap/extension-highlight';
 import { useCallback, useState, useMemo } from 'react';
 import { Editor } from '@tiptap/core';
 import styles from './index.less';
@@ -12,6 +13,9 @@ const extensions = [
   TextAlign.configure({
     types: ['paragraph', 'heading'],
     defaultAlignment: 'left',
+  }),
+  Highlight.configure({
+    multicolor: true,
   }),
 ];
 

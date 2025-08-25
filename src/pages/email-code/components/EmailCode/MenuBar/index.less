@@ -13,6 +13,7 @@
   cursor: pointer;
   color: #666;
   transition: all 0.2s;
+  position: relative;
 
   &:hover {
     background-color: #f5f5f5;
@@ -116,5 +117,23 @@
         }
       }
     }
+  }
+}
+
+.colorBarWrapper {
+  position: relative;
+  font-size: 14px;
+  width: 14px;
+
+  .colorBar {
+    position: absolute;
+    content: ' ';
+    bottom: 2px;
+    left: 0px;
+    right: 0px;
+    height: 2px;
+    background: transparent;
+    background: red;
+    border-radius: 1px;
   }
 }
