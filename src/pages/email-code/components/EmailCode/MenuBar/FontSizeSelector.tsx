@@ -1,11 +1,9 @@
 import { FC } from 'react';
 import { Select } from '@antd';
-import { Editor } from '@tiptap/react';
 import { useFontSize, FONT_SIZES } from './configs';
+import { CommonBarProps } from './type';
 
-type FontSizeSelectorProps = {
-  editor: Editor;
-};
+type FontSizeSelectorProps = CommonBarProps;
 
 export const FontSizeSelector: FC<FontSizeSelectorProps> = ({ editor }) => {
   const { currentSize, setFontSize } = useFontSize(editor);

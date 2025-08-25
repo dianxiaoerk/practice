@@ -6,7 +6,6 @@ import { ToolbarButton } from './ToolbarButton';
 import {
   BoldOutlined,
   ItalicOutlined,
-  LineHeightOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
   OrderedListOutlined,
@@ -17,6 +16,7 @@ import {
 import { FontFamilySelector } from './FontFamilySelector';
 import { FontSizeSelector } from './FontSizeSelector';
 import { Divider, Space } from '@antd';
+import { LineHeightSelector } from './LineHeightSelector';
 
 export type MenuBarProps = {
   editor: Editor;
@@ -79,7 +79,6 @@ export const MenuBar: FC<MenuBarProps> = memo(({ editor, sourceMode = false, onT
         {/* 字体大小 */}
         <FontSizeSelector editor={editor} />
 
-        {/*<ToolbarButton title={'加粗'} Icon={Bold} />*/}
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleBold().run()}
           disabled={!editorState.canBold}
@@ -87,7 +86,6 @@ export const MenuBar: FC<MenuBarProps> = memo(({ editor, sourceMode = false, onT
           title={'加粗'}
           Icon={BoldOutlined}
         />
-        {/*<ToolbarButton title={'斜体'} Icon={Italic} />*/}
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleItalic().run()}
           disabled={!editorState.canItalic}
@@ -95,7 +93,7 @@ export const MenuBar: FC<MenuBarProps> = memo(({ editor, sourceMode = false, onT
           title={'斜体'}
           Icon={ItalicOutlined}
         />
-        {/*<ToolbarButton title={'下划线'} Icon={Underline} />*/}
+
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleUnderline().run()}
           disabled={!editorState.canUnderline}
@@ -129,7 +127,9 @@ export const MenuBar: FC<MenuBarProps> = memo(({ editor, sourceMode = false, onT
         />
         <ToolbarButton title={'增加缩进'} Icon={MenuUnfoldOutlined} />
         <ToolbarButton title={'减少缩进'} Icon={MenuFoldOutlined} />
-        <ToolbarButton title={'行间距'} Icon={LineHeightOutlined} />
+        {/*行高*/}
+        <LineHeightSelector editor={editor} />
+
         <Divider type={'vertical'} />
         {/* <div className={styles.divider} /> */}
         <ToolbarButton title={'插入图片'} Icon={Image} />

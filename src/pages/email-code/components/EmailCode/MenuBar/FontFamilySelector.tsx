@@ -1,11 +1,9 @@
 import { FC } from 'react';
 import { Select } from '@antd';
-import { Editor } from '@tiptap/react';
 import { useFontFamily, FONT_FAMILIES } from './configs';
+import { CommonBarProps } from './type';
 
-type FontFamilySelectorProps = {
-  editor: Editor;
-};
+type FontFamilySelectorProps = CommonBarProps;
 
 export const FontFamilySelector: FC<FontFamilySelectorProps> = ({ editor }) => {
   const { currentFont, setFontFamily } = useFontFamily(editor);

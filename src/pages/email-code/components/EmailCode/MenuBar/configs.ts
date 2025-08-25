@@ -163,6 +163,31 @@ export const useTextColor = (editor: Editor | null) => {
   };
 };
 
+// 行高管理Hook
+export const useLineHeight = (editor: Editor | null) => {
+  const currentLineHeight = useEditorAttribute(editor, 'lineHeight') || '1.5';
+
+  const setLineHeight = useCallback(
+    (lineHeightValue: string) => {
+      if (!editor) return;
+
+      editor.chain().focus().setLineHeight(lineHeightValue).run();
+    },
+    [editor],
+  );
+
+  const canSetLineHeight = useCallback(() => {
+    if (!editor) return false;
+    return editor.can().setLineHeight('1.5');
+  }, [editor]);
+
+  return {
+    currentLineHeight,
+    setLineHeight,
+    canSetLineHeight: canSetLineHeight(),
+  };
+};
+
 // 列表缩进管理Hook
 export const useListIndent = (editor: Editor | null) => {
   // 增加缩进
