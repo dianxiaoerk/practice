@@ -2,16 +2,15 @@ import styles from './index.less';
 
 import { EditorContent } from '@tiptap/react';
 
-import { useGetEditorState, useGetEmailCodeEditorConfigs, useGetSourceModeConfigs } from './configs';
+import { useGetSourceModeConfigs } from './configs';
 import { MenuBar } from './MenuBar';
 import { BubbleMenu } from '@tiptap/react/menus';
+import { useEmailCodeContext } from './emailCodeContext';
 
 export default () => {
   // const [previewMode, setPreviewMode] = useState(false);
   // const [previewDevice, setPreviewDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
-
-  const { editor } = useGetEmailCodeEditorConfigs();
-  const editorState = useGetEditorState(editor);
+  const { editor } = useEmailCodeContext();
 
   const { sourceMode, toggleSourceMode, sourceEditor } = useGetSourceModeConfigs(editor);
 
@@ -43,8 +42,6 @@ export default () => {
   return (
     <div>
       <MenuBar
-        editor={editor}
-        editorState={editorState}
         sourceMode={sourceMode}
         // previewMode={previewMode}
         onToggleSource={toggleSourceMode}
@@ -56,7 +53,7 @@ export default () => {
         <>
           <EditorContent className={styles.editorContentWrapper} editor={editor} />
           {editor && (
-            <BubbleMenu editor={editor} options={{ placement: 'bottom', offset: 8 }}>
+            <BubbleMenu editor={editor} options={{ autoPlacement: true, offset: 8 }}>
               <div className={styles.bubbleMenuWrapper}>
                 <button onClick={() => editor.chain().focus().toggleBold().run()} className={editor.isActive('bold') ? 'is-active' : ''}>
                   粗体

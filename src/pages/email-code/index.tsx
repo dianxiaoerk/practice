@@ -1,7 +1,12 @@
 import EmailCode from './components/EmailCode';
+import { EmailCodeProvider } from './components/EmailCode/EmailCodeProvider';
 
 const EmailCodePage = () => {
-  return <EmailCode />;
+  return (
+    <EmailCodeProvider>
+      <EmailCode />
+    </EmailCodeProvider>
+  );
 };
 
 export default EmailCodePage;

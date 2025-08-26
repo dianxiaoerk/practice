@@ -58,13 +58,7 @@ export const useGetEmailCodeEditorConfigs = () => {
     content: defaultContent,
   });
 
-  return {
-    editor,
-  };
-};
-
-export const useGetEditorState = (editor: Editor) => {
-  return useEditorState({
+  const editorState = useEditorState({
     editor,
     selector: (ctx) => {
       return {
@@ -84,10 +78,16 @@ export const useGetEditorState = (editor: Editor) => {
       };
     },
   });
+
+  return {
+    editor,
+    editorState,
+  };
 };
 
+export type EditorConfig = ReturnType<typeof useGetEmailCodeEditorConfigs>;
 // 导出推断的类型供其他地方使用
-export type EditorState = ReturnType<typeof useGetEditorState>;
+export type EditorState = EditorConfig['editorState'];
 
 export const useGetSourceModeConfigs = (editor: Editor | null) => {
   const [sourceMode, setSourceMode] = useState<boolean>(false);

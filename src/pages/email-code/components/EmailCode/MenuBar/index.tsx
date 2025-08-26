@@ -1,5 +1,4 @@
 import { FC, memo } from 'react';
-import { Editor } from '@tiptap/react';
 import styles from './index.less';
 import { Redo, Undo, Eraser, BrushCleaning, Image, Grid3X3, Link, CodeXml, Minus } from 'lucide-react';
 
@@ -7,8 +6,6 @@ import { ToolbarButton } from './ToolbarButton';
 import {
   BoldOutlined,
   ItalicOutlined,
-  MenuFoldOutlined,
-  MenuUnfoldOutlined,
   OrderedListOutlined,
   StrikethroughOutlined,
   UnderlineOutlined,
@@ -20,18 +17,17 @@ import { Divider, Space } from '@antd';
 import { LineHeightSelector } from './LineHeightSelector';
 import { AlignmentMethodSelector } from './AlignmentMethodSelector';
 import { FontColorSelector } from './FontColorSelector';
-import { BackgroundSelector } from '@/pages/email-code/components/EmailCode/MenuBar/BackgroundSelector';
-import { EditorState } from '@/pages/email-code/components/EmailCode/configs';
+import { BackgroundSelector } from './BackgroundSelector';
+import { useEmailCodeContext } from '../emailCodeContext';
 
 export type MenuBarProps = {
-  editor: Editor;
-  editorState: EditorState;
   /** 源码模式 */
   sourceMode: boolean;
   onToggleSource: () => void;
 };
 
-export const MenuBar: FC<MenuBarProps> = memo(({ editor, editorState, sourceMode = false, onToggleSource }) => {
+export const MenuBar: FC<MenuBarProps> = memo(({ sourceMode = false, onToggleSource }) => {
+  const { editor, editorState } = useEmailCodeContext();
   return (
     <div className={styles.menuBarWrapper}>
       <Space>
@@ -93,8 +89,8 @@ export const MenuBar: FC<MenuBarProps> = memo(({ editor, editorState, sourceMode
           title={'有序列表'}
           Icon={OrderedListOutlined}
         />
-        <ToolbarButton onClick={() => editor.chain().focus().indent().run()} title={'增加缩进'} Icon={MenuUnfoldOutlined} />
-        <ToolbarButton onClick={() => editor.chain().focus().outdent().run()} title={'减少缩进'} Icon={MenuFoldOutlined} />
+        {/*<ToolbarButton onClick={() => editor.chain().focus().indent().run()} title={'增加缩进'} Icon={MenuUnfoldOutlined} />*/}
+        {/*<ToolbarButton onClick={() => editor.chain().focus().outdent().run()} title={'减少缩进'} Icon={MenuFoldOutlined} />*/}
         {/*行高*/}
         <LineHeightSelector editor={editor} />
         <Divider type={'vertical'} />
