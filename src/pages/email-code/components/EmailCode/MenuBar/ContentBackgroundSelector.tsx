@@ -1,5 +1,5 @@
 import { FC, useState } from 'react';
-import { Dropdown, ColorPicker } from '@antd';
+import { Dropdown, ColorPicker, Button } from '@antd';
 import type { ColorPickerProps } from '@antd';
 import { ToolbarButton } from './ToolbarButton';
 import { useContentBackgroundColor } from './configs';
@@ -23,6 +23,11 @@ export const ContentBackgroundSelector: FC<ContentBackgroundSelectorProps> = ({ 
   const handleColorPickerChange: ColorPickerProps['onChange'] = (color) => {
     const hexColor = color.toHexString();
     setBackgroundColor(hexColor);
+  };
+
+  const handleClearBackground = () => {
+    setBackgroundColor('');
+    setOpen(false);
   };
 
   const dropdownContent = (
@@ -50,6 +55,29 @@ export const ContentBackgroundSelector: FC<ContentBackgroundSelectorProps> = ({ 
       <div style={{ padding: '8px', textAlign: 'center' }}>
         <div style={{ marginBottom: '8px', fontSize: '12px', color: '#666' }}>自定义内容背景色</div>
         <ColorPicker value={currentBackgroundColor || '#ffffff'} onChange={handleColorPickerChange} showText size="small" format="hex" />
+      </div>
+
+      {/* 分割线 */}
+      <div
+        style={{
+          height: '1px',
+          backgroundColor: '#f0f0f0',
+          margin: '8px 4px',
+        }}
+      />
+
+      {/* 清除背景色按钮 */}
+      <div style={{ padding: '8px', textAlign: 'center' }}>
+        <Button
+          size="small"
+          onClick={handleClearBackground}
+          style={{
+            width: '100%',
+            fontSize: '12px',
+          }}
+        >
+          清除背景色
+        </Button>
       </div>
     </div>
   );
