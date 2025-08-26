@@ -1,5 +1,5 @@
 import { FC, memo } from 'react';
-import { Editor, useEditorState } from '@tiptap/react';
+import { Editor } from '@tiptap/react';
 import styles from './index.less';
 import { Redo, Undo, Eraser, BrushCleaning, Image, Grid3X3, Link, CodeXml, Minus } from 'lucide-react';
 
@@ -21,36 +21,17 @@ import { LineHeightSelector } from './LineHeightSelector';
 import { AlignmentMethodSelector } from './AlignmentMethodSelector';
 import { FontColorSelector } from './FontColorSelector';
 import { BackgroundSelector } from '@/pages/email-code/components/EmailCode/MenuBar/BackgroundSelector';
+import { EditorState } from '@/pages/email-code/components/EmailCode/configs';
 
 export type MenuBarProps = {
   editor: Editor;
+  editorState: EditorState;
   /** 源码模式 */
   sourceMode: boolean;
   onToggleSource: () => void;
 };
 
-export const MenuBar: FC<MenuBarProps> = memo(({ editor, sourceMode = false, onToggleSource }) => {
-  const editorState = useEditorState({
-    editor,
-    selector: (ctx) => {
-      return {
-        isBold: ctx.editor.isActive('bold') ?? false,
-        canBold: ctx.editor.can().chain().toggleBold().run() ?? false,
-        isItalic: ctx.editor.isActive('italic') ?? false,
-        canItalic: ctx.editor.can().chain().toggleItalic().run() ?? false,
-        isUnderline: ctx.editor.isActive('underline') ?? false,
-        canUnderline: ctx.editor.can().chain().toggleUnderline().run() ?? false,
-        isStrike: ctx.editor.isActive('strike') ?? false,
-        canStrike: ctx.editor.can().chain().toggleStrike().run() ?? false,
-        isBulletList: ctx.editor.isActive('bulletList') ?? false,
-        isOrderedList: ctx.editor.isActive('orderedList') ?? false,
-        canUndo: ctx.editor.can().chain().undo().run() ?? false,
-        canRedo: ctx.editor.can().chain().redo().run() ?? false,
-        fontFamily: ctx.editor.getAttributes('textStyle').fontFamily || '',
-      };
-    },
-  });
-
+export const MenuBar: FC<MenuBarProps> = memo(({ editor, editorState, sourceMode = false, onToggleSource }) => {
   return (
     <div className={styles.menuBarWrapper}>
       <Space>

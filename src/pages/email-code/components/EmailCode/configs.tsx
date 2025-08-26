@@ -1,4 +1,4 @@
-import { useEditor } from '@tiptap/react';
+import { useEditor, useEditorState } from '@tiptap/react';
 import { TextStyleKit } from '@tiptap/extension-text-style';
 import StarterKit from '@tiptap/starter-kit';
 import TextAlign from '@tiptap/extension-text-align';
@@ -62,6 +62,32 @@ export const useGetEmailCodeEditorConfigs = () => {
     editor,
   };
 };
+
+export const useGetEditorState = (editor: Editor) => {
+  return useEditorState({
+    editor,
+    selector: (ctx) => {
+      return {
+        isBold: ctx.editor.isActive('bold') ?? false,
+        canBold: ctx.editor.can().chain().toggleBold().run() ?? false,
+        isItalic: ctx.editor.isActive('italic') ?? false,
+        canItalic: ctx.editor.can().chain().toggleItalic().run() ?? false,
+        isUnderline: ctx.editor.isActive('underline') ?? false,
+        canUnderline: ctx.editor.can().chain().toggleUnderline().run() ?? false,
+        isStrike: ctx.editor.isActive('strike') ?? false,
+        canStrike: ctx.editor.can().chain().toggleStrike().run() ?? false,
+        isBulletList: ctx.editor.isActive('bulletList') ?? false,
+        isOrderedList: ctx.editor.isActive('orderedList') ?? false,
+        canUndo: ctx.editor.can().chain().undo().run() ?? false,
+        canRedo: ctx.editor.can().chain().redo().run() ?? false,
+        fontFamily: ctx.editor.getAttributes('textStyle').fontFamily || '',
+      };
+    },
+  });
+};
+
+// 导出推断的类型供其他地方使用
+export type EditorState = ReturnType<typeof useGetEditorState>;
 
 export const useGetSourceModeConfigs = (editor: Editor | null) => {
   const [sourceMode, setSourceMode] = useState<boolean>(false);

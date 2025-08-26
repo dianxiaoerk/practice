@@ -2,14 +2,16 @@ import styles from './index.less';
 
 import { EditorContent } from '@tiptap/react';
 
-import { useGetEmailCodeEditorConfigs, useGetSourceModeConfigs } from './configs';
-import { MenuBar } from '@/pages/email-code/components/EmailCode/MenuBar';
+import { useGetEditorState, useGetEmailCodeEditorConfigs, useGetSourceModeConfigs } from './configs';
+import { MenuBar } from './MenuBar';
+import { BubbleMenu } from '@tiptap/react/menus';
 
 export default () => {
   // const [previewMode, setPreviewMode] = useState(false);
   // const [previewDevice, setPreviewDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
 
   const { editor } = useGetEmailCodeEditorConfigs();
+  const editorState = useGetEditorState(editor);
 
   const { sourceMode, toggleSourceMode, sourceEditor } = useGetSourceModeConfigs(editor);
 
@@ -42,12 +44,28 @@ export default () => {
     <div>
       <MenuBar
         editor={editor}
+        editorState={editorState}
         sourceMode={sourceMode}
         // previewMode={previewMode}
         onToggleSource={toggleSourceMode}
         // onTogglePreview={togglePreviewMode}
       />
-      {sourceMode ? sourceEditor : <EditorContent className={styles.editorContentWrapper} editor={editor} />}
+      {sourceMode ? (
+        sourceEditor
+      ) : (
+        <>
+          <EditorContent className={styles.editorContentWrapper} editor={editor} />
+          {editor && (
+            <BubbleMenu editor={editor} options={{ placement: 'bottom', offset: 8 }}>
+              <div className={styles.bubbleMenuWrapper}>
+                <button onClick={() => editor.chain().focus().toggleBold().run()} className={editor.isActive('bold') ? 'is-active' : ''}>
+                  粗体
+                </button>
+              </div>
+            </BubbleMenu>
+          )}
+        </>
+      )}
 
       {/*{sourceMode ? <SourceEditor /> : previewMode ? <EmailPreview /> : <EditorContent className={styles.editorContentWrapper} editor={editor} />}*/}
     </div>
