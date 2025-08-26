@@ -1,6 +1,6 @@
 import { FC, memo } from 'react';
 import styles from './index.less';
-import { Redo, Undo, Eraser, BrushCleaning, Image, Grid3X3, Link, CodeXml, Minus } from 'lucide-react';
+import { Redo, Undo, Eraser, Image, Grid3X3, Link, CodeXml, Minus } from 'lucide-react';
 
 import { ToolbarButton } from './ToolbarButton';
 import {
@@ -20,6 +20,7 @@ import { FontColorSelector } from './FontColorSelector';
 import { FontBackgroundSelector } from './FontBackgroundSelector';
 import { useEmailCodeContext } from '../emailCodeContext';
 import { ContentBackgroundSelector } from './ContentBackgroundSelector';
+import { FormatBrushes } from '@/pages/email-code/components/EmailCode/MenuBar/FormatBrushes';
 
 export type MenuBarProps = {
   /** 源码模式 */
@@ -29,13 +30,15 @@ export type MenuBarProps = {
 
 export const MenuBar: FC<MenuBarProps> = memo(({ sourceMode = false, onToggleSource }) => {
   const { editor, editorState } = useEmailCodeContext();
+
   return (
     <div className={styles.menuBarWrapper}>
       <Space>
         <ToolbarButton onClick={() => editor.chain().focus().undo().run()} disabled={!editorState.canUndo} title={'撤销'} Icon={Undo} />
         <ToolbarButton onClick={() => editor.chain().focus().redo().run()} disabled={!editorState.canRedo} title={'重做'} Icon={Redo} />
         <ToolbarButton onClick={() => editor.chain().focus().unsetAllMarks().run()} title={'清除格式'} Icon={Eraser} />
-        <ToolbarButton title={'格式刷'} Icon={BrushCleaning} />
+        {/*格式刷*/}
+        <FormatBrushes />
 
         {/* 字体格式 */}
         <FontFamilySelector editor={editor} />
