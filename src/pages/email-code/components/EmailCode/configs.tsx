@@ -3,14 +3,45 @@ import { TextStyleKit } from '@tiptap/extension-text-style';
 import StarterKit from '@tiptap/starter-kit';
 import TextAlign from '@tiptap/extension-text-align';
 import Highlight from '@tiptap/extension-highlight';
+import Link from '@tiptap/extension-link';
 import { useCallback, useState, useMemo } from 'react';
 import { Editor } from '@tiptap/core';
 import styles from './index.less';
 import IndentExtension from './IndentExtension';
 
+// 辅助函数：创建自定义属性配置
+const createCustomAttribute = (attributeName: string, defaultValue: any = null) => ({
+  default: defaultValue,
+  parseHTML: (element: Element) => element.getAttribute(`data-${attributeName}`),
+  renderHTML: (attributes: Record<string, any>) => {
+    if (!attributes[attributeName] && attributes[attributeName] !== false) {
+      return {};
+    }
+    return {
+      [`data-${attributeName}`]: attributes[attributeName],
+    };
+  },
+});
+
+// 辅助函数：创建布尔类型的自定义属性配置
+const createBooleanAttribute = (attributeName: string, defaultValue: boolean = false) => ({
+  default: defaultValue,
+  parseHTML: (element: Element) => element.getAttribute(`data-${attributeName}`) === 'true',
+  renderHTML: (attributes: Record<string, any>) => {
+    if (!attributes[attributeName]) {
+      return {};
+    }
+    return {
+      [`data-${attributeName}`]: attributes[attributeName],
+    };
+  },
+});
+
 const extensions = [
   TextStyleKit,
-  StarterKit,
+  StarterKit.configure({
+    link: false, // 排除 StarterKit 中的 Link 扩展
+  }),
   IndentExtension,
   TextAlign.configure({
     types: ['paragraph', 'heading'],
@@ -18,6 +49,23 @@ const extensions = [
   }),
   Highlight.configure({
     multicolor: true,
+  }),
+  Link.configure({
+    openOnClick: false,
+    autolink: true,
+    defaultProtocol: 'https',
+    HTMLAttributes: {
+      class: 'custom-link',
+    },
+  }).extend({
+    addAttributes() {
+      return {
+        ...this.parent?.(),
+        url: createCustomAttribute('url'),
+        shortUrl: createCustomAttribute('short-url'),
+        enableTracking: createBooleanAttribute('enable-tracking', false),
+      };
+    },
   }),
 ];
 
@@ -75,6 +123,10 @@ export const useGetEmailCodeEditorConfigs = () => {
         canUndo: ctx.editor.can().chain().undo().run() ?? false,
         canRedo: ctx.editor.can().chain().redo().run() ?? false,
         fontFamily: ctx.editor.getAttributes('textStyle').fontFamily || '',
+        // 添加链接相关状态
+        isLink: ctx.editor.isActive('link') ?? false,
+        linkAttributes: ctx.editor.getAttributes('link'),
+        hasSelection: !ctx.editor.state.selection.empty,
       };
     },
   });

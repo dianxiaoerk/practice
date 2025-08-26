@@ -1,6 +1,6 @@
 import { FC, memo } from 'react';
 import styles from './index.less';
-import { Redo, Undo, Eraser, Image, Grid3X3, Link, CodeXml, Minus } from 'lucide-react';
+import { Redo, Undo, Eraser, Image, Grid3X3, CodeXml, Minus } from 'lucide-react';
 
 import { ToolbarButton } from './ToolbarButton';
 import {
@@ -21,6 +21,7 @@ import { FontBackgroundSelector } from './FontBackgroundSelector';
 import { useEmailCodeContext } from '../emailCodeContext';
 import { ContentBackgroundSelector } from './ContentBackgroundSelector';
 import { FormatBrushes } from '@/pages/email-code/components/EmailCode/MenuBar/FormatBrushes';
+import { Hyperlinks } from '@/pages/email-code/components/EmailCode/MenuBar/Hyperlinks';
 
 export type MenuBarProps = {
   /** 源码模式 */
@@ -105,7 +106,7 @@ export const MenuBar: FC<MenuBarProps> = memo(({ sourceMode = false, onToggleSou
         <ToolbarButton onClick={() => editor.chain().focus().setHorizontalRule().run()} title={'水平分割线'} Icon={Minus} />
         <ToolbarButton onClick={onToggleSource} active={sourceMode} title={'源码'} Icon={CodeXml} />
         <Divider type={'vertical'} />
-        <ToolbarButton title={'插入超链接'} Icon={Link} />
+        <Hyperlinks />
       </Space>
     </div>
   );

@@ -1,0 +1,76 @@
+.modalWrapper {
+  :global {
+    .ant-modal-content {
+      padding: 0 !important;
+
+      .ant-form-item .ant-form-item-label > label,
+      .ant-col,
+      .ant-input,
+      .ant-checkbox-wrapper {
+        font-size: 12px;
+      }
+
+      .ant-modal-header {
+        padding: 16px 24px;
+        color: #666666;
+        background: #fff;
+        border-bottom: 1px solid #f0f0f0;
+        border-radius: 4px 4px 0 0;
+        margin-bottom: 0;
+      }
+
+      .ant-modal-title {
+        font-size: 14px;
+        color: #666666;
+        font-weight: 500;
+      }
+
+      .ant-modal-body {
+        padding: 24px;
+        font-size: 12px;
+        line-height: 1.5715;
+        word-wrap: break-word;
+
+        .ant-form-item {
+          margin-bottom: 20px;
+
+          &:last-child {
+            margin-bottom: 0;
+          }
+        }
+      }
+
+      .ant-modal-footer {
+        padding: 10px 16px;
+        text-align: right;
+        background: transparent;
+        border-top: 1px solid #f0f0f0;
+        border-radius: 0 0 4px 4px;
+        margin-top: 0;
+
+        .ant-btn {
+          border-radius: 4px;
+          font-size: 12px;
+        }
+      }
+    }
+  }
+}
+
+.linkWrapper {
+  position: relative;
+
+  svg {
+    color: #3880ff;
+    margin: 5px 0 0 5px;
+    position: absolute;
+    right: -25px;
+    top: 3px;
+  }
+
+  :global {
+    .ant-form-item {
+      margin-bottom: 0 !important;
+    }
+  }
+}
