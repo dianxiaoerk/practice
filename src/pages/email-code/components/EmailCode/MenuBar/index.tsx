@@ -17,8 +17,9 @@ import { Divider, Space } from '@antd';
 import { LineHeightSelector } from './LineHeightSelector';
 import { AlignmentMethodSelector } from './AlignmentMethodSelector';
 import { FontColorSelector } from './FontColorSelector';
-import { BackgroundSelector } from './BackgroundSelector';
+import { FontBackgroundSelector } from './FontBackgroundSelector';
 import { useEmailCodeContext } from '../emailCodeContext';
+import { ContentBackgroundSelector } from './ContentBackgroundSelector';
 
 export type MenuBarProps = {
   /** 源码模式 */
@@ -73,8 +74,10 @@ export const MenuBar: FC<MenuBarProps> = memo(({ sourceMode = false, onToggleSou
         <Divider type={'vertical'} />
         {/* 字体颜色 */}
         <FontColorSelector editor={editor} />
-        {/*背景颜色*/}
-        <BackgroundSelector editor={editor} />
+        {/* 字体背景颜色 */}
+        <FontBackgroundSelector editor={editor} />
+        {/* 内容背景颜色 */}
+        <ContentBackgroundSelector editor={editor} />
         {/* 对齐方式 */}
         <AlignmentMethodSelector editor={editor} />
         <ToolbarButton

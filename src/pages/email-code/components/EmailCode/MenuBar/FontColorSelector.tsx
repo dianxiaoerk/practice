@@ -6,7 +6,7 @@ import { useTextColor } from './configs';
 import { CommonBarProps } from './type';
 import { PRESET_COLORS } from './colorConstants';
 import { ColorGrid } from './ColorGrid';
-import styles from '@/pages/email-code/components/EmailCode/MenuBar/index.less';
+import styles from './index.less';
 
 type FontColorSelectorProps = CommonBarProps;
 

@@ -2,17 +2,17 @@ import { FC, useState } from 'react';
 import { Dropdown, ColorPicker } from '@antd';
 import type { ColorPickerProps } from '@antd';
 import { ToolbarButton } from './ToolbarButton';
-import { useBackgroundColor } from './configs';
+import { useContentBackgroundColor } from './configs';
 import { CommonBarProps } from './type';
 import { PRESET_COLORS } from './colorConstants';
 import { ColorGrid } from './ColorGrid';
 import { PaintBucket } from 'lucide-react';
-import styles from '@/pages/email-code/components/EmailCode/MenuBar/index.less';
+import styles from './index.less';
 
-type BackgroundSelectorProps = CommonBarProps;
+type ContentBackgroundSelectorProps = CommonBarProps;
 
-export const BackgroundSelector: FC<BackgroundSelectorProps> = ({ editor }) => {
-  const { currentBackgroundColor, setBackgroundColor } = useBackgroundColor(editor);
+export const ContentBackgroundSelector: FC<ContentBackgroundSelectorProps> = ({ editor }) => {
+  const { currentBackgroundColor, setBackgroundColor } = useContentBackgroundColor(editor);
   const [open, setOpen] = useState(false);
 
   const handleColorSelect = (color: string) => {
@@ -48,8 +48,8 @@ export const BackgroundSelector: FC<BackgroundSelectorProps> = ({ editor }) => {
 
       {/* 自定义颜色选择器 */}
       <div style={{ padding: '8px', textAlign: 'center' }}>
-        <div style={{ marginBottom: '8px', fontSize: '12px', color: '#666' }}>自定义背景色</div>
-        <ColorPicker value={currentBackgroundColor || '#000000'} onChange={handleColorPickerChange} showText size="small" format="hex" />
+        <div style={{ marginBottom: '8px', fontSize: '12px', color: '#666' }}>自定义内容背景色</div>
+        <ColorPicker value={currentBackgroundColor || '#ffffff'} onChange={handleColorPickerChange} showText size="small" format="hex" />
       </div>
     </div>
   );
@@ -57,7 +57,7 @@ export const BackgroundSelector: FC<BackgroundSelectorProps> = ({ editor }) => {
   return (
     <Dropdown open={open} onOpenChange={setOpen} popupRender={() => dropdownContent} placement="bottom" trigger={['click']}>
       <ToolbarButton
-        title="背景颜色"
+        title="内容背景颜色"
         Icon={() => (
           <div className={styles.colorBarWrapper}>
             <PaintBucket size={14} />

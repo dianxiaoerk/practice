@@ -272,7 +272,7 @@ export const useListIndent = (editor: Editor | null) => {
   };
 };
 
-// 背景颜色管理Hook
+// 背景颜色管理Hook - 用于控制字体背景色（高亮效果）
 export const useBackgroundColor = (editor: Editor | null) => {
   const getCurrentBackgroundColor = useCallback(() => {
     if (!editor) return '';
@@ -305,5 +305,45 @@ export const useBackgroundColor = (editor: Editor | null) => {
     setBackgroundColor,
     canSetBackgroundColor: canSetBackgroundColor(),
     isHighlighted: editor?.isActive('highlight') ?? false,
+  };
+};
+
+// 内容区域背景颜色管理Hook - 用于控制整个编辑器内容区域的背景色
+export const useContentBackgroundColor = (editor: Editor | null) => {
+  const [currentBackgroundColor, setCurrentBackgroundColor] = useState<string>('');
+
+  const getCurrentBackgroundColor = useCallback(() => {
+    return currentBackgroundColor;
+  }, [currentBackgroundColor]);
+
+  const setBackgroundColor = useCallback(
+    (colorValue: string) => {
+      if (!editor) return;
+
+      // 获取编辑器的DOM元素
+      const editorElement = editor.view.dom as HTMLElement;
+      const editorWrapper = (editorElement.closest('.ProseMirror') as HTMLElement) || editorElement;
+
+      if (colorValue) {
+        // 设置整个编辑器内容区域的背景色
+        editorWrapper.style.backgroundColor = colorValue;
+        setCurrentBackgroundColor(colorValue);
+      } else {
+        // 清除背景色
+        editorWrapper.style.backgroundColor = '';
+        setCurrentBackgroundColor('');
+      }
+    },
+    [editor],
+  );
+
+  const canSetBackgroundColor = useCallback(() => {
+    return !!editor;
+  }, [editor]);
+
+  return {
+    currentBackgroundColor: getCurrentBackgroundColor(),
+    setBackgroundColor,
+    canSetBackgroundColor: canSetBackgroundColor(),
   };
 };
