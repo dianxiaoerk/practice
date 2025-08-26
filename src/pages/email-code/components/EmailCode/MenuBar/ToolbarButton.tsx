@@ -9,14 +9,15 @@ interface ToolbarButtonProps {
   onClick?: () => void;
   title?: string;
   style?: CSSProperties;
+  className?: string;
 }
 
 export const ToolbarButton = memo(
-  forwardRef<HTMLButtonElement, ToolbarButtonProps>(({ disabled, active, onClick, title, Icon, style }, ref) => {
+  forwardRef<HTMLButtonElement, ToolbarButtonProps>(({ className, disabled, active, onClick, title, Icon, style }, ref) => {
     return (
       <button
         ref={ref}
-        className={classnames(styles.toolbarButton, {
+        className={classnames(styles.toolbarButton, className, {
           [styles.toolbarButtonActive as string]: active,
           [styles.toolbarButtonDisabled as string]: disabled,
         })}

@@ -4,6 +4,7 @@ import { ToolbarButton } from './ToolbarButton';
 import { AlignLeftOutlined, AlignCenterOutlined, AlignRightOutlined } from '@ant-design/icons';
 import { CommonBarProps } from './type';
 import { useTextAlign } from './configs';
+import styles from './index.less';
 
 type AlignmentMethodSelectorProps = CommonBarProps;
 
@@ -65,7 +66,7 @@ export const AlignmentMethodSelector: FC<AlignmentMethodSelectorProps> = ({ edit
       placement="bottom"
       trigger={['click']}
     >
-      <ToolbarButton title={`对齐方式`} Icon={AlignLeftOutlined} />
+      <ToolbarButton className={styles.triangle} title={`对齐方式`} Icon={AlignLeftOutlined} />
     </Dropdown>
   );
 };
