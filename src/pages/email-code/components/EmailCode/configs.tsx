@@ -4,6 +4,7 @@ import StarterKit from '@tiptap/starter-kit';
 import TextAlign from '@tiptap/extension-text-align';
 import Highlight from '@tiptap/extension-highlight';
 import Link from '@tiptap/extension-link';
+import Image from '@tiptap/extension-image';
 import { useCallback, useState, useMemo } from 'react';
 import { Editor } from '@tiptap/core';
 import styles from './index.less';
@@ -49,6 +50,13 @@ const extensions = [
   }),
   Highlight.configure({
     multicolor: true,
+  }),
+  Image.configure({
+    inline: true,
+    allowBase64: true,
+    HTMLAttributes: {
+      class: 'custom-image',
+    },
   }),
   Link.configure({
     openOnClick: false,

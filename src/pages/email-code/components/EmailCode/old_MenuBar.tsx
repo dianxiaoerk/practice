@@ -545,24 +545,24 @@
 //     );
 //   };
 
-//   // 图片插入功能
-//   const insertImage = () => {
-//     const input = document.createElement('input');
-//     input.type = 'file';
-//     input.accept = 'image/*';
-//     input.onchange = (event) => {
-//       const file = (event.target as HTMLInputElement).files?.[0];
-//       if (file) {
-//         const reader = new FileReader();
-//         reader.onload = (e) => {
-//           const src = e.target?.result as string;
-//           editor?.chain().focus().setImage({ src }).run();
-//         };
-//         reader.readAsDataURL(file);
-//       }
-//     };
-//     input.click();
+// // 图片插入功能
+// const insertImage = () => {
+//   const input = document.createElement('input');
+//   input.type = 'file';
+//   input.accept = 'image/*';
+//   input.onchange = (event) => {
+//     const file = (event.target as HTMLInputElement).files?.[0];
+//     if (file) {
+//       const reader = new FileReader();
+//       reader.onload = (e) => {
+//         const src = e.target?.result as string;
+//         editor?.chain().focus().setImage({ src }).run();
+//       };
+//       reader.readAsDataURL(file);
+//     }
 //   };
+//   input.click();
+// };
 
 //   // 邮箱客户端兼容的HTML处理函数（改进版）
 //   const processEmailCompatibleHtml = (html: string): string => {
