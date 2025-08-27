@@ -1,29 +1,29 @@
 import { FC, useEffect } from 'react';
-import { Checkbox, Form, Input, message } from '@antd';
+import { Checkbox, Form, Input, message, Image } from '@antd';
 import { Modal } from '@antd';
 import { useEmailCodeContext } from '../../emailCodeContext';
 import styles from './index.less';
 import { ExternalLink } from 'lucide-react';
 
-interface LinkFormValues {
-  displayText: string;
+export enum EMAIL_LINK_TYPE {
+  TEXT = 'text',
+  IMAGE = 'image',
+}
+
+export interface LinkFormValues {
+  displayText?: string;
   href: string;
   enableTracking: boolean;
   url: string;
+  type: EMAIL_LINK_TYPE;
   shortUrl?: string;
+  imgSrc?: string;
 }
 
 interface LinkModalProps {
   visible: boolean;
   onCancel: () => void;
-  initialValues?: {
-    href?: string;
-    target?: string;
-    displayText?: string;
-    url?: string;
-    shortUrl?: string;
-    enableTracking?: boolean;
-  };
+  initialValues?: LinkFormValues;
 }
 
 export const LinkModal: FC<LinkModalProps> = ({ visible, onCancel, initialValues }) => {
@@ -35,17 +35,8 @@ export const LinkModal: FC<LinkModalProps> = ({ visible, onCancel, initialValues
       if (initialValues) {
         return;
       }
-      // 新建模式，获取选中的文字作为显示文本
+      // 新建模式时不需要在这里设置初始值，因为已经在 Hyperlinks 组件中通过 initialValues 传递了
       form.resetFields();
-      if (editor) {
-        const { from, to } = editor.state.selection;
-        const selectedText = editor.state.doc.textBetween(from, to, '');
-        form.setFieldsValue({
-          displayText: selectedText || '',
-          url: '',
-          enableTracking: false,
-        });
-      }
     }
   }, [visible, initialValues, form, editor]);
 
@@ -59,13 +50,14 @@ export const LinkModal: FC<LinkModalProps> = ({ visible, onCancel, initialValues
         return;
       }
 
-      const { displayText, enableTracking, shortUrl, url } = values;
+      const { displayText, enableTracking, shortUrl, url, imgSrc } = values;
 
-      // 检查是否有选中内容
+      // 检查是否有选中内容或选中图片
       const { from, to } = editor.state.selection;
       const hasSelection = from !== to;
+      const isImageLink = initialValues?.type === EMAIL_LINK_TYPE.IMAGE;
 
-      if (!hasSelection && !initialValues) {
+      if (!hasSelection && !isImageLink && !initialValues) {
         message.warning('请先选择要添加链接的文字或图片');
         return;
       }
@@ -79,7 +71,7 @@ export const LinkModal: FC<LinkModalProps> = ({ visible, onCancel, initialValues
         enableTracking,
       };
 
-      if (initialValues) {
+      if (initialValues?.url) {
         // 编辑现有链接
         editor.chain().focus().updateAttributes('link', linkAttributes).run();
 
@@ -90,7 +82,21 @@ export const LinkModal: FC<LinkModalProps> = ({ visible, onCancel, initialValues
         }
       } else {
         // 插入新链接
-        if (displayText) {
+        if (isImageLink) {
+          // 如果是图片链接，需要特殊处理
+          // 使用传入的图片源URL
+          const imageSrc = imgSrc || (initialValues as any)?.imgSrc || '';
+
+          // 删除当前图片，然后插入带链接的图片
+          editor
+            .chain()
+            .focus()
+            .deleteSelection()
+            .insertContent(
+              `<a href="${linkAttributes.href}" target="${linkAttributes.target}" data-url="${linkAttributes.url}" data-enable-tracking="${linkAttributes.enableTracking}"${linkAttributes.shortUrl ? ` data-short-url="${linkAttributes.shortUrl}"` : ''}><img src="${imageSrc}" alt="${displayText || ''}" class="custom-image" /></a>`,
+            )
+            .run();
+        } else if (displayText) {
           // 如果有显示文本，先插入文本再设置链接
           editor
             .chain()
@@ -119,7 +125,7 @@ export const LinkModal: FC<LinkModalProps> = ({ visible, onCancel, initialValues
 
   return (
     <Modal
-      title={initialValues ? '编辑超链接' : '插入超链接'}
+      title={initialValues?.url ? '编辑超链接' : '插入超链接'}
       open={visible}
       onOk={handleOk}
       onCancel={onCancel}
@@ -129,8 +135,22 @@ export const LinkModal: FC<LinkModalProps> = ({ visible, onCancel, initialValues
       className={styles.modalWrapper}
     >
       <Form form={form} labelCol={{ span: 4 }} wrapperCol={{ span: 18 }} initialValues={initialValues}>
-        <Form.Item name="displayText" label="显示为：">
-          <Input placeholder="请输入显示文本" />
+        <Form.Item label="显示为：">
+          {initialValues?.type === EMAIL_LINK_TYPE.TEXT ? (
+            <Form.Item
+              name="displayText"
+              rules={[
+                {
+                  required: true,
+                  message: '请输入',
+                },
+              ]}
+            >
+              <Input placeholder="请输入显示文本" />
+            </Form.Item>
+          ) : (
+            <Image src={initialValues?.imgSrc} width={100} preview={false} />
+          )}
         </Form.Item>
 
         <Form.Item label={'链接地址'} required>

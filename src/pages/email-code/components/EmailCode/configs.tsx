@@ -72,6 +72,7 @@ const extensions = [
         url: createCustomAttribute('url'),
         shortUrl: createCustomAttribute('short-url'),
         enableTracking: createBooleanAttribute('enable-tracking', false),
+        type: createCustomAttribute('type'),
       };
     },
   }),
@@ -135,6 +136,9 @@ export const useGetEmailCodeEditorConfigs = () => {
         isLink: ctx.editor.isActive('link') ?? false,
         linkAttributes: ctx.editor.getAttributes('link'),
         hasSelection: !ctx.editor.state.selection.empty,
+        // 添加图片选择状态
+        isImageSelected: ctx.editor.isActive('image') ?? false,
+        imageAttributes: ctx.editor.getAttributes('image'),
       };
     },
   });
