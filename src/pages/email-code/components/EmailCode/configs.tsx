@@ -59,7 +59,7 @@ const extensions = [
     },
   }),
   Link.configure({
-    openOnClick: false,
+    openOnClick: true,
     autolink: true,
     defaultProtocol: 'https',
     HTMLAttributes: {
