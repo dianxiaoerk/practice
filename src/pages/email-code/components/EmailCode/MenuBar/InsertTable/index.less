@@ -1,0 +1,49 @@
+.tableGridSelector {
+  padding: 12px;
+  background: white;
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  min-width: 200px;
+
+  .title {
+    font-size: 12px;
+    color: #666;
+    margin-bottom: 8px;
+    text-align: center;
+  }
+
+  .gridContainer {
+    display: grid;
+    grid-template-columns: repeat(8, 20px);
+    grid-template-rows: repeat(8, 20px);
+    gap: 2px;
+    margin-bottom: 12px;
+    justify-content: center;
+  }
+
+  .gridCell {
+    width: 20px;
+    height: 20px;
+    border: 1px solid #d9d9d9;
+    cursor: pointer;
+    background: white;
+    transition: all 0.2s ease;
+
+    &:hover {
+      border-color: #1890ff;
+    }
+
+    &.highlighted {
+      background-color: #1890ff;
+      border-color: #1890ff;
+    }
+  }
+
+  .sizeDisplay {
+    text-align: center;
+    font-size: 12px;
+    color: #666;
+    height: 18px;
+    line-height: 18px;
+  }
+}

@@ -5,6 +5,8 @@ import TextAlign from '@tiptap/extension-text-align';
 import Highlight from '@tiptap/extension-highlight';
 import Link from '@tiptap/extension-link';
 import Image from '@tiptap/extension-image';
+import { Table, TableCell, TableRow, TableHeader } from '@tiptap/extension-table';
+
 import { useCallback, useState, useMemo } from 'react';
 import { Editor } from '@tiptap/core';
 import styles from './index.less';
@@ -76,6 +78,15 @@ const extensions = [
       };
     },
   }),
+  Table.configure({
+    resizable: true,
+    HTMLAttributes: {
+      class: 'email-table',
+    },
+  }),
+  TableRow,
+  TableHeader,
+  TableCell,
 ];
 
 const defaultContent = `
@@ -139,6 +150,9 @@ export const useGetEmailCodeEditorConfigs = () => {
         // 添加图片选择状态
         isImageSelected: ctx.editor.isActive('image') ?? false,
         imageAttributes: ctx.editor.getAttributes('image'),
+        // 添加表格相关状态
+        isTable: ctx.editor.isActive('table') ?? false,
+        canInsertTable: ctx.editor.can().insertTable() ?? false,
       };
     },
   });

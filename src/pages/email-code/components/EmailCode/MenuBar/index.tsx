@@ -1,6 +1,6 @@
 import { FC, memo } from 'react';
 import styles from './index.less';
-import { Redo, Undo, Eraser, Grid3X3, CodeXml, Minus } from 'lucide-react';
+import { Redo, Undo, Eraser, CodeXml, Minus } from 'lucide-react';
 
 import { ToolbarButton } from './ToolbarButton';
 import {
@@ -23,6 +23,7 @@ import { ContentBackgroundSelector } from './ContentBackgroundSelector';
 import { FormatBrushes } from '@/pages/email-code/components/EmailCode/MenuBar/FormatBrushes';
 import { Hyperlinks } from '@/pages/email-code/components/EmailCode/MenuBar/Hyperlinks';
 import { InsertImage } from './InsertImage';
+import { InsertTable } from './InsertTable';
 
 export type MenuBarProps = {
   /** 源码模式 */
@@ -103,8 +104,7 @@ export const MenuBar: FC<MenuBarProps> = memo(({ sourceMode = false, onToggleSou
         <LineHeightSelector editor={editor} />
         <Divider type={'vertical'} />
         <InsertImage />
-
-        <ToolbarButton title={'插入表格'} Icon={Grid3X3} />
+        <InsertTable />
         <ToolbarButton onClick={() => editor.chain().focus().setHorizontalRule().run()} title={'水平分割线'} Icon={Minus} />
         <ToolbarButton onClick={onToggleSource} active={sourceMode} title={'源码'} Icon={CodeXml} />
         <Divider type={'vertical'} />
