@@ -40,80 +40,131 @@ export const LinkModal: FC<LinkModalProps> = ({ visible, onCancel, initialValues
     }
   }, [visible, initialValues, form, editor]);
 
+  /**
+   * 验证表单数据并准备基础数据
+   */
+  const validateAndPrepareData = async () => {
+    await form.validateFields();
+    const values = form?.getFieldsValue(true);
+
+    if (!editor) {
+      message.error('编辑器不可用');
+      return null;
+    }
+
+    const { from, to } = editor.state.selection;
+    const hasSelection = from !== to;
+    const isImageLink = initialValues?.type === EMAIL_LINK_TYPE.IMAGE;
+
+    if (!hasSelection && !isImageLink && !initialValues) {
+      message.warning('请先选择要添加链接的文字或图片');
+      return null;
+    }
+
+    return {
+      values,
+      hasSelection,
+      isImageLink,
+      selection: { from, to },
+    };
+  };
+
+  /**
+   * 构建链接属性对象
+   */
+  const buildLinkAttributes = (values: any) => {
+    const { enableTracking, shortUrl, url } = values;
+    return {
+      href: enableTracking && shortUrl ? shortUrl : url,
+      target: '_blank',
+      shortUrl: enableTracking ? shortUrl : null,
+      url,
+      enableTracking,
+    };
+  };
+
+  /**
+   * 生成图片链接的HTML字符串
+   */
+  const generateImageLinkHTML = (linkAttributes: any, imageSrc: string, displayText?: string) => {
+    const shortUrlAttr = linkAttributes.shortUrl ? ` data-short-url="${linkAttributes.shortUrl}"` : '';
+    return `<a href="${linkAttributes.href}" target="${linkAttributes.target}" data-url="${linkAttributes.url}" data-enable-tracking="${linkAttributes.enableTracking}"${shortUrlAttr}><img src="${imageSrc}" alt="${displayText || ''}" class="custom-image" /></a>`;
+  };
+
+  /**
+   * 处理编辑现有链接
+   */
+  const handleEditExistingLink = (linkAttributes: any, values: any, selection: any) => {
+    const { displayText } = values;
+    const { from, to } = selection;
+
+    // 更新链接属性
+    editor.chain().focus().updateAttributes('link', linkAttributes).run();
+
+    // 如果显示文本有变化，更新文本内容
+    const currentText = editor.state.doc.textBetween(from, to, '');
+    if (displayText && displayText !== currentText) {
+      editor.chain().focus().insertContent(displayText).run();
+    }
+  };
+
+  /**
+   * 处理插入新的图片链接
+   */
+  const handleInsertImageLink = (linkAttributes: any, values: any) => {
+    const { displayText, imgSrc } = values;
+    const imageSrc = imgSrc || (initialValues as any)?.imgSrc || '';
+
+    const linkHTML = generateImageLinkHTML(linkAttributes, imageSrc, displayText);
+
+    // 删除当前图片，然后插入带链接的图片
+    editor.chain().focus().deleteSelection().insertContent(linkHTML).run();
+  };
+
+  /**
+   * 处理插入新的文本链接
+   */
+  const handleInsertTextLink = (linkAttributes: any, values: any, selection: any) => {
+    const { displayText } = values;
+    const { from } = selection;
+
+    if (displayText) {
+      // 如果有显示文本，先插入文本再设置链接
+      editor
+        .chain()
+        .focus()
+        .insertContent(displayText)
+        .setTextSelection({ from: from, to: from + displayText.length })
+        .setLink(linkAttributes)
+        .run();
+    } else {
+      // 直接对选中内容设置链接
+      editor.chain().focus().setLink(linkAttributes).run();
+    }
+  };
+
   const handleOk = async () => {
     try {
-      await form.validateFields();
-      const values = form?.getFieldsValue(true);
+      // 1. 验证并准备数据
+      const preparedData = await validateAndPrepareData();
+      if (!preparedData) return;
 
-      if (!editor) {
-        message.error('编辑器不可用');
-        return;
-      }
+      const { values, isImageLink, selection } = preparedData;
 
-      const { displayText, enableTracking, shortUrl, url, imgSrc } = values;
+      // 2. 构建链接属性
+      const linkAttributes = buildLinkAttributes(values);
 
-      // 检查是否有选中内容或选中图片
-      const { from, to } = editor.state.selection;
-      const hasSelection = from !== to;
-      const isImageLink = initialValues?.type === EMAIL_LINK_TYPE.IMAGE;
-
-      if (!hasSelection && !isImageLink && !initialValues) {
-        message.warning('请先选择要添加链接的文字或图片');
-        return;
-      }
-
-      // 准备链接属性
-      const linkAttributes = {
-        href: enableTracking && shortUrl ? shortUrl : url,
-        target: '_blank',
-        shortUrl: enableTracking ? shortUrl : null,
-        url,
-        enableTracking,
-      };
-
+      // 3. 根据编辑模式处理
       if (initialValues?.url) {
         // 编辑现有链接
-        editor.chain().focus().updateAttributes('link', linkAttributes).run();
-
-        // 如果显示文本有变化，更新文本内容
-        const currentText = editor.state.doc.textBetween(from, to, '');
-        if (displayText && displayText !== currentText) {
-          editor.chain().focus().insertContent(displayText).run();
-        }
+        handleEditExistingLink(linkAttributes, values, selection);
       } else {
         // 插入新链接
         if (isImageLink) {
-          // 如果是图片链接，需要特殊处理
-          // 使用传入的图片源URL
-          const imageSrc = imgSrc || (initialValues as any)?.imgSrc || '';
-
-          // 删除当前图片，然后插入带链接的图片
-          editor
-            .chain()
-            .focus()
-            .deleteSelection()
-            .insertContent(
-              `<a href="${linkAttributes.href}" target="${linkAttributes.target}" data-url="${linkAttributes.url}" data-enable-tracking="${linkAttributes.enableTracking}"${linkAttributes.shortUrl ? ` data-short-url="${linkAttributes.shortUrl}"` : ''}><img src="${imageSrc}" alt="${displayText || ''}" class="custom-image" /></a>`,
-            )
-            .run();
-        } else if (displayText) {
-          // 如果有显示文本，先插入文本再设置链接
-          editor
-            .chain()
-            .focus()
-            .insertContent(displayText)
-            .setTextSelection({ from: from, to: from + displayText.length })
-            .setLink(linkAttributes)
-            .run();
+          handleInsertImageLink(linkAttributes, values);
         } else {
-          // 直接对选中内容设置链接
-          editor.chain().focus().setLink(linkAttributes).run();
+          handleInsertTextLink(linkAttributes, values, selection);
         }
-      }
-
-      // TODO: 如果启用了点击监测，这里可以添加相关逻辑
-      if (enableTracking) {
-        console.warn('启用点击监测并转为短链功能待实现');
       }
 
       message.success('链接设置成功');

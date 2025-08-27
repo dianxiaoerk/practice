@@ -20,87 +20,146 @@ export const Hyperlinks: FC = () => {
   const [modalVisible, setModalVisible] = useState(false);
   const [editingLink, setEditingLink] = useState<(LinkFormValues & { target?: string }) | undefined>(undefined);
 
-  const handleMenuClick = ({ key }: { key: string }) => {
+  /**
+   * 构建文本链接的表单数据
+   */
+  const buildTextLinkData = () => {
+    if (!editor) return null;
+
+    const { from, to } = editor.state.selection;
+    const selectedText = editor.state.doc.textBetween(from, to, '');
+
+    return {
+      href: '',
+      target: '_blank',
+      displayText: selectedText || '',
+      url: '',
+      shortUrl: '',
+      enableTracking: false,
+      type: EMAIL_LINK_TYPE.TEXT,
+    };
+  };
+
+  /**
+   * 构建图片链接的表单数据
+   */
+  const buildImageLinkData = () => {
+    if (!editor || !editorState.isImageSelected) return null;
+
+    const imageAttrs = editorState.imageAttributes;
+
+    return {
+      href: '',
+      target: '_blank',
+      url: '',
+      shortUrl: '',
+      enableTracking: false,
+      type: EMAIL_LINK_TYPE.IMAGE,
+      imgSrc: imageAttrs.src || '', // 图片的源URL
+    };
+  };
+
+  /**
+   * 构建编辑链接的表单数据
+   */
+  const buildLinkFormData = () => {
+    if (!editor || !editorState.isLink) return null;
+
+    // 获取当前链接的属性和显示文本
+    const linkAttrs = editorState.linkAttributes;
+    const { from, to } = editor.state.selection;
+    const displayText = editor.state.doc.textBetween(from, to, '');
+
+    const linkType = editorState.isImageSelected ? EMAIL_LINK_TYPE.IMAGE : EMAIL_LINK_TYPE.TEXT;
+    const editData: LinkFormValues & { target?: string } = {
+      href: linkAttrs.href || '',
+      target: linkAttrs.target || '_blank',
+      displayText: displayText,
+      url: linkAttrs.url || '',
+      shortUrl: linkAttrs.shortUrl || '',
+      enableTracking: linkAttrs.enableTracking || false,
+      type: linkType,
+    };
+
+    // 如果是图片类型，添加图片源
+    if (linkType === EMAIL_LINK_TYPE.IMAGE) {
+      const imageAttrs = editorState.imageAttributes;
+      editData.imgSrc = imageAttrs.src || '';
+    }
+
+    return editData;
+  };
+
+  /**
+   * 处理插入链接操作
+   */
+  const handleInsertLink = () => {
     if (!editor) return;
 
     const { from, to } = editor.state.selection;
     const hasSelection = from !== to;
 
+    if (!hasSelection && !editorState.isImageSelected) {
+      return;
+    }
+
+    let linkData: LinkFormValues | null = null;
+
+    // 如果选中的是图片，获取图片的URL作为初始值
+    if (editorState.isImageSelected) {
+      linkData = buildImageLinkData();
+    } else {
+      // 如果选中的是文本
+      linkData = buildTextLinkData();
+    }
+
+    if (linkData) {
+      setEditingLink(linkData);
+      setModalVisible(true);
+    }
+  };
+
+  /**
+   * 处理编辑链接操作
+   */
+  const handleEditLink = () => {
+    if (!editorState.isLink) {
+      return;
+    }
+
+    const editData = buildLinkFormData();
+    if (editData) {
+      setEditingLink(editData);
+      setModalVisible(true);
+    }
+  };
+
+  /**
+   * 处理移除链接操作
+   */
+  const handleRemoveLink = () => {
+    if (!editorState.isLink) {
+      message.warning('当前位置没有链接');
+      return;
+    }
+    editor.chain().focus().unsetLink().run();
+    message.success('链接已移除');
+  };
+
+  const handleMenuClick = ({ key }: { key: string }) => {
+    if (!editor) return;
+
     switch (key) {
       case HYPER_LINKS_TYPE.INSERT:
-        if (!hasSelection && !editorState.isImageSelected) {
-          break;
-        }
-
-        // 如果选中的是图片，获取图片的URL作为初始值
-        if (editorState.isImageSelected) {
-          const imageAttrs = editorState.imageAttributes;
-
-          setEditingLink({
-            href: '',
-            target: '_blank',
-            url: '',
-            shortUrl: '',
-            enableTracking: false,
-            type: EMAIL_LINK_TYPE.IMAGE,
-            imgSrc: imageAttrs.src || '', // 图片的源URL
-          });
-        } else {
-          // 如果选中的是文本
-          const { from, to } = editor.state.selection;
-          const selectedText = editor.state.doc.textBetween(from, to, '');
-
-          setEditingLink({
-            href: '',
-            target: '_blank',
-            displayText: selectedText || '',
-            url: '',
-            shortUrl: '',
-            enableTracking: false,
-            type: EMAIL_LINK_TYPE.TEXT,
-          });
-        }
-
-        setModalVisible(true);
+        handleInsertLink();
         break;
 
       case HYPER_LINKS_TYPE.EDIT:
-        if (!editorState.isLink) {
-          return;
-        }
-        // 获取当前链接的属性和显示文本
-        const linkAttrs = editorState.linkAttributes;
-        const { from, to } = editor.state.selection;
-        const displayText = editor.state.doc.textBetween(from, to, '');
-
-        const linkType = editorState.isImageSelected ? EMAIL_LINK_TYPE.IMAGE : EMAIL_LINK_TYPE.TEXT;
-        const editData: LinkFormValues & { target?: string } = {
-          href: linkAttrs.href || '',
-          target: linkAttrs.target || '_blank',
-          displayText: displayText,
-          url: linkAttrs.url || '',
-          shortUrl: linkAttrs.shortUrl || '',
-          enableTracking: linkAttrs.enableTracking || false,
-          type: linkType,
-        };
-
-        // 如果是图片类型，添加图片源
-        if (linkType === EMAIL_LINK_TYPE.IMAGE) {
-          const imageAttrs = editorState.imageAttributes;
-          editData.imgSrc = imageAttrs.src || '';
-        }
-
-        setEditingLink(editData);
-        setModalVisible(true);
+        handleEditLink();
         break;
 
       case HYPER_LINKS_TYPE.REMOVE:
-        if (!editorState.isLink) {
-          message.warning('当前位置没有链接');
-          return;
-        }
-        editor.chain().focus().unsetLink().run();
-        message.success('链接已移除');
+        handleRemoveLink();
         break;
     }
   };
