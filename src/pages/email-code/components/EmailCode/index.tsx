@@ -5,8 +5,8 @@ import { useRef } from 'react';
 
 import { useGetSourceModeConfigs, useTableDragBounds } from './configs';
 import { MenuBar } from './MenuBar';
-import { BubbleMenu } from '@tiptap/react/menus';
 import { useEmailCodeContext } from './emailCodeContext';
+import { SmartBubbleMenu } from './SmartBubbleMenu';
 
 export default () => {
   // const [previewMode, setPreviewMode] = useState(false);
@@ -59,15 +59,7 @@ export default () => {
           <div ref={editorRef}>
             <EditorContent className={styles.editorContentWrapper} editor={editor} />
           </div>
-          {editor && (
-            <BubbleMenu editor={editor} options={{ autoPlacement: true, offset: 8 }}>
-              <div className={styles.bubbleMenuWrapper}>
-                <button onClick={() => editor.chain().focus().toggleBold().run()} className={editor.isActive('bold') ? 'is-active' : ''}>
-                  粗体
-                </button>
-              </div>
-            </BubbleMenu>
-          )}
+          {editor && <SmartBubbleMenu editor={editor} />}
         </>
       )}
 

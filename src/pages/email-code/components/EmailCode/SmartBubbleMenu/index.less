@@ -1,0 +1,88 @@
+.bubbleMenuWrapper {
+  background: white;
+  border: 1px solid #e8e8e8;
+  border-radius: 6px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  z-index: 1000;
+
+  // 确保与MenuBar样式一致
+  :global {
+    .ant-divider {
+      background-color: #e3e5ec;
+      margin: 0 4px;
+    }
+
+    .ant-space {
+      align-items: center;
+    }
+
+    // 工具栏按钮在BubbleMenu中的样式
+    .ant-btn,
+    button {
+      border: none;
+      background: transparent;
+      color: #666;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+
+      &:hover {
+        background-color: #f5f5f5;
+        color: #333;
+      }
+
+      &:active {
+        background-color: #e6e6e6;
+      }
+
+      &.is-active {
+        background-color: #e6f7ff;
+        color: #1890ff;
+
+        &:hover {
+          background-color: #bae7ff;
+        }
+      }
+
+      &:disabled {
+        color: #ccc;
+        cursor: not-allowed;
+
+        &:hover {
+          background: transparent;
+          color: #ccc;
+        }
+      }
+    }
+
+    // 颜色选择器样式
+    .ant-dropdown-trigger {
+      border: none !important;
+      box-shadow: none !important;
+    }
+  }
+}
+
+// 动画效果
+.bubbleMenuWrapper {
+  animation: bubbleMenuFadeIn 0.2s ease-out;
+}
+
+@keyframes bubbleMenuFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-5px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

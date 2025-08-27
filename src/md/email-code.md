@@ -228,7 +228,7 @@ Implementation Checklist:
 
 # Current Execution Step (EXECUTE模式开始步骤时更新)
 
-> Currently executing: "代码重构 - 提取表格拖拽边界控制为自定义Hook"
+> Currently executing: "智能BubbleMenu实现 - 根据选中内容类型显示相应功能菜单"
 
 # Task Progress (EXECUTE模式每完成步骤后追加)
 
@@ -345,6 +345,17 @@ Implementation Checklist:
     - configs.tsx: 添加RefObject类型导入，支持Hook的editorRef参数类型
   - Change Summary: 重构表格拖拽边界控制逻辑，提取为独立的自定义Hook，提高代码的模块化和可复用性，使组件逻辑更清晰
   - Reason: 响应用户建议"这些提取一个hooks放在configs.tsx中吧"，改善代码架构和可维护性
+  - Blockers: 无
+  - Status: 成功
+
+- [2025-01-27 17:00:00]
+  - Step: 智能BubbleMenu实现 - 根据选中内容类型显示相应功能菜单
+  - Modifications:
+    - SmartBubbleMenu/index.tsx: 创建智能BubbleMenu组件，包含文字格式化、图片编辑、链接编辑、表格操作四种菜单
+    - SmartBubbleMenu/index.less: 创建BubbleMenu样式文件，包含悬停动画和与MenuBar一致的按钮样式
+    - EmailCode/index.tsx: 替换原有简单BubbleMenu为新的SmartBubbleMenu组件
+  - Change Summary: 实现智能上下文菜单系统，根据用户选中的内容类型(文字/图片/链接/表格)自动显示相应的操作菜单，复用MenuBar组件确保交互一致性
+  - Reason: 响应用户需求"BubbleMenu当我选中文字或图片或表格的时候根据MenuBar提供的功能进行显示菜单"，提升编辑体验
   - Blockers: 无
   - Status: 成功
 
