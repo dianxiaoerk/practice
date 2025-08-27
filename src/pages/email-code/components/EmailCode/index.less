@@ -8,28 +8,106 @@
     outline: none;
   }
 
-  .ProseMirror {
-    outline: none;
+  :global {
+    .ProseMirror {
+      outline: none;
 
-    // 链接样式
-    a {
-      color: #1890ff;
-      text-decoration: underline;
-      cursor: pointer;
-
-      &:hover {
-        color: #40a9ff;
+      // 链接样式
+      a {
+        color: #1890ff;
         text-decoration: underline;
+        cursor: pointer;
+
+        &:hover {
+          color: #40a9ff;
+          text-decoration: underline;
+        }
+
+        // 选中状态
+        &.ProseMirror-selectednode {
+          background-color: rgba(24, 144, 255, 0.1);
+          border-radius: 2px;
+          padding: 1px 2px;
+        }
       }
 
-      // 选中状态
-      &.ProseMirror-selectednode {
-        background-color: rgba(24, 144, 255, 0.1);
-        border-radius: 2px;
-        padding: 1px 2px;
+      table {
+        // 选中状态
+        &.ProseMirror-selectednode {
+          outline: 2px solid #1890ff;
+          outline-offset: -1px;
+        }
+
+        // 表格单元格基础样式
+        td,
+        th {
+          // box-sizing: border-box;
+          // min-width: 1em;
+          // position: relative;
+          // vertical-align: top;
+
+          > * {
+            margin-bottom: 0;
+          }
+
+          // 列调整手柄 - 关键样式，必须在td/th内部
+          .column-resize-handle {
+            background-color: #1890ff;
+            bottom: -2px;
+            position: absolute;
+            right: -2px;
+            top: 0;
+            width: 4px;
+            pointer-events: all;
+            cursor: col-resize;
+            z-index: 20;
+            opacity: 0;
+            transition: opacity 0.2s;
+
+            &:hover {
+              opacity: 1;
+            }
+          }
+
+          // 鼠标悬停时显示手柄
+          &:hover .column-resize-handle {
+            opacity: 1;
+          }
+        }
+
+        // 调整时的光标样式
+        &.resize-cursor {
+          cursor: ew-resize;
+          cursor: col-resize;
+        }
+
+        // 单元格悬停效果（编辑器中的交互反馈）
+        td:hover,
+        th:hover {
+          background-color: rgba(24, 144, 255, 0.05);
+        }
+
+        // 选中单元格的样式
+        .selectedCell:after {
+          background-color: rgba(24, 144, 255, 0.1);
+          content: '';
+          left: 0;
+          right: 0;
+          top: 0;
+          bottom: 0;
+          pointer-events: none;
+          position: absolute;
+          z-index: 2;
+        }
       }
     }
   }
+}
+
+// 表格拖拽专用样式（在ProseMirror作用域外）
+.resize-cursor {
+  cursor: ew-resize;
+  cursor: col-resize;
 }
 
 // 源码编辑器样式

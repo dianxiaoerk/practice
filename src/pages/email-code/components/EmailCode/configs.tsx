@@ -5,7 +5,7 @@ import TextAlign from '@tiptap/extension-text-align';
 import Highlight from '@tiptap/extension-highlight';
 import Link from '@tiptap/extension-link';
 import Image from '@tiptap/extension-image';
-import { Table, TableCell, TableRow, TableHeader } from '@tiptap/extension-table';
+import { Table, TableRow, TableHeader, TableCell } from '@tiptap/extension-table';
 
 import { useCallback, useState, useMemo } from 'react';
 import { Editor } from '@tiptap/core';
@@ -80,13 +80,26 @@ const extensions = [
   }),
   Table.configure({
     resizable: true,
+    handleWidth: 5,
+    cellMinWidth: 60,
+    lastColumnResizable: true,
+    allowTableNodeSelection: true,
     HTMLAttributes: {
-      class: 'email-table',
+      style: 'border-collapse: collapse; table-layout: fixed; margin: 16px 0; overflow: hidden; width: 100%;',
     },
   }),
   TableRow,
-  TableHeader,
-  TableCell,
+  TableHeader.configure({
+    HTMLAttributes: {
+      style:
+        'border: 1px solid #d9d9d9; box-sizing: border-box; min-width: 1em; padding: 6px 8px; position: relative; vertical-align: top; background-color: #fafafa; font-weight: bold; text-align: left;',
+    },
+  }),
+  TableCell.configure({
+    HTMLAttributes: {
+      style: 'border: 1px solid #d9d9d9; box-sizing: border-box; min-width: 1em; padding: 6px 8px; position: relative; vertical-align: top;',
+    },
+  }),
 ];
 
 const defaultContent = `
@@ -124,6 +137,12 @@ export const useGetEmailCodeEditorConfigs = () => {
   const editor = useEditor({
     extensions,
     content: defaultContent,
+    editable: true,
+    editorProps: {
+      attributes: {
+        class: 'prose prose-sm sm:prose lg:prose-lg xl:prose-2xl mx-auto focus:outline-none',
+      },
+    },
   });
 
   const editorState = useEditorState({
