@@ -196,7 +196,7 @@ export const SmartBubbleMenu: FC = () => {
         return !state.selection.empty;
       }}
       options={{
-        autoPlacement: true,
+        placement: 'bottom',
         offset: 8,
       }}
     >

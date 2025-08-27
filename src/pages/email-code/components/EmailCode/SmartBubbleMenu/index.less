@@ -12,15 +12,76 @@
   :global {
     .ant-divider {
       background-color: #e3e5ec;
-      margin: 0 4px;
+    }
+
+    .ant-select {
+      height: 28px !important;
+      line-height: 28px !important;
+
+      .ant-select-selector {
+        border: none !important;
+        background: #f5f5f5 !important;
+        border-radius: 4px !important;
+        box-shadow: none !important;
+        font-size: 12px !important;
+        padding: 0 8px !important;
+        height: 28px !important;
+
+        &:hover {
+          border: none !important;
+          background: #f0f0f0 !important;
+          box-shadow: none !important;
+        }
+
+        &:focus,
+        &:focus-within {
+          border: none !important;
+          box-shadow: none !important;
+          outline: none !important;
+        }
+      }
+
+      &.ant-select-focused .ant-select-selector {
+        border: none !important;
+        box-shadow: none !important;
+        background: #f0f0f0 !important;
+      }
+
+      .ant-select-selection-item {
+        height: 28px !important;
+        line-height: 28px !important;
+      }
+
+      .ant-select-arrow {
+        color: #999 !important;
+        font-size: 8px !important;
+      }
+    }
+
+    // 下拉框样式
+    .ant-select-dropdown {
+      border: 1px solid #e8e8e8 !important;
+      border-radius: 6px !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+
+      .ant-select-item {
+        padding: 0 !important;
+
+        &:hover {
+          background: #f5f5f5 !important;
+        }
+
+        &.ant-select-item-option-selected {
+          background: #e6f7ff !important;
+        }
+      }
     }
 
     .ant-space {
       align-items: center;
     }
 
-    // 工具栏按钮在BubbleMenu中的样式
-    .ant-btn,
+    // 工具栏按钮基础样式
     button {
       border: none;
       background: transparent;
@@ -33,6 +94,7 @@
       border-radius: 4px;
       cursor: pointer;
       transition: all 0.2s;
+      position: relative;
 
       &:hover {
         background-color: #f5f5f5;
@@ -43,15 +105,6 @@
         background-color: #e6e6e6;
       }
 
-      &.is-active {
-        background-color: #e6f7ff;
-        color: #1890ff;
-
-        &:hover {
-          background-color: #bae7ff;
-        }
-      }
-
       &:disabled {
         color: #ccc;
         cursor: not-allowed;
@@ -60,6 +113,16 @@
           background: transparent;
           color: #ccc;
         }
+      }
+    }
+
+    // 工具栏按钮激活状态（匹配CSS Modules的类名）
+    button[class*='toolbarButtonActive'] {
+      background-color: #e6f7ff !important;
+      color: #1890ff !important;
+
+      &:hover {
+        background-color: #bae7ff !important;
       }
     }
 
