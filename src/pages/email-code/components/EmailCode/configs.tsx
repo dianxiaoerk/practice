@@ -271,6 +271,8 @@ export const useTableDragBounds = (editor: Editor | null, sourceMode: boolean, e
         event.stopPropagation();
         return false;
       }
+      // 正常情况下不需要返回值
+      return;
     };
 
     const handleMouseUp = () => {
