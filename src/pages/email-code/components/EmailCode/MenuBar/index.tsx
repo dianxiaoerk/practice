@@ -3,14 +3,7 @@ import styles from './index.less';
 import { Redo, Undo, Eraser, CodeXml, Minus } from 'lucide-react';
 
 import { ToolbarButton } from './ToolbarButton';
-import {
-  BoldOutlined,
-  ItalicOutlined,
-  OrderedListOutlined,
-  StrikethroughOutlined,
-  UnderlineOutlined,
-  UnorderedListOutlined,
-} from '@ant-design/icons';
+import { OrderedListOutlined, UnorderedListOutlined } from '@ant-design/icons';
 import { FontFamilySelector } from './FontFamilySelector';
 import { FontSizeSelector } from './FontSizeSelector';
 import { Divider, Space } from '@antd';
@@ -18,12 +11,16 @@ import { LineHeightSelector } from './LineHeightSelector';
 import { AlignmentMethodSelector } from './AlignmentMethodSelector';
 import { FontColorSelector } from './FontColorSelector';
 import { FontBackgroundSelector } from './FontBackgroundSelector';
-import { useEmailCodeContext } from '../emailCodeContext';
 import { ContentBackgroundSelector } from './ContentBackgroundSelector';
-import { FormatBrushes } from '@/pages/email-code/components/EmailCode/MenuBar/FormatBrushes';
-import { Hyperlinks } from '@/pages/email-code/components/EmailCode/MenuBar/Hyperlinks';
+import { FormatBrushes } from './FormatBrushes';
+import { Hyperlinks } from './Hyperlinks';
 import { InsertImage } from './InsertImage';
 import { InsertTable } from './InsertTable';
+import { Bold } from './BasicControl/Bold';
+import { Italic } from './BasicControl/Italic';
+import { Underline } from './BasicControl/Underline';
+import { Strikethrough } from './BasicControl/Strikethrough';
+import { useEmailCodeContext } from '../emailCodeContext';
 
 export type MenuBarProps = {
   /** 源码模式 */
@@ -51,37 +48,20 @@ export const MenuBar: FC<MenuBarProps> = memo(({ sourceMode = false, onToggleSou
         {/* 字体大小 */}
         <FontSizeSelector editor={editor} />
         {/* 加粗 */}
-        <ToolbarButton
-          onClick={() => editor.chain().focus().toggleBold().run()}
-          disabled={!editorState.canBold}
-          active={editorState.isBold}
-          title={'加粗'}
-          Icon={BoldOutlined}
-        />
+        <Bold />
+        {/*<ToolbarButton*/}
+        {/*  onClick={() => editor.chain().focus().toggleBold().run()}*/}
+        {/*  disabled={!editorState.canBold}*/}
+        {/*  active={editorState.isBold}*/}
+        {/*  title={'加粗'}*/}
+        {/*  Icon={BoldOutlined}*/}
+        {/*/>*/}
         {/* 斜体 */}
-        <ToolbarButton
-          onClick={() => editor.chain().focus().toggleItalic().run()}
-          disabled={!editorState.canItalic}
-          active={editorState.isItalic}
-          title={'斜体'}
-          Icon={ItalicOutlined}
-        />
+        <Italic />
         {/* 下划线 */}
-        <ToolbarButton
-          onClick={() => editor.chain().focus().toggleUnderline().run()}
-          disabled={!editorState.canUnderline}
-          active={editorState.isUnderline}
-          title={'下划线'}
-          Icon={UnderlineOutlined}
-        />
+        <Underline />
         {/* 删除线 */}
-        <ToolbarButton
-          onClick={() => editor.chain().focus().toggleStrike().run()}
-          disabled={!editorState.canStrike}
-          active={editorState.isStrike}
-          title={'删除线'}
-          Icon={StrikethroughOutlined}
-        />
+        <Strikethrough />
         <Divider type={'vertical'} />
         {/* 字体颜色 */}
         <FontColorSelector editor={editor} />

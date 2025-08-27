@@ -59,7 +59,7 @@ export default () => {
           <div ref={editorRef}>
             <EditorContent className={styles.editorContentWrapper} editor={editor} />
           </div>
-          {editor && <SmartBubbleMenu editor={editor} />}
+          {editor && <SmartBubbleMenu />}
         </>
       )}
 
