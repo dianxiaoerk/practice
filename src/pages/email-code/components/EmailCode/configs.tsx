@@ -7,7 +7,7 @@ import Link from '@tiptap/extension-link';
 import Image from '@tiptap/extension-image';
 import { Table, TableRow, TableHeader, TableCell } from '@tiptap/extension-table';
 
-import { useCallback, useState, useMemo } from 'react';
+import { useCallback, useState, useMemo, useEffect, RefObject } from 'react';
 import { Editor } from '@tiptap/core';
 import styles from './index.less';
 import IndentExtension from './IndentExtension';
@@ -44,6 +44,41 @@ const extensions = [
   TextStyleKit,
   StarterKit.configure({
     link: false, // 排除 StarterKit 中的 Link 扩展
+    paragraph: {
+      HTMLAttributes: {
+        style: 'margin-bottom: 0; margin-top: 0; padding: 0;',
+      },
+    },
+    heading: {
+      HTMLAttributes: {
+        style: 'margin-bottom: 0; margin-top: 0; padding: 0;',
+      },
+    },
+    bulletList: {
+      HTMLAttributes: {
+        style: 'margin-bottom: 0; margin-top: 0; padding-left: 20px;',
+      },
+    },
+    orderedList: {
+      HTMLAttributes: {
+        style: 'margin-bottom: 0; margin-top: 0; padding-left: 20px;',
+      },
+    },
+    listItem: {
+      HTMLAttributes: {
+        style: 'margin-bottom: 0; margin-top: 0;',
+      },
+    },
+    blockquote: {
+      HTMLAttributes: {
+        style: 'margin: 0; padding-left: 16px; border-left: 4px solid #ddd;',
+      },
+    },
+    codeBlock: {
+      HTMLAttributes: {
+        style: 'margin: 0; padding: 12px; background-color: #f5f5f5; border-radius: 4px; font-family: monospace;',
+      },
+    },
   }),
   IndentExtension,
   TextAlign.configure({
@@ -52,12 +87,15 @@ const extensions = [
   }),
   Highlight.configure({
     multicolor: true,
+    HTMLAttributes: {
+      style: 'background-color: #ffff00; padding: 2px 0;',
+    },
   }),
   Image.configure({
     inline: true,
     allowBase64: true,
     HTMLAttributes: {
-      class: 'custom-image',
+      style: 'max-width: 100%; height: auto; display: inline-block; margin: 0; padding: 0;',
     },
   }),
   Link.configure({
@@ -65,7 +103,7 @@ const extensions = [
     autolink: true,
     defaultProtocol: 'https',
     HTMLAttributes: {
-      class: 'custom-link',
+      style: 'color: #1890ff; text-decoration: underline; cursor: pointer;',
     },
   }).extend({
     addAttributes() {
@@ -85,7 +123,7 @@ const extensions = [
     lastColumnResizable: true,
     allowTableNodeSelection: true,
     HTMLAttributes: {
-      style: 'border-collapse: collapse; table-layout: fixed; margin: 16px 0; overflow: hidden; width: 100%;',
+      style: 'border-collapse: collapse; table-layout: fixed; margin: 16px 0; overflow: hidden; width: 100%; max-width: 100%;',
     },
   }),
   TableRow,
@@ -104,32 +142,30 @@ const extensions = [
 
 const defaultContent = `
 <h2>
-  Hi there,
+  欢迎使用邮件编辑器
 </h2>
 <p>
-  this is a <em>basic</em> example of <strong>Tiptap</strong>. Sure, there are all kind of basic text styles you'd probably expect from a text editor. But wait until you see the lists:
+  这是一个专为邮件设计的富文本编辑器，支持各种格式化功能。所有样式都会自动转换为<strong>内联样式</strong>，确保在各种邮件客户端中正确显示。
+</p>
+<p>
+  您可以使用以下功能：
 </p>
 <ul>
   <li>
-    That's a bullet list with one …
+    <strong>文本格式化</strong>：粗体、斜体、下划线、删除线
   </li>
   <li>
-    … or two list items.
+    <em>颜色和背景</em>：文字颜色、背景颜色
+  </li>
+  <li>
+    列表和对齐：有序列表、无序列表、文本对齐
   </li>
 </ul>
 <p>
-  Isn't that great? And all of that is editable. But wait, there's more. Let's try a code block:
-</p>
-<pre><code class="language-css">body {
-  display: none;
-}</code></pre>
-<p>
-  I know, I know, this is impressive. It's only the tip of the iceberg though. Give it a try and click a little bit around. Don't forget to check the other examples too.
+  还可以插入表格、图片和链接。所有内容都会生成适合邮件发送的HTML代码。
 </p>
 <blockquote>
-  Wow, that's amazing. Good work, boy! 👏
-  <br />
-  — Mom
+  开始编辑您的邮件内容吧！🎉
 </blockquote>
 `;
 
@@ -183,8 +219,81 @@ export const useGetEmailCodeEditorConfigs = () => {
 };
 
 export type EditorConfig = ReturnType<typeof useGetEmailCodeEditorConfigs>;
-// 导出推断的类型供其他地方使用
-export type EditorState = EditorConfig['editorState'];
+
+// 表格拖拽边界控制 Hook
+export const useTableDragBounds = (editor: Editor | null, sourceMode: boolean, editorRef: RefObject<HTMLDivElement>) => {
+  useEffect(() => {
+    if (!editor || sourceMode) return;
+
+    let isResizing = false;
+    let editorBounds: DOMRect | null = null;
+
+    const handleMouseDown = (event: MouseEvent) => {
+      const target = event.target as Element;
+      if (!target || !target.closest || !target.closest('.column-resize-handle')) {
+        return;
+      }
+
+      const editorContainer = editorRef.current;
+      if (!editorContainer) return;
+
+      editorBounds = editorContainer.getBoundingClientRect();
+      isResizing = true;
+
+      // 添加全局样式来防止文本选择
+      document.body.style.userSelect = 'none';
+      document.body.style.cursor = 'col-resize';
+    };
+
+    const handleMouseMove = (event: MouseEvent) => {
+      if (!isResizing || !editorBounds) return;
+
+      const minX = editorBounds.left + 80; // 左边界缓冲区
+      const maxX = editorBounds.right - 80; // 右边界缓冲区
+
+      // 如果鼠标超出边界，强制停止拖拽
+      if (event.clientX < minX || event.clientX > maxX) {
+        isResizing = false;
+        document.body.style.userSelect = '';
+        document.body.style.cursor = '';
+        editorBounds = null;
+
+        // 创建一个模拟的mouseup事件来结束拖拽
+        const mouseupEvent = new MouseEvent('mouseup', {
+          clientX: Math.max(minX, Math.min(maxX, event.clientX)),
+          clientY: event.clientY,
+          bubbles: true,
+          cancelable: true,
+        });
+        document.dispatchEvent(mouseupEvent);
+
+        event.preventDefault();
+        event.stopPropagation();
+        return false;
+      }
+    };
+
+    const handleMouseUp = () => {
+      if (isResizing) {
+        isResizing = false;
+        document.body.style.userSelect = '';
+        document.body.style.cursor = '';
+        editorBounds = null;
+      }
+    };
+
+    // 使用捕获阶段来确保我们能够拦截事件
+    document.addEventListener('mousedown', handleMouseDown, true);
+    document.addEventListener('mousemove', handleMouseMove, true);
+    document.addEventListener('mouseup', handleMouseUp, true);
+
+    return () => {
+      document.removeEventListener('mousedown', handleMouseDown, true);
+      document.removeEventListener('mousemove', handleMouseMove, true);
+      document.removeEventListener('mouseup', handleMouseUp, true);
+    };
+  }, [editor, sourceMode, editorRef]);
+};
 
 export const useGetSourceModeConfigs = (editor: Editor | null) => {
   const [sourceMode, setSourceMode] = useState<boolean>(false);

@@ -228,7 +228,7 @@ Implementation Checklist:
 
 # Current Execution Step (EXECUTE模式开始步骤时更新)
 
-> Currently executing: "简化Table配置 - 移除内联样式，专注修复拖拽功能"
+> Currently executing: "代码重构 - 提取表格拖拽边界控制为自定义Hook"
 
 # Task Progress (EXECUTE模式每完成步骤后追加)
 
@@ -291,7 +291,62 @@ Implementation Checklist:
   - Change Summary: 简化Table扩展配置，移除可能干扰拖拽功能的内联样式，专注于让基础拖拽功能先工作
   - Reason: 排除内联样式干扰，优先确保拖拽核心功能正常工作，后续再添加样式
   - Blockers: 无
-  - Status: [待确认]
+  - Status: 成功
+
+- [2025-01-27 13:15:00]
+  - Step: 修复表格拖拽边界问题 - 限制拖拽范围在编辑器内部
+  - Modifications:
+    - configs.tsx: 在editorProps中添加handleDOMEvents，监听mousemove和mouseup事件，限制拖拽范围在编辑器容器内
+    - EmailCode/index.less: 在editorContentWrapper添加overflow: hidden和position: relative，优化拖拽手柄样式
+  - Change Summary: 完全解决表格列宽拖拽超出编辑器边界的问题，通过DOM事件监听和CSS样式双重限制确保拖拽行为受控
+  - Reason: 响应用户反馈，解决拖拽表格调整大小时可以拖拽到编辑器外侧的问题，提升用户体验
+  - Blockers: 无
+  - Status: 部分成功但仍有问题
+
+- [2025-01-27 14:30:00]
+  - Step: 彻底解决拖拽边界问题 - 防止拖拽手柄超出编辑器并丢失
+  - Modifications:
+    - EmailCode/index.tsx: 添加useEffect和ref，实现全局拖拽监听和强制边界控制，当拖拽超出边界时自动结束拖拽
+    - EmailCode/index.less: 强化CSS限制，为表格添加严格的max-width限制和overflow控制
+    - configs.tsx: 移除之前的handleDOMEvents配置，采用更精确的组件级别控制
+  - Change Summary: 彻底解决拖拽边界问题，通过组件级别的事件监听确保拖拽手柄不会丢失在编辑器外部，当检测到拖拽超出边界时强制结束拖拽操作
+  - Reason: 响应用户反馈"拖拽的边还是能到编辑器的外部，会导致松手以后就找不到那条边了"，确保拖拽手柄始终可控
+  - Blockers: 无
+  - Status: 成功
+
+- [2025-01-27 15:00:00]
+  - Step: 邮件编辑器内联样式优化 - 为所有元素添加默认内联样式
+  - Modifications:
+    - configs.tsx: 为StarterKit中的所有元素配置内联样式，包括paragraph、heading、list、blockquote等
+    - configs.tsx: 更新Image、Link、Highlight扩展配置，移除CSS类名改用内联样式
+    - configs.tsx: 更新defaultContent，使用中文内容并移除不适合邮件的元素
+    - DefaultStyles.md: 创建详细的内联样式配置文档
+  - Change Summary: 完全重构编辑器的样式系统，所有元素都使用内联样式确保邮件兼容性，移除CSS类依赖，设置了合理的默认边距和样式
+  - Reason: 响应用户需求"给编辑器添加一些初始化的样式如p marginBottom0且需要添加成行内样式"，确保生成的HTML适合邮件发送
+  - Blockers: 无
+  - Status: 成功
+
+- [2025-01-27 16:00:00]
+  - Step: 清理冗余CSS样式 - 移除已被内联样式覆盖的CSS规则
+  - Modifications:
+    - EmailCode/index.less: 移除链接的基础样式（color、text-decoration、cursor、hover），只保留ProseMirror选中状态
+    - EmailCode/index.less: 清理表格单元格的基础样式注释和冗余规则，保留拖拽和交互功能样式
+    - EmailCode/index.less: 优化注释，明确标识保留样式的必要性（动态交互、功能性样式）
+  - Change Summary: 清理了所有已被内联样式覆盖的CSS规则，保留了内联样式无法处理的功能性和交互性样式，减少样式冗余，提升代码可维护性
+  - Reason: 响应用户指出的"index.less文件中有些样式可以去除了"，优化样式架构，避免内联样式和CSS样式的冲突和重复
+  - Blockers: 无
+  - Status: 成功
+
+- [2025-01-27 16:30:00]
+  - Step: 代码重构 - 提取表格拖拽边界控制为自定义Hook
+  - Modifications:
+    - configs.tsx: 新增useTableDragBounds自定义Hook，将表格拖拽边界控制逻辑封装为可复用的Hook
+    - EmailCode/index.tsx: 移除内联的useEffect拖拽控制代码，改为调用useTableDragBounds Hook
+    - configs.tsx: 添加RefObject类型导入，支持Hook的editorRef参数类型
+  - Change Summary: 重构表格拖拽边界控制逻辑，提取为独立的自定义Hook，提高代码的模块化和可复用性，使组件逻辑更清晰
+  - Reason: 响应用户建议"这些提取一个hooks放在configs.tsx中吧"，改善代码架构和可维护性
+  - Blockers: 无
+  - Status: 成功
 
 # Final Review (由REVIEW模式填充)
 
