@@ -97,6 +97,45 @@ const extensions = [
     HTMLAttributes: {
       style: 'max-width: 100%; height: auto; display: inline-block; margin: 0; padding: 0;',
     },
+  }).extend({
+    addAttributes() {
+      return {
+        ...this.parent?.(),
+        width: {
+          default: null,
+          parseHTML: (element) => element.getAttribute('width'),
+          renderHTML: (attributes) => {
+            if (!attributes.width) {
+              return {};
+            }
+            return { width: attributes.width };
+          },
+        },
+        height: {
+          default: null,
+          parseHTML: (element) => element.getAttribute('height'),
+          renderHTML: (attributes) => {
+            if (!attributes.height) {
+              return {};
+            }
+            return { height: attributes.height };
+          },
+        },
+      };
+    },
+    renderHTML({ HTMLAttributes }) {
+      const { width, height, ...otherAttrs } = HTMLAttributes;
+      let style = 'max-width: 100%; height: auto; display: inline-block; margin: 0; padding: 0;';
+
+      if (width) {
+        style += ` width: ${width}px;`;
+      }
+      if (height) {
+        style += ` height: ${height}px;`;
+      }
+
+      return ['img', { ...otherAttrs, style, width, height }];
+    },
   }),
   Link.configure({
     openOnClick: true,

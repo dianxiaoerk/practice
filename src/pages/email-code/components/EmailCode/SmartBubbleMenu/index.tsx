@@ -2,8 +2,8 @@ import { FC, useMemo } from 'react';
 import { BubbleMenu } from '@tiptap/react/menus';
 import { Editor } from '@tiptap/core';
 import { Space, Divider } from '@antd';
-import { DeleteOutlined, TableOutlined } from '@ant-design/icons';
-import { Trash2, Edit } from 'lucide-react';
+import { DeleteOutlined, TableOutlined, ZoomInOutlined, ZoomOutOutlined } from '@ant-design/icons';
+import { Trash2 } from 'lucide-react';
 
 import { ToolbarButton } from '../MenuBar/ToolbarButton';
 import { FontColorSelector } from '../MenuBar/FontColorSelector';
@@ -52,22 +52,114 @@ const TextFormattingMenu: FC<SmartBubbleMenuProps> = ({ editor }) => {
 
 // 图片菜单
 const ImageMenu: FC<{ editor: Editor }> = ({ editor }) => {
+  const imageAttributes = editor.getAttributes('image');
+  const { src, width: currentWidth, height: currentHeight } = imageAttributes;
+
+  // 获取图片的实际显示尺寸
+  const getCurrentDimensions = () => {
+    // 如果已设置宽度，使用设置的宽度
+    if (currentWidth) {
+      const width = parseInt(currentWidth.toString());
+      const height = currentHeight ? parseInt(currentHeight.toString()) : null;
+      return { width, height };
+    }
+
+    // 如果没有设置宽度，尝试从编辑器中找到当前选中的图片元素
+    try {
+      const imgElement = editor.view.dom.querySelector('img[src="' + src + '"]');
+      if (imgElement instanceof HTMLImageElement) {
+        // 使用实际显示的尺寸，优先使用offsetWidth（实际显示尺寸）
+        const width = imgElement.offsetWidth || imgElement.clientWidth || imgElement.naturalWidth || 200;
+        const height = imgElement.offsetHeight || imgElement.clientHeight || imgElement.naturalHeight || null;
+        return { width: Math.round(width), height: height ? Math.round(height) : null };
+      }
+    } catch (error) {
+      console.warn('无法获取图片尺寸，使用默认值:', error);
+    }
+
+    // 兜底方案：使用默认值
+    return { width: 200, height: null };
+  };
+
+  // 保持视图位置的辅助函数
+  const preserveViewPosition = (callback: () => void) => {
+    // 记录当前滚动位置
+    const editorDom = editor.view.dom;
+    const scrollContainer = editorDom.closest('.ant-modal-body') || editorDom.closest('[data-scroll-container]') || editorDom.parentElement || window;
+
+    let scrollTop = 0;
+    let scrollLeft = 0;
+
+    if (scrollContainer === window) {
+      scrollTop = window.scrollY;
+      scrollLeft = window.scrollX;
+    } else if (scrollContainer instanceof Element) {
+      scrollTop = scrollContainer.scrollTop;
+      scrollLeft = scrollContainer.scrollLeft;
+    }
+
+    // 执行回调操作
+    callback();
+
+    // 使用 requestAnimationFrame 确保 DOM 更新完成后再恢复位置
+    requestAnimationFrame(() => {
+      if (scrollContainer === window) {
+        window.scrollTo(scrollLeft, scrollTop);
+      } else if (scrollContainer instanceof Element) {
+        scrollContainer.scrollTop = scrollTop;
+        scrollContainer.scrollLeft = scrollLeft;
+      }
+    });
+  };
+
+  const handleZoomIn = () => {
+    preserveViewPosition(() => {
+      const { width, height } = getCurrentDimensions();
+      const newWidth = Math.min(width * 1.2, 800); // 最大800px
+      const newHeight = height ? height * 1.2 : null;
+
+      const attributes: any = { width: Math.round(newWidth) };
+      if (newHeight) {
+        attributes.height = Math.round(newHeight);
+      }
+
+      editor.chain().focus().updateAttributes('image', attributes).run();
+    });
+  };
+
+  const handleZoomOut = () => {
+    preserveViewPosition(() => {
+      const { width, height } = getCurrentDimensions();
+      const newWidth = Math.max(width * 0.8, 50); // 最小50px
+      const newHeight = height ? height * 0.8 : null;
+
+      const attributes: any = { width: Math.round(newWidth) };
+      if (newHeight) {
+        attributes.height = Math.round(newHeight);
+      }
+
+      editor.chain().focus().updateAttributes('image', attributes).run();
+    });
+  };
+
+  const handleResetSize = () => {
+    preserveViewPosition(() => {
+      // 重置为原始大小，移除width和height属性
+      editor.chain().focus().updateAttributes('image', { width: null, height: null }).run();
+    });
+  };
+
   const handleDeleteImage = () => {
     editor.chain().focus().deleteSelection().run();
   };
 
-  const handleEditImage = () => {
-    // 触发图片编辑功能
-    const { src } = editor.getAttributes('image');
-    const newSrc = prompt('请输入新的图片地址:', src);
-    if (newSrc !== null) {
-      editor.chain().focus().updateAttributes('image', { src: newSrc }).run();
-    }
-  };
-
   return (
     <Space size={4}>
-      <ToolbarButton onClick={handleEditImage} title="编辑图片" Icon={Edit} />
+      <ToolbarButton onClick={handleZoomIn} title="放大图片" Icon={ZoomInOutlined} />
+      <ToolbarButton onClick={handleZoomOut} title="缩小图片" Icon={ZoomOutOutlined} />
+      <ToolbarButton onClick={handleResetSize} title="重置大小" Icon={() => <span>1:1</span>} />
+
+      <Divider type="vertical" />
       <ToolbarButton onClick={handleDeleteImage} title="删除图片" Icon={Trash2} />
     </Space>
   );

@@ -228,7 +228,7 @@ Implementation Checklist:
 
 # Current Execution Step (EXECUTE模式开始步骤时更新)
 
-> Currently executing: "智能BubbleMenu实现 - 根据选中内容类型显示相应功能菜单"
+> Currently executing: "图片缩放交互优化 - 保持视图焦点位置不变"
 
 # Task Progress (EXECUTE模式每完成步骤后追加)
 
@@ -356,6 +356,25 @@ Implementation Checklist:
     - EmailCode/index.tsx: 替换原有简单BubbleMenu为新的SmartBubbleMenu组件
   - Change Summary: 实现智能上下文菜单系统，根据用户选中的内容类型(文字/图片/链接/表格)自动显示相应的操作菜单，复用MenuBar组件确保交互一致性
   - Reason: 响应用户需求"BubbleMenu当我选中文字或图片或表格的时候根据MenuBar提供的功能进行显示菜单"，提升编辑体验
+  - Blockers: 无
+  - Status: 成功
+
+- [2025-01-27 18:00:00]
+  - Step: 图片操作功能增强 - 添加放大缩小及删除功能
+  - Modifications:
+    - configs.tsx: 扩展Image配置，添加width和height属性支持，自定义renderHTML处理内联样式
+    - SmartBubbleMenu/index.tsx: 增强ImageMenu组件，添加放大、缩小、重置大小、编辑地址、删除功能
+  - Change Summary: 为图片编辑添加完整的操作功能，支持20%步长的缩放操作、尺寸重置、地址编辑和删除，并修复首次放大问题
+  - Reason: 响应用户需求"ImageMenu我想添加放大缩小及删除功能"，提升图片编辑的便利性
+  - Blockers: 无
+  - Status: 成功
+
+- [2025-01-27 18:30:00]
+  - Step: 图片缩放交互优化 - 保持视图焦点位置不变
+  - Modifications:
+    - SmartBubbleMenu/index.tsx: 添加preserveViewPosition辅助函数，在图片缩放操作时保持滚动位置不变
+  - Change Summary: 解决图片放大缩小时视图焦点移动的问题，通过记录和恢复滚动位置确保用户体验流畅，支持多种滚动容器类型
+  - Reason: 响应用户反馈"放大缩小的时候能否让当前的视图焦点不动呢，现在点击放大或缩小会把内容顶上去"
   - Blockers: 无
   - Status: 成功
 
