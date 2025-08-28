@@ -1,4 +1,4 @@
-import { FC, memo } from 'react';
+import { FC, memo, useMemo } from 'react';
 import styles from './index.less';
 import { Redo, Undo, Eraser, CodeXml, Minus } from 'lucide-react';
 
@@ -21,6 +21,8 @@ import { Italic } from './BasicControl/Italic';
 import { Underline } from './BasicControl/Underline';
 import { Strikethrough } from './BasicControl/Strikethrough';
 import { useEmailCodeContext } from '../emailCodeContext';
+import { useResponsiveToolbar, ToolbarItem } from './useResponsiveToolbar';
+import { OverflowMenu } from './OverflowMenu';
 
 export type MenuBarProps = {
   /** 源码模式 */
@@ -31,77 +33,178 @@ export type MenuBarProps = {
 export const MenuBar: FC<MenuBarProps> = memo(({ sourceMode = false, onToggleSource }) => {
   const { editor, editorState } = useEmailCodeContext();
 
-  return (
-    <div className={styles.menuBarWrapper}>
-      <Space>
-        {/* 撤销 */}
-        <ToolbarButton onClick={() => editor.chain().focus().undo().run()} disabled={!editorState.canUndo} title={'撤销'} Icon={Undo} />
-        {/* 重做 */}
-        <ToolbarButton onClick={() => editor.chain().focus().redo().run()} disabled={!editorState.canRedo} title={'重做'} Icon={Redo} />
-        {/* 清除格式 */}
-        <ToolbarButton onClick={() => editor.chain().focus().unsetAllMarks().run()} title={'清除格式'} Icon={Eraser} />
-        {/*格式刷*/}
-        <FormatBrushes />
+  // 定义工具按钮数组，按优先级排序（数字越小越重要，越晚被隐藏）
+  const toolbarItems: ToolbarItem[] = useMemo(
+    () => [
+      {
+        key: 'undo',
+        element: <ToolbarButton onClick={() => editor.chain().focus().undo().run()} disabled={!editorState.canUndo} title={'撤销'} Icon={Undo} />,
+        priority: 1,
+      },
+      {
+        key: 'redo',
+        element: <ToolbarButton onClick={() => editor.chain().focus().redo().run()} disabled={!editorState.canRedo} title={'重做'} Icon={Redo} />,
+        priority: 2,
+      },
+      {
+        key: 'clearFormat',
+        element: <ToolbarButton onClick={() => editor.chain().focus().unsetAllMarks().run()} title={'清除格式'} Icon={Eraser} />,
+        priority: 3,
+      },
+      {
+        key: 'formatBrush',
+        element: <FormatBrushes />,
+        priority: 4,
+      },
+      {
+        key: 'fontFamily',
+        element: <FontFamilySelector editor={editor} />,
+        priority: 5,
+        width: 100,
+      },
+      {
+        key: 'fontSize',
+        element: <FontSizeSelector editor={editor} />,
+        priority: 6,
+        width: 60,
+      },
 
-        {/* 字体格式 */}
-        <FontFamilySelector editor={editor} />
-        {/* 字体大小 */}
-        <FontSizeSelector editor={editor} />
-        {/* 加粗 */}
-        <Bold />
-        {/*<ToolbarButton*/}
-        {/*  onClick={() => editor.chain().focus().toggleBold().run()}*/}
-        {/*  disabled={!editorState.canBold}*/}
-        {/*  active={editorState.isBold}*/}
-        {/*  title={'加粗'}*/}
-        {/*  Icon={BoldOutlined}*/}
-        {/*/>*/}
-        {/* 斜体 */}
-        <Italic />
-        {/* 下划线 */}
-        <Underline />
-        {/* 删除线 */}
-        <Strikethrough />
-        <Divider type={'vertical'} />
-        {/* 字体颜色 */}
-        <FontColorSelector editor={editor} />
-        {/* 字体背景颜色 */}
-        <FontBackgroundSelector editor={editor} />
-        {/* 内容背景颜色 */}
-        <ContentBackgroundSelector editor={editor} />
-        {/* 对齐方式 */}
-        <AlignmentMethodSelector editor={editor} />
-        {/* 无序列表 */}
-        <ToolbarButton
-          onClick={() => editor.chain().focus().toggleBulletList().run()}
-          active={editorState.isBulletList}
-          title={'无序列表'}
-          Icon={UnorderedListOutlined}
-        />
-        {/* 有序列表 */}
-        <ToolbarButton
-          onClick={() => editor.chain().focus().toggleOrderedList().run()}
-          active={editorState.isOrderedList}
-          title={'有序列表'}
-          Icon={OrderedListOutlined}
-        />
-        {/*<ToolbarButton onClick={() => editor.chain().focus().indent().run()} title={'增加缩进'} Icon={MenuUnfoldOutlined} />*/}
-        {/*<ToolbarButton onClick={() => editor.chain().focus().outdent().run()} title={'减少缩进'} Icon={MenuFoldOutlined} />*/}
-        {/*行高*/}
-        <LineHeightSelector editor={editor} />
-        <Divider type={'vertical'} />
-        {/* 插入图片 */}
-        <InsertImage />
-        {/* 插入表格 */}
-        <InsertTable />
-        {/* 水平分割线 */}
-        <ToolbarButton onClick={() => editor.chain().focus().setHorizontalRule().run()} title={'水平分割线'} Icon={Minus} />
-        {/* 源码 */}
-        <ToolbarButton onClick={onToggleSource} active={sourceMode} title={'源码'} Icon={CodeXml} />
-        <Divider type={'vertical'} />
-        {/* 链接 */}
-        <Hyperlinks />
-      </Space>
+      {
+        key: 'bold',
+        element: <Bold />,
+        priority: 7,
+      },
+      {
+        key: 'italic',
+        element: <Italic />,
+        priority: 8,
+      },
+      {
+        key: 'underline',
+        element: <Underline />,
+        priority: 9,
+      },
+      {
+        key: 'strikethrough',
+        element: <Strikethrough />,
+        priority: 10,
+      },
+      {
+        key: 'divider1',
+        element: <Divider type={'vertical'} />,
+        priority: 11,
+        width: 16,
+      },
+      {
+        key: 'fontColor',
+        element: <FontColorSelector editor={editor} />,
+        priority: 7,
+      },
+      {
+        key: 'fontBackground',
+        element: <FontBackgroundSelector editor={editor} />,
+        priority: 12,
+      },
+      {
+        key: 'contentBackground',
+        element: <ContentBackgroundSelector editor={editor} />,
+        priority: 13,
+      },
+      {
+        key: 'divider2',
+        element: <Divider type={'vertical'} />,
+        priority: 14,
+        width: 16,
+      },
+      {
+        key: 'alignment',
+        element: <AlignmentMethodSelector editor={editor} />,
+        priority: 15,
+      },
+
+      {
+        key: 'unorderedList',
+        element: (
+          <ToolbarButton
+            onClick={() => editor.chain().focus().toggleBulletList().run()}
+            active={editorState.isBulletList}
+            title={'无序列表'}
+            Icon={UnorderedListOutlined}
+          />
+        ),
+        priority: 16,
+      },
+      {
+        key: 'orderedList',
+        element: (
+          <ToolbarButton
+            onClick={() => editor.chain().focus().toggleOrderedList().run()}
+            active={editorState.isOrderedList}
+            title={'有序列表'}
+            Icon={OrderedListOutlined}
+          />
+        ),
+        priority: 17,
+      },
+      {
+        key: 'lineHeight',
+        element: <LineHeightSelector editor={editor} />,
+        priority: 18,
+        width: 50,
+      },
+      {
+        key: 'divider3',
+        element: <Divider type={'vertical'} />,
+        priority: 19,
+        width: 16,
+      },
+      {
+        key: 'insertImage',
+        element: <InsertImage />,
+        priority: 20,
+      },
+      {
+        key: 'insertTable',
+        element: <InsertTable />,
+        priority: 21,
+      },
+      {
+        key: 'horizontalRule',
+        element: <ToolbarButton onClick={() => editor.chain().focus().setHorizontalRule().run()} title={'水平分割线'} Icon={Minus} />,
+        priority: 22,
+      },
+      {
+        key: 'sourceCode',
+        element: <ToolbarButton onClick={onToggleSource} active={sourceMode} title={'源码'} Icon={CodeXml} />,
+        priority: 23,
+      },
+      {
+        key: 'divider4',
+        element: <Divider type={'vertical'} />,
+        priority: 24,
+        width: 16,
+      },
+      {
+        key: 'hyperlinks',
+        element: <Hyperlinks />,
+        priority: 25,
+      },
+    ],
+    [editor, editorState, sourceMode, onToggleSource],
+  );
+
+  const { visibleItems, overflowItems, containerRef } = useResponsiveToolbar(toolbarItems);
+
+  return (
+    <div className={styles.menuBarWrapper} ref={containerRef}>
+      <div className={styles.responsiveToolbar}>
+        <Space>
+          {visibleItems.map((item) => (
+            <div key={item.key}>{item.element}</div>
+          ))}
+        </Space>
+        <OverflowMenu items={overflowItems} />
+      </div>
     </div>
   );
 });

@@ -2,7 +2,7 @@ import { FC, useMemo } from 'react';
 import { BubbleMenu } from '@tiptap/react/menus';
 import { Editor } from '@tiptap/core';
 import { Space, Divider } from '@antd';
-import { DeleteOutlined, LinkOutlined, TableOutlined } from '@ant-design/icons';
+import { DeleteOutlined, TableOutlined } from '@ant-design/icons';
 import { Trash2, Edit } from 'lucide-react';
 
 import { ToolbarButton } from '../MenuBar/ToolbarButton';
@@ -16,6 +16,7 @@ import { Italic } from '../MenuBar/BasicControl/Italic';
 import { Underline } from '../MenuBar/BasicControl/Underline';
 import { Strikethrough } from '../MenuBar/BasicControl/Strikethrough';
 import { useEmailCodeContext } from '../emailCodeContext';
+import { Hyperlinks } from '@/pages/email-code/components/EmailCode/MenuBar/Hyperlinks';
 
 interface SmartBubbleMenuProps {
   editor: Editor;
@@ -42,6 +43,9 @@ const TextFormattingMenu: FC<SmartBubbleMenuProps> = ({ editor }) => {
       <FontColorSelector editor={editor} />
       {/* 字体背景颜色 */}
       <FontBackgroundSelector editor={editor} />
+      <Divider type="vertical" />
+      {/*链接*/}
+      <Hyperlinks />
     </Space>
   );
 };
@@ -65,32 +69,6 @@ const ImageMenu: FC<{ editor: Editor }> = ({ editor }) => {
     <Space size={4}>
       <ToolbarButton onClick={handleEditImage} title="编辑图片" Icon={Edit} />
       <ToolbarButton onClick={handleDeleteImage} title="删除图片" Icon={Trash2} />
-    </Space>
-  );
-};
-
-// 链接菜单
-const LinkMenu: FC<{ editor: Editor }> = ({ editor }) => {
-  const handleEditLink = () => {
-    const { href } = editor.getAttributes('link');
-    const newHref = prompt('请输入链接地址:', href);
-    if (newHref !== null) {
-      if (newHref === '') {
-        editor.chain().focus().unsetLink().run();
-      } else {
-        editor.chain().focus().updateAttributes('link', { href: newHref }).run();
-      }
-    }
-  };
-
-  const handleRemoveLink = () => {
-    editor.chain().focus().unsetLink().run();
-  };
-
-  return (
-    <Space size={4}>
-      <ToolbarButton onClick={handleEditLink} title="编辑链接" Icon={Edit} />
-      <ToolbarButton onClick={handleRemoveLink} title="移除链接" Icon={LinkOutlined} />
     </Space>
   );
 };
@@ -142,6 +120,20 @@ const TableMenu: FC<{ editor: Editor }> = ({ editor }) => {
 export const SmartBubbleMenu: FC = () => {
   const { editor, editorState } = useEmailCodeContext();
 
+  // 检查选中文本是否在第一行
+  const isSelectionInFirstLine = useMemo(() => {
+    if (!editor) return false;
+
+    const { selection } = editor.state;
+    const { from } = selection;
+
+    // 获取文档开始位置到选中位置的文本
+    const textBeforeSelection = editor.state.doc.textBetween(0, from, '\n');
+
+    // 如果没有换行符，说明选中内容在第一行
+    return !textBeforeSelection.includes('\n');
+  }, [editor, editorState]);
+
   // 检测当前选中内容的类型
   const selectionType = useMemo(() => {
     if (!editor) return 'none';
@@ -173,11 +165,10 @@ export const SmartBubbleMenu: FC = () => {
   const renderMenuContent = () => {
     switch (selectionType) {
       case 'text':
+      case 'link':
         return <TextFormattingMenu editor={editor} />;
       case 'image':
         return <ImageMenu editor={editor} />;
-      case 'link':
-        return <LinkMenu editor={editor} />;
       case 'table':
         return <TableMenu editor={editor} />;
       default:
@@ -196,9 +187,11 @@ export const SmartBubbleMenu: FC = () => {
         return !state.selection.empty;
       }}
       options={{
-        placement: 'bottom',
-        offset: 8,
+        // 如果在第一行，固定在下方显示；否则开启自动定位
+        placement: isSelectionInFirstLine ? 'bottom' : undefined,
+        autoPlacement: !isSelectionInFirstLine,
       }}
+      updateDelay={100}
     >
       <div className={styles.bubbleMenuWrapper}>{menuContent}</div>
     </BubbleMenu>

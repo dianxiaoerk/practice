@@ -3,7 +3,9 @@
   border: 1px solid #e3e5ec;
   padding: 12px;
   min-height: 300px;
-  overflow: hidden; // 防止内容超出编辑器边界
+  max-height: 600px; // 设置最大高度
+  overflow-x: hidden; // 防止水平滚动
+  overflow-y: auto; // 垂直方向超出时显示滚动条
   position: relative; // 为拖拽边界控制提供定位上下文
 
   :focus {

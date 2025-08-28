@@ -4,14 +4,13 @@
 
   .contentEditor {
     border: 1px solid #e3e5ec;
-  }
-
-  > div {
+    padding: 10px;
     flex: 1;
   }
 
   > div:last-child {
     width: 200px;
     margin-left: 10px;
+    flex: none; // 防止 flex 自动扩展
   }
 }
