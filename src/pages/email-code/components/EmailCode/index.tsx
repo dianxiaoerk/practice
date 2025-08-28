@@ -45,7 +45,7 @@ export default () => {
   // };
 
   return (
-    <div>
+    <>
       <MenuBar
         sourceMode={sourceMode}
         // previewMode={previewMode}
@@ -57,13 +57,13 @@ export default () => {
       ) : (
         <>
           <div ref={editorRef}>
-            <EditorContent className={styles.editorContentWrapper} editor={editor} />
+            <EditorContent className={styles.editorCodeWrapper} editor={editor} />
           </div>
           {editor && <SmartBubbleMenu />}
         </>
       )}
 
       {/*{sourceMode ? <SourceEditor /> : previewMode ? <EmailPreview /> : <EditorContent className={styles.editorContentWrapper} editor={editor} />}*/}
-    </div>
+    </>
   );
 };
