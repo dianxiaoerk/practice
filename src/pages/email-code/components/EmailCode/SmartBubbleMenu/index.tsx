@@ -2,8 +2,8 @@ import { FC, useMemo } from 'react';
 import { BubbleMenu } from '@tiptap/react/menus';
 import { Editor } from '@tiptap/core';
 import { Space, Divider } from '@antd';
-import { DeleteOutlined, TableOutlined, ZoomInOutlined, ZoomOutOutlined } from '@ant-design/icons';
-import { Trash2 } from 'lucide-react';
+import { DeleteOutlined, ZoomInOutlined, ZoomOutOutlined } from '@ant-design/icons';
+import { Trash2, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Plus, Grid3x3, Combine } from 'lucide-react';
 
 import { ToolbarButton } from '../MenuBar/ToolbarButton';
 import { FontColorSelector } from '../MenuBar/FontColorSelector';
@@ -191,20 +191,93 @@ const TableMenu: FC<{ editor: Editor }> = ({ editor }) => {
     editor.chain().focus().deleteColumn().run();
   };
 
+  const handleMergeCells = () => {
+    editor.chain().focus().mergeCells().run();
+  };
+
+  const handleSplitCell = () => {
+    editor.chain().focus().splitCell().run();
+  };
+
   const handleDeleteTable = () => {
     editor.chain().focus().deleteTable().run();
   };
 
+  // 创建组合图标组件
+  const RowUpIcon = () => (
+    <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+      <Grid3x3 size={12} />
+      <ArrowUp size={8} style={{ position: 'absolute', right: -2, top: -2 }} />
+    </div>
+  );
+
+  const RowDownIcon = () => (
+    <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+      <Grid3x3 size={12} />
+      <ArrowDown size={8} style={{ position: 'absolute', right: -2, bottom: -2 }} />
+    </div>
+  );
+
+  const ColumnLeftIcon = () => (
+    <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+      <Grid3x3 size={12} />
+      <ArrowLeft size={8} style={{ position: 'absolute', left: -2, top: -2 }} />
+    </div>
+  );
+
+  const ColumnRightIcon = () => (
+    <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+      <Grid3x3 size={12} />
+      <ArrowRight size={8} style={{ position: 'absolute', right: -2, top: -2 }} />
+    </div>
+  );
+
+  const DeleteRowIcon = () => (
+    <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+      <Grid3x3 size={12} />
+      <div style={{ position: 'absolute', right: -3, top: 1, backgroundColor: '#fff', borderRadius: '50%' }}>
+        <DeleteOutlined style={{ fontSize: '8px', color: '#ff4d4f' }} />
+      </div>
+    </div>
+  );
+
+  const DeleteColumnIcon = () => (
+    <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+      <Grid3x3 size={12} />
+      <div style={{ position: 'absolute', right: -3, bottom: 1, backgroundColor: '#fff', borderRadius: '50%' }}>
+        <DeleteOutlined style={{ fontSize: '8px', color: '#ff4d4f' }} />
+      </div>
+    </div>
+  );
+
   return (
     <Space size={4}>
-      <ToolbarButton onClick={handleAddRowBefore} title="在上方插入行" Icon={TableOutlined} />
-      <ToolbarButton onClick={handleAddRowAfter} title="在下方插入行" Icon={TableOutlined} />
-      <ToolbarButton onClick={handleAddColumnBefore} title="在左侧插入列" Icon={TableOutlined} />
-      <ToolbarButton onClick={handleAddColumnAfter} title="在右侧插入列" Icon={TableOutlined} />
+      {/* 插入行操作 */}
+      <ToolbarButton onClick={handleAddRowBefore} title="在上方插入行" Icon={RowUpIcon} />
+      <ToolbarButton onClick={handleAddRowAfter} title="在下方插入行" Icon={RowDownIcon} />
+
       <Divider type="vertical" />
-      <ToolbarButton onClick={handleDeleteRow} title="删除行" Icon={DeleteOutlined} />
-      <ToolbarButton onClick={handleDeleteColumn} title="删除列" Icon={DeleteOutlined} />
-      <ToolbarButton onClick={handleDeleteTable} title="删除表格" Icon={Trash2} />
+
+      {/* 插入列操作 */}
+      <ToolbarButton onClick={handleAddColumnBefore} title="在左侧插入列" Icon={ColumnLeftIcon} />
+      <ToolbarButton onClick={handleAddColumnAfter} title="在右侧插入列" Icon={ColumnRightIcon} />
+
+      <Divider type="vertical" />
+
+      {/* 删除行列操作 */}
+      <ToolbarButton onClick={handleDeleteRow} title="删除整行" Icon={DeleteRowIcon} />
+      <ToolbarButton onClick={handleDeleteColumn} title="删除整列" Icon={DeleteColumnIcon} />
+
+      <Divider type="vertical" />
+
+      {/* 合并单元格 */}
+      <ToolbarButton onClick={handleMergeCells} title="合并单元格" Icon={Combine} />
+      <ToolbarButton onClick={handleSplitCell} title="拆分单元格" Icon={() => <Plus size={14} style={{ transform: 'rotate(45deg)' }} />} />
+
+      <Divider type="vertical" />
+
+      {/* 删除整个表格 */}
+      <ToolbarButton onClick={handleDeleteTable} title="删除整个表格" Icon={Trash2} />
     </Space>
   );
 };
