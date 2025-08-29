@@ -11,6 +11,7 @@ import { useCallback, useState, useMemo, useEffect, RefObject } from 'react';
 import { Editor } from '@tiptap/core';
 import styles from './index.less';
 import IndentExtension from './IndentExtension';
+import { CustomButtonExtension } from './CustomButtonExtension';
 
 // 辅助函数：创建自定义属性配置
 const createCustomAttribute = (attributeName: string, defaultValue: any = null) => ({
@@ -177,6 +178,7 @@ const extensions = [
       style: 'border: 1px solid #d9d9d9; box-sizing: border-box; min-width: 1em; padding: 6px 8px; position: relative; vertical-align: top;',
     },
   }),
+  CustomButtonExtension,
 ];
 
 const defaultContent = `
@@ -206,6 +208,7 @@ const defaultContent = `
 <blockquote>
   开始编辑您的邮件内容吧！🎉
 </blockquote>
+<span class="react-renderer node-customButton ProseMirror-selectednode" contenteditable="false"><span as="span" class="custom-button-node-view" data-node-view-wrapper="" style="white-space: normal;"><span data-type="custom-button" style="display: inline-block; width: 120px; height: 40px; background-color: rgb(24, 144, 255); color: rgb(255, 255, 255); border-radius: 4px; text-align: center; line-height: 40px; text-decoration: none; border: 2px solid rgb(24, 144, 255); cursor: pointer; font-size: 14px; font-weight: 500; user-select: none; box-sizing: border-box; -webkit-tap-highlight-color: transparent;">按钮</span></span></span>
 `;
 
 export const useGetEmailCodeEditorConfigs = () => {
@@ -247,6 +250,29 @@ export const useGetEmailCodeEditorConfigs = () => {
         // 添加表格相关状态
         isTable: ctx.editor.isActive('table') ?? false,
         canInsertTable: ctx.editor.can().insertTable() ?? false,
+        // 添加按钮相关状态 - 改进检测逻辑
+        isButtonSelected: (() => {
+          const isDirectlyActive = ctx.editor.isActive('customButton');
+
+          // 如果直接激活，返回true
+          if (isDirectlyActive) return true;
+
+          // 检查选择是否包含按钮节点
+          const { $from, $to } = ctx.editor.state.selection;
+
+          // 遍历选择范围内的所有节点
+          let containsButton = false;
+          ctx.editor.state.doc.nodesBetween($from.pos, $to.pos, (node) => {
+            if (node.type.name === 'customButton') {
+              containsButton = true;
+              return false; // 停止遍历
+            }
+            return true; // 继续遍历
+          });
+
+          return containsButton;
+        })(),
+        buttonAttributes: ctx.editor.getAttributes('customButton'),
       };
     },
   });

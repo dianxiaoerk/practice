@@ -16,14 +16,14 @@ import { Italic } from '../MenuBar/BasicControl/Italic';
 import { Underline } from '../MenuBar/BasicControl/Underline';
 import { Strikethrough } from '../MenuBar/BasicControl/Strikethrough';
 import { useEmailCodeContext } from '../emailCodeContext';
-import { Hyperlinks } from '@/pages/email-code/components/EmailCode/MenuBar/Hyperlinks';
+import { Hyperlinks } from '../MenuBar/Hyperlinks';
 
 interface SmartBubbleMenuProps {
   editor: Editor;
 }
 
 // 文字格式化菜单
-const TextFormattingMenu: FC<SmartBubbleMenuProps> = ({ editor }) => {
+const TextFormattingMenu: FC<SmartBubbleMenuProps & { isButtonSelected?: boolean }> = ({ editor, isButtonSelected = false }) => {
   return (
     <Space size={4}>
       {/* 字体格式 */}
@@ -41,8 +41,9 @@ const TextFormattingMenu: FC<SmartBubbleMenuProps> = ({ editor }) => {
       <Divider type="vertical" />
       {/* 字体颜色 */}
       <FontColorSelector editor={editor} />
+      {!isButtonSelected && <FontBackgroundSelector editor={editor} />}
       {/* 字体背景颜色 */}
-      <FontBackgroundSelector editor={editor} />
+
       <Divider type="vertical" />
       {/*链接*/}
       <Hyperlinks />
@@ -163,6 +164,11 @@ const ImageMenu: FC<{ editor: Editor }> = ({ editor }) => {
       <ToolbarButton onClick={handleDeleteImage} title="删除图片" Icon={Trash2} />
     </Space>
   );
+};
+
+// 按钮菜单
+const ButtonMenu: FC<{ editor: Editor }> = ({ editor }) => {
+  return <TextFormattingMenu editor={editor} isButtonSelected={true} />;
 };
 
 // 表格菜单
@@ -303,6 +309,11 @@ export const SmartBubbleMenu: FC = () => {
   const selectionType = useMemo(() => {
     if (!editor) return 'none';
 
+    // 检查是否选中了按钮
+    if (editorState.isButtonSelected) {
+      return 'button';
+    }
+
     // 检查是否选中了表格
     if (editorState.isTable) {
       return 'table';
@@ -334,6 +345,8 @@ export const SmartBubbleMenu: FC = () => {
         return <TextFormattingMenu editor={editor} />;
       case 'image':
         return <ImageMenu editor={editor} />;
+      case 'button':
+        return <ButtonMenu editor={editor} />;
       case 'table':
         return <TableMenu editor={editor} />;
       default:

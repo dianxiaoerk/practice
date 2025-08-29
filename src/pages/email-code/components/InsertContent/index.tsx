@@ -3,6 +3,7 @@ import { InsertImage } from '../EmailCode/MenuBar/InsertImage';
 import { Space } from '@antd';
 import { InsertTable } from '../EmailCode/MenuBar/InsertTable';
 import { Hyperlinks } from '../EmailCode/MenuBar/Hyperlinks';
+import { InsertButton } from '../EmailCode/MenuBar/InsertButton';
 
 export const InsertContent: FC = () => {
   return (
@@ -15,7 +16,9 @@ export const InsertContent: FC = () => {
         <Hyperlinks allowDirectInsert={true}>
           <span>文本链接</span>
         </Hyperlinks>
-        <span>按钮</span>
+        <InsertButton>
+          <span>按钮</span>
+        </InsertButton>
         <InsertTable>
           <span>表格</span>
         </InsertTable>

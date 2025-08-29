@@ -1,0 +1,93 @@
+.backgroundPopover {
+  :global(.ant-popover-content) {
+    .ant-popover-inner {
+      max-width: 280px;
+      padding: 0;
+    }
+
+    .ant-popover-title {
+      font-size: 13px;
+      font-weight: 500;
+      border-bottom: 1px solid #e8e8e8;
+      padding: 12px 16px 8px;
+      margin: 0;
+    }
+
+    .ant-popover-inner-content {
+      padding: 16px;
+    }
+  }
+}
+
+.popoverContent {
+  .section {
+    .sectionTitle {
+      font-size: 12px;
+      font-weight: 500;
+      color: #333;
+      margin-bottom: 8px;
+    }
+
+    :global(.ant-radio-group) {
+      width: 100%;
+
+      .ant-radio-wrapper {
+        font-size: 12px;
+        margin-right: 12px;
+      }
+    }
+
+    :global(.ant-color-picker) {
+      .ant-color-picker-trigger {
+        height: 28px !important;
+      }
+    }
+
+    .urlInput {
+      .inputLabel {
+        font-size: 11px;
+        color: #666;
+        margin-bottom: 4px;
+      }
+
+      :global(.ant-input) {
+        font-size: 12px;
+      }
+    }
+
+    :global(.ant-upload) {
+      .ant-btn {
+        font-size: 12px;
+      }
+    }
+  }
+
+  .preview {
+    width: 80px;
+    height: 32px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 11px;
+    border: 1px solid #d9d9d9;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+
+    &:empty::after {
+      content: '预览';
+    }
+  }
+}
+
+// 全局样式优化
+:global {
+  .ant-popover.backgroundPopover {
+    .ant-popover-arrow {
+      &::before,
+      &::after {
+        border-color: #e8e8e8;
+      }
+    }
+  }
+}

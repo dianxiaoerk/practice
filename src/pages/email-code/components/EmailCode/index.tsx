@@ -7,11 +7,12 @@ import { useGetSourceModeConfigs, useTableDragBounds } from './configs';
 import { MenuBar } from './MenuBar';
 import { useEmailCodeContext } from './emailCodeContext';
 import { SmartBubbleMenu } from './SmartBubbleMenu';
+import { ButtonStylePanel } from './MenuBar/ButtonStylePanel';
 
 export default () => {
   // const [previewMode, setPreviewMode] = useState(false);
   // const [previewDevice, setPreviewDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
-  const { editor } = useEmailCodeContext();
+  const { editor, editorState } = useEmailCodeContext();
   const editorRef = useRef<HTMLDivElement>(null);
 
   const { sourceMode, toggleSourceMode, sourceEditor } = useGetSourceModeConfigs(editor);
@@ -52,6 +53,9 @@ export default () => {
         onToggleSource={toggleSourceMode}
         // onTogglePreview={togglePreviewMode}
       />
+      {/* 按钮样式控制面板 */}
+      {!sourceMode && editorState.isButtonSelected && <ButtonStylePanel />}
+
       {sourceMode ? (
         sourceEditor
       ) : (

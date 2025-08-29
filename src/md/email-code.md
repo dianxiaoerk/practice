@@ -228,7 +228,7 @@ Implementation Checklist:
 
 # Current Execution Step (EXECUTE模式开始步骤时更新)
 
-> Currently executing: "图片缩放交互优化 - 保持视图焦点位置不变"
+> Currently executing: "交互优化 - 简化背景选择交互，直接点击背景预览打开Popover"
 
 # Task Progress (EXECUTE模式每完成步骤后追加)
 
@@ -375,6 +375,53 @@ Implementation Checklist:
     - SmartBubbleMenu/index.tsx: 添加preserveViewPosition辅助函数，在图片缩放操作时保持滚动位置不变
   - Change Summary: 解决图片放大缩小时视图焦点移动的问题，通过记录和恢复滚动位置确保用户体验流畅，支持多种滚动容器类型
   - Reason: 响应用户反馈"放大缩小的时候能否让当前的视图焦点不动呢，现在点击放大或缩小会把内容顶上去"
+  - Blockers: 无
+  - Status: 成功
+
+- [2025-01-27 19:00:00]
+  - Step: SmartBubbleMenu按钮支持 - 为按钮选中状态添加快捷操作菜单
+  - Modifications:
+    - SmartBubbleMenu/index.tsx: 添加ButtonMenu组件，支持按钮文字编辑、链接编辑、删除功能
+    - SmartBubbleMenu/index.tsx: 在selectionType检测中添加按钮状态支持，在renderMenuContent中集成按钮菜单
+  - Change Summary: 完善SmartBubbleMenu功能，当用户选中按钮时显示专门的操作菜单，包括编辑按钮文字、设置链接、删除按钮等快捷操作
+  - Reason: 响应用户查看InsertButton组件功能实现的需求，发现SmartBubbleMenu缺少按钮支持，完善上下文菜单系统
+  - Blockers: 无
+  - Status: 成功
+
+- [2025-01-27 20:00:00]
+  - Step: 按钮背景增强 - 支持颜色和图片背景选择弹窗
+  - Modifications:
+    - CustomButtonExtension.ts: 扩展按钮属性，添加backgroundImage和backgroundType支持，更新renderHTML生成背景样式
+    - CustomButtonNodeView.tsx: 修改按钮渲染逻辑，支持图片背景显示，添加backgroundStyle处理
+    - BackgroundModal.tsx: 创建背景选择弹窗组件，支持颜色/图片类型选择、图片上传、URL输入、实时预览
+    - BackgroundModal.less: 创建Modal样式文件，美化背景选择界面
+    - ButtonStylePanel/index.tsx: 集成BackgroundModal，重构背景控制UI，支持颜色和图片背景切换显示
+    - InsertButton/index.tsx: 更新默认按钮属性，添加backgroundImage和backgroundType默认值
+  - Change Summary: 完全重构按钮背景系统，从单一颜色背景扩展为支持颜色和图片两种背景类型，提供专业的背景选择弹窗，包含图片上传、URL输入、类型切换、实时预览等完整功能
+  - Reason: 响应用户需求"按钮属性修改有一个专属面板ButtonStylePanel 我现在想点击背景色修改的时候能出来一个弹窗 让他支持 使用颜色还是使用图片作为背景"
+  - Blockers: 无
+  - Status: 成功
+
+- [2025-01-27 20:30:00]
+  - Step: UX优化 - 将背景选择弹窗改为Popover，提升用户体验
+  - Modifications:
+    - BackgroundPopover.tsx: 重新设计为Popover组件，支持实时预览，不遮挡编辑器内容
+    - BackgroundPopover.less: 创建紧凑的Popover样式，优化小屏幕体验
+    - ButtonStylePanel/index.tsx: 替换BackgroundModal为BackgroundPopover，改进交互方式
+    - 删除BackgroundModal.tsx和BackgroundModal.less: 移除不再使用的Modal组件
+  - Change Summary: 重构背景选择交互，从Modal弹窗改为Popover悬浮层，实现实时预览效果，用户可以在不遮挡编辑器的情况下调整按钮背景，提供更流畅的编辑体验
+  - Reason: 响应用户反馈"我在想用弹窗有点不好 是不是使用popver更好一点 这样用户使用的时候可以实时看到效果 不会遮挡编辑器"
+  - Blockers: 无
+  - Status: 成功
+
+- [2025-01-27 21:00:00]
+  - Step: 交互优化 - 简化背景选择交互，直接点击背景预览打开Popover
+  - Modifications:
+    - ButtonStylePanel/index.tsx: 移除独立的设置按钮，将BackgroundPopover直接包裹背景预览区域
+    - ButtonStylePanel/index.tsx: 优化背景预览样式，添加hover效果和cursor指针，移除不再使用的ColorPicker组件
+    - ButtonStylePanel/index.tsx: 简化代码结构，移除冗余的handleBackgroundColorChange方法
+  - Change Summary: 极简化背景选择交互，用户直接点击背景颜色块或图片预览即可打开Popover进行设置，移除了多余的按钮，界面更简洁直观，交互更自然
+  - Reason: 响应用户建议"我觉得 Button 这个没必要存在 BackgroundPopover 直接包裹他们就可以"，提升交互的直观性
   - Blockers: 无
   - Status: 成功
 
