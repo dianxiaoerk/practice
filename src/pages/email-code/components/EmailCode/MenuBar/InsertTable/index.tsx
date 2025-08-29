@@ -1,4 +1,4 @@
-import { FC, useState, useCallback } from 'react';
+import { FC, useState, useCallback, ReactNode } from 'react';
 import { Dropdown } from '@antd';
 import { ToolbarButton } from '../ToolbarButton';
 import { Grid3X3 } from 'lucide-react';
@@ -57,7 +57,11 @@ const TableGridSelector: FC<TableGridSelectorProps> = ({ onTableSelect, maxRows 
   );
 };
 
-export const InsertTable: FC = () => {
+type InsertTableProps = {
+  children?: ReactNode;
+};
+
+export const InsertTable: FC<InsertTableProps> = ({ children }) => {
   const { editor } = useEmailCodeContext();
   const [open, setOpen] = useState(false);
 
@@ -87,7 +91,7 @@ export const InsertTable: FC = () => {
 
   return (
     <Dropdown open={open} onOpenChange={handleOpenChange} popupRender={() => dropdownContent} placement="bottom" trigger={['click']}>
-      <ToolbarButton title={'插入表格'} Icon={Grid3X3} />
+      {children ? children : <ToolbarButton title={'插入表格'} Icon={Grid3X3} />}
     </Dropdown>
   );
 };
