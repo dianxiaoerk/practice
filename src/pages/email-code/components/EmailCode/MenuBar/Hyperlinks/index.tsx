@@ -110,6 +110,19 @@ export const Hyperlinks: FC<HyperlinksProps> = ({ children, allowDirectInsert = 
     };
   };
 
+  //构建插入button按钮
+  const buildButtonLinkData = () => {
+    return {
+      href: '',
+      target: '_blank',
+      displayText: '', // 让用户在弹窗中输入显示文本
+      url: '',
+      shortUrl: '',
+      enableTracking: false,
+      type: EMAIL_LINK_TYPE.TEXT,
+    };
+  };
+
   /**
    * 处理插入链接操作
    */
@@ -126,15 +139,23 @@ export const Hyperlinks: FC<HyperlinksProps> = ({ children, allowDirectInsert = 
 
     let linkData: LinkFormValues | null = null;
 
-    // 如果选中的是图片，获取图片的URL作为初始值
-    if (editorState.isImageSelected) {
-      linkData = buildImageLinkData();
-    } else if (hasSelection) {
-      // 如果选中的是文本
-      linkData = buildTextLinkData();
-    } else if (allowDirectInsert) {
-      // 如果允许直接插入且没有选中内容
-      linkData = buildDirectInsertLinkData();
+    switch (true) {
+      case editorState?.isButtonCompletelySelected:
+        //选中按钮
+        linkData = buildButtonLinkData();
+        break;
+      case editorState.isImageSelected:
+        // 如果选中的是图片，获取图片的URL作为初始值
+        linkData = buildImageLinkData();
+        break;
+      case hasSelection:
+        // 如果选中的是文本
+        linkData = buildTextLinkData();
+        break;
+      case allowDirectInsert:
+        // 如果允许直接插入且没有选中内容
+        linkData = buildDirectInsertLinkData();
+        break;
     }
 
     if (linkData) {

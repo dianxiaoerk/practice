@@ -153,6 +153,7 @@ const extensions = [
         shortUrl: createCustomAttribute('short-url'),
         enableTracking: createBooleanAttribute('enable-tracking', false),
         type: createCustomAttribute('type'),
+        tracking: createBooleanAttribute('tracking', false),
       };
     },
   }),
@@ -271,6 +272,18 @@ export const useGetEmailCodeEditorConfigs = () => {
           });
 
           return containsButton;
+        })(),
+        isButtonCompletelySelected: (() => {
+          const { $from, $to } = ctx.editor.state.selection;
+
+          // 检查是否有选择范围
+          if ($from.pos === $to.pos) {
+            return false; // 没有选择范围
+          }
+
+          // 检查选择的内容是否完全是一个按钮节点
+          const selectedNode = ctx.editor.state.doc.nodeAt($from.pos);
+          return selectedNode?.type.name === 'customButton' && $from.pos + selectedNode.nodeSize === $to.pos;
         })(),
         buttonAttributes: ctx.editor.getAttributes('customButton'),
       };

@@ -8,6 +8,7 @@ import { ExternalLink } from 'lucide-react';
 export enum EMAIL_LINK_TYPE {
   TEXT = 'text',
   IMAGE = 'image',
+  BUTTON = 'button',
 }
 
 export interface LinkFormValues {
@@ -17,6 +18,7 @@ export interface LinkFormValues {
   url: string;
   type: EMAIL_LINK_TYPE;
   shortUrl?: string;
+  // 图片链接专用
   imgSrc?: string;
 }
 
@@ -55,9 +57,16 @@ export const LinkModal: FC<LinkModalProps> = ({ visible, onCancel, initialValues
     const { from, to } = editor.state.selection;
     const hasSelection = from !== to;
     const isImageLink = initialValues?.type === EMAIL_LINK_TYPE.IMAGE;
+    const isButtonLink = initialValues?.type === EMAIL_LINK_TYPE.BUTTON;
 
-    if (!hasSelection && !isImageLink && !initialValues) {
-      message.warning('请先选择要添加链接的文字或图片');
+    if (!hasSelection && !isImageLink && !isButtonLink && !initialValues) {
+      message.warning('请先选择要添加链接的文字、图片或按钮');
+      return null;
+    }
+
+    // 对于按钮类型，检查是否真的选中了按钮
+    if (isButtonLink && !editor.isActive('customButton')) {
+      message.warning('请先选择一个按钮来设置链接');
       return null;
     }
 
@@ -65,6 +74,7 @@ export const LinkModal: FC<LinkModalProps> = ({ visible, onCancel, initialValues
       values,
       hasSelection,
       isImageLink,
+      isButtonLink,
       selection: { from, to },
     };
   };
@@ -72,7 +82,15 @@ export const LinkModal: FC<LinkModalProps> = ({ visible, onCancel, initialValues
   /**
    * 构建链接属性对象
    */
-  const buildLinkAttributes = (values: any) => {
+  const buildLinkAttributes = (values: any, type: EMAIL_LINK_TYPE) => {
+    if (type === EMAIL_LINK_TYPE.BUTTON) {
+      const { tracking, url } = values;
+      return {
+        href: url,
+        target: '_blank',
+        tracking,
+      };
+    }
     const { enableTracking, shortUrl, url } = values;
     return {
       href: enableTracking && shortUrl ? shortUrl : url,
@@ -143,24 +161,55 @@ export const LinkModal: FC<LinkModalProps> = ({ visible, onCancel, initialValues
     }
   };
 
+  /**
+   * 处理按钮链接设置
+   */
+  const handleInsertButtonLink = (_: any, values: any) => {
+    const { url, tracking } = values;
+
+    // 检查当前是否选中了按钮
+    const isButtonSelected = editor.isActive('customButton');
+
+    if (isButtonSelected) {
+      // 更新现有按钮的链接属性
+      editor
+        .chain()
+        .focus()
+        .updateAttributes('customButton', {
+          href: url,
+          tracking: tracking || false,
+        })
+        .run();
+    } else {
+      message.warning('请先选择一个按钮来设置链接');
+      return;
+    }
+  };
+
   const handleOk = async () => {
     try {
       // 1. 验证并准备数据
       const preparedData = await validateAndPrepareData();
       if (!preparedData) return;
 
-      const { values, isImageLink, selection } = preparedData;
+      const { values, isImageLink, isButtonLink, selection } = preparedData;
 
       // 2. 构建链接属性
-      const linkAttributes = buildLinkAttributes(values);
+      const linkAttributes = buildLinkAttributes(values, initialValues?.type || EMAIL_LINK_TYPE.TEXT);
 
       // 3. 根据编辑模式处理
       if (initialValues?.url) {
         // 编辑现有链接
-        handleEditExistingLink(linkAttributes, values, selection);
+        if (isButtonLink) {
+          handleInsertButtonLink(linkAttributes, values);
+        } else {
+          handleEditExistingLink(linkAttributes, values, selection);
+        }
       } else {
         // 插入新链接
-        if (isImageLink) {
+        if (isButtonLink) {
+          handleInsertButtonLink(linkAttributes, values);
+        } else if (isImageLink) {
           handleInsertImageLink(linkAttributes, values);
         } else {
           handleInsertTextLink(linkAttributes, values, selection);
@@ -174,18 +223,9 @@ export const LinkModal: FC<LinkModalProps> = ({ visible, onCancel, initialValues
     }
   };
 
-  return (
-    <Modal
-      title={initialValues?.url ? '编辑超链接' : '插入超链接'}
-      open={visible}
-      onOk={handleOk}
-      onCancel={onCancel}
-      okText="保存"
-      cancelText="取消"
-      width={500}
-      className={styles.modalWrapper}
-    >
-      <Form form={form} labelCol={{ span: 4 }} wrapperCol={{ span: 18 }} initialValues={initialValues}>
+  const ImgTextForm = () => {
+    return (
+      <>
         <Form.Item label="显示为：">
           {initialValues?.type === EMAIL_LINK_TYPE.TEXT ? (
             <Form.Item
@@ -244,6 +284,49 @@ export const LinkModal: FC<LinkModalProps> = ({ visible, onCancel, initialValues
             }}
           </Form.Item>
         </Form.Item>
+      </>
+    );
+  };
+
+  const ButtonForm = () => {
+    return (
+      <>
+        <Form.Item label="显示为：">button</Form.Item>
+        <Form.Item label={'链接地址'} required>
+          <Form.Item
+            name="url"
+            key={'url'}
+            rules={[
+              { required: true, message: '请输入链接地址' },
+              {
+                pattern: /^https?:\/\//,
+                message: '请输入有效的链接地址（http或https）',
+              },
+            ]}
+          >
+            <Input placeholder="https://example.com" />
+          </Form.Item>
+          <Form.Item name="tracking" valuePropName="checked">
+            <Checkbox>追踪点击行为</Checkbox>
+          </Form.Item>
+        </Form.Item>
+      </>
+    );
+  };
+
+  return (
+    <Modal
+      title={initialValues?.url ? '编辑超链接' : '插入超链接'}
+      open={visible}
+      onOk={handleOk}
+      onCancel={onCancel}
+      okText="保存"
+      cancelText="取消"
+      width={500}
+      className={styles.modalWrapper}
+    >
+      <Form form={form} labelCol={{ span: 4 }} wrapperCol={{ span: 18 }} initialValues={initialValues}>
+        {initialValues?.type === EMAIL_LINK_TYPE.BUTTON ? <ButtonForm /> : <ImgTextForm />}
       </Form>
     </Modal>
   );
