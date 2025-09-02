@@ -12,6 +12,8 @@ import { Editor } from '@tiptap/core';
 import styles from './index.less';
 import IndentExtension from './IndentExtension';
 import { CustomButtonExtension } from './CustomButtonExtension';
+import { EmailCodeProps } from '@/pages/email-code/components/EmailCode/index';
+import { ParamConfigs } from '@/pages/email-code/components/EmailCode/MenuBar/type';
 
 // 辅助函数：创建自定义属性配置
 const createCustomAttribute = (attributeName: string, defaultValue: any = null) => ({
@@ -27,19 +29,37 @@ const createCustomAttribute = (attributeName: string, defaultValue: any = null) 
   },
 });
 
-// 辅助函数：创建布尔类型的自定义属性配置
-const createBooleanAttribute = (attributeName: string, defaultValue: boolean = false) => ({
-  default: defaultValue,
-  parseHTML: (element: Element) => element.getAttribute(`data-${attributeName}`) === 'true',
-  renderHTML: (attributes: Record<string, any>) => {
-    if (!attributes[attributeName]) {
-      return {};
-    }
-    return {
-      [`data-${attributeName}`]: attributes[attributeName],
-    };
-  },
-});
+// 获取链接的key
+export const generateNextKey = (data: ParamConfigs['links'] = [], prefix = '_.link.') => {
+  const existingKeys = data?.map((item) => item?.key);
+  if (existingKeys.length === 0) {
+    return `${prefix}1`;
+  }
+  // 提取所有数字后缀并找到最大值
+  const numbers = existingKeys
+    .filter((key) => key.startsWith(prefix))
+    .map((key) => {
+      const match = key.match(/(\d+)$/);
+      return match ? parseInt(match?.[1]) : 0;
+    });
+
+  const maxNumber = Math.max(...numbers);
+  return `${prefix}${maxNumber + 1}`;
+};
+
+// // 辅助函数：创建布尔类型的自定义属性配置
+// const createBooleanAttribute = (attributeName: string, defaultValue: boolean = false) => ({
+//   default: defaultValue,
+//   parseHTML: (element: Element) => element.getAttribute(`data-${attributeName}`) === 'true',
+//   renderHTML: (attributes: Record<string, any>) => {
+//     if (!attributes[attributeName]) {
+//       return {};
+//     }
+//     return {
+//       [`data-${attributeName}`]: attributes[attributeName],
+//     };
+//   },
+// });
 
 const extensions = [
   TextStyleKit,
@@ -149,11 +169,8 @@ const extensions = [
     addAttributes() {
       return {
         ...this.parent?.(),
-        url: createCustomAttribute('url'),
-        shortUrl: createCustomAttribute('short-url'),
-        enableTracking: createBooleanAttribute('enable-tracking', false),
+        key: createCustomAttribute('key'),
         type: createCustomAttribute('type'),
-        tracking: createBooleanAttribute('tracking', false),
       };
     },
   }),
@@ -212,15 +229,21 @@ const defaultContent = `
 <span class="react-renderer node-customButton ProseMirror-selectednode" contenteditable="false"><span as="span" class="custom-button-node-view" data-node-view-wrapper="" style="white-space: normal;"><span data-type="custom-button" style="display: inline-block; width: 120px; height: 40px; background-color: rgb(24, 144, 255); color: rgb(255, 255, 255); border-radius: 4px; text-align: center; line-height: 40px; text-decoration: none; border: 2px solid rgb(24, 144, 255); cursor: pointer; font-size: 14px; font-weight: 500; user-select: none; box-sizing: border-box; -webkit-tap-highlight-color: transparent;">按钮</span></span></span>
 `;
 
-export const useGetEmailCodeEditorConfigs = () => {
+type UseGetEmailCodeEditorConfigsParams = Pick<EmailCodeProps, 'value' | 'onChange'>;
+
+export const useGetEmailCodeEditorConfigs = ({ value: initialContent, onChange: onContentChange }: UseGetEmailCodeEditorConfigsParams) => {
   const editor = useEditor({
     extensions,
-    content: defaultContent,
+    content: initialContent || defaultContent,
     editable: true,
     editorProps: {
       attributes: {
         class: 'prose prose-sm sm:prose lg:prose-lg xl:prose-2xl mx-auto focus:outline-none',
       },
+    },
+    onUpdate: ({ editor }) => {
+      const html = editor.getHTML();
+      onContentChange?.(html);
     },
   });
 
@@ -289,6 +312,11 @@ export const useGetEmailCodeEditorConfigs = () => {
       };
     },
   });
+
+  // const getLinkIndex = useCallback(() => {
+  //   const allKeys = initialLinks?.map((item) => item.key);
+  //   return generateNextKey(allKeys);
+  // }, [initialLinks]);
 
   return {
     editor,
@@ -375,9 +403,18 @@ export const useTableDragBounds = (editor: Editor | null, sourceMode: boolean, e
   }, [editor, sourceMode, editorRef]);
 };
 
-export const useGetSourceModeConfigs = (editor: Editor | null) => {
+export const useGetSourceModeConfigs = (editor: Editor | null, externalValue?: string, externalOnChange?: (value: string) => void) => {
   const [sourceMode, setSourceMode] = useState<boolean>(false);
   const [htmlContent, setHtmlContent] = useState('');
+
+  // 处理 HTML 内容变化
+  const handleHtmlChange = useCallback(
+    (newHtml: string) => {
+      setHtmlContent(newHtml);
+      externalOnChange?.(newHtml);
+    },
+    [externalOnChange],
+  );
 
   //切换源码模式;
   const toggleSourceMode = useCallback(() => {
@@ -385,7 +422,7 @@ export const useGetSourceModeConfigs = (editor: Editor | null) => {
 
     if (!sourceMode) {
       // 切换到源码模式，保存当前HTML内容
-      const currentHtml = editor.getHTML();
+      const currentHtml = externalValue || editor.getHTML();
       setHtmlContent(currentHtml);
       setSourceMode(true);
     } else {
@@ -393,7 +430,7 @@ export const useGetSourceModeConfigs = (editor: Editor | null) => {
       editor.commands.setContent(htmlContent);
       setSourceMode(false);
     }
-  }, [editor, sourceMode, htmlContent]);
+  }, [editor, sourceMode, htmlContent, externalValue]);
 
   // HTML源码编辑器 - 使用useMemo缓存JSX元素
   const sourceEditor = useMemo(
@@ -401,12 +438,12 @@ export const useGetSourceModeConfigs = (editor: Editor | null) => {
       <textarea
         className={styles.sourceEditor}
         value={htmlContent}
-        onChange={(e) => setHtmlContent(e.target.value)}
+        onChange={(e) => handleHtmlChange(e.target.value)}
         rows={20}
         style={{ width: '100%', fontFamily: 'monospace', fontSize: '14px' }}
       />
     ),
-    [htmlContent],
+    [htmlContent, handleHtmlChange],
   );
 
   return {

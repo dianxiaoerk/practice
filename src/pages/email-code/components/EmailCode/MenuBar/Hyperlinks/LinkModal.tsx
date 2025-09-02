@@ -1,9 +1,10 @@
 import { FC, useEffect } from 'react';
 import { Checkbox, Form, Input, message, Image } from '@antd';
 import { Modal } from '@antd';
-import { useEmailCodeContext } from '../../emailCodeContext';
 import styles from './index.less';
 import { ExternalLink } from 'lucide-react';
+import { EmailCodeProps } from '../../index';
+import { EditorConfig, generateNextKey } from '../../configs';
 
 export enum EMAIL_LINK_TYPE {
   TEXT = 'text',
@@ -13,24 +14,23 @@ export enum EMAIL_LINK_TYPE {
 
 export interface LinkFormValues {
   displayText?: string;
-  href: string;
-  enableTracking: boolean;
-  url: string;
+  href?: string;
   type: EMAIL_LINK_TYPE;
-  shortUrl?: string;
-  // 图片链接专用
-  imgSrc?: string;
+  formValues?: Record<string, any>;
+  /** 节点属性 */
+  nodeAttrs?: Record<string, any>;
 }
 
-interface LinkModalProps {
+type LinkModalProps = {
   visible: boolean;
   onCancel: () => void;
   initialValues?: LinkFormValues;
-}
+} & Pick<EmailCodeProps, 'paramConfigs'> &
+  Pick<EditorConfig, 'editor' | 'editorState'>;
 
-export const LinkModal: FC<LinkModalProps> = ({ visible, onCancel, initialValues }) => {
+export const LinkModal: FC<LinkModalProps> = ({ visible, onCancel, initialValues, editor, paramConfigs = {} }) => {
   const [form] = Form.useForm<LinkFormValues>();
-  const { editor } = useEmailCodeContext();
+  const { onParamsChange, links } = paramConfigs;
 
   useEffect(() => {
     if (visible) {
@@ -47,7 +47,7 @@ export const LinkModal: FC<LinkModalProps> = ({ visible, onCancel, initialValues
    */
   const validateAndPrepareData = async () => {
     await form.validateFields();
-    const values = form?.getFieldsValue(true);
+    const formValues = form?.getFieldsValue(true);
 
     if (!editor) {
       message.error('编辑器不可用');
@@ -70,6 +70,16 @@ export const LinkModal: FC<LinkModalProps> = ({ visible, onCancel, initialValues
       return null;
     }
 
+    // 重构表单数据结构：将核心字段和扩展字段分离
+    const { displayText, url, enableTracking, shortUrl } = formValues;
+    const href = enableTracking ? shortUrl : url;
+    const values: LinkFormValues = {
+      displayText,
+      href: href, // 优先使用 href，fallback 到 url
+      type: initialValues?.type || EMAIL_LINK_TYPE.TEXT,
+      formValues,
+    };
+
     return {
       values,
       hasSelection,
@@ -82,22 +92,23 @@ export const LinkModal: FC<LinkModalProps> = ({ visible, onCancel, initialValues
   /**
    * 构建链接属性对象
    */
-  const buildLinkAttributes = (values: any, type: EMAIL_LINK_TYPE) => {
+  const buildLinkAttributes = (values: LinkFormValues, type: EMAIL_LINK_TYPE) => {
+    const { href, formValues = {} } = values;
+
     if (type === EMAIL_LINK_TYPE.BUTTON) {
-      const { tracking, url } = values;
       return {
-        href: url,
+        href,
         target: '_blank',
-        tracking,
+        formValues,
       };
     }
-    const { enableTracking, shortUrl, url } = values;
+
+    // 对于文本和图片链接，处理追踪相关逻辑
+    const { enableTracking, shortUrl } = formValues;
     return {
-      href: enableTracking && shortUrl ? shortUrl : url,
+      href: enableTracking && shortUrl ? shortUrl : href,
       target: '_blank',
-      shortUrl: enableTracking ? shortUrl : null,
-      url,
-      enableTracking,
+      formValues,
     };
   };
 
@@ -105,19 +116,32 @@ export const LinkModal: FC<LinkModalProps> = ({ visible, onCancel, initialValues
    * 生成图片链接的HTML字符串
    */
   const generateImageLinkHTML = (linkAttributes: any, imageSrc: string, displayText?: string) => {
-    const shortUrlAttr = linkAttributes.shortUrl ? ` data-short-url="${linkAttributes.shortUrl}"` : '';
-    return `<a href="${linkAttributes.href}" target="${linkAttributes.target}" data-url="${linkAttributes.url}" data-enable-tracking="${linkAttributes.enableTracking}"${shortUrlAttr}><img src="${imageSrc}" alt="${displayText || ''}" class="custom-image" /></a>`;
+    const { href, target, extra = {} } = linkAttributes;
+
+    // 生成唯一 key 并存储 extra 参数到外部
+    const key = generateNextKey(links);
+    onParamsChange?.(key, extra, 'add');
+
+    return `<a href="${href}" target="${target}" data-key="${key}"><img src="${imageSrc}" alt="${displayText || ''}" class="custom-image" /></a>`;
   };
 
   /**
    * 处理编辑现有链接
    */
-  const handleEditExistingLink = (linkAttributes: any, values: any, selection: any) => {
-    const { displayText } = values;
+  const handleEditExistingLink = (linkAttributes: any, values: LinkFormValues, selection: any) => {
+    const { displayText, formValues = {} } = values;
     const { from, to } = selection;
+    const key = linkAttributes?.key;
+    onParamsChange?.(key, formValues, 'edit');
 
-    // 更新链接属性
-    editor.chain().focus().updateAttributes('link', linkAttributes).run();
+    // 更新链接属性 - 只存储基础属性和 key
+    const attributesToUpdate = {
+      href: linkAttributes.href,
+      target: linkAttributes.target,
+      key: key,
+    };
+
+    editor.chain().focus().updateAttributes('link', attributesToUpdate).run();
 
     // 如果显示文本有变化，更新文本内容
     const currentText = editor.state.doc.textBetween(from, to, '');
@@ -129,9 +153,9 @@ export const LinkModal: FC<LinkModalProps> = ({ visible, onCancel, initialValues
   /**
    * 处理插入新的图片链接
    */
-  const handleInsertImageLink = (linkAttributes: any, values: any) => {
-    const { displayText, imgSrc } = values;
-    const imageSrc = imgSrc || (initialValues as any)?.imgSrc || '';
+  const handleInsertImageLink = (linkAttributes: any, values: LinkFormValues) => {
+    const { displayText, formValues = {} } = values;
+    const imageSrc = formValues.imgSrc || (initialValues as any)?.imgSrc || '';
 
     const linkHTML = generateImageLinkHTML(linkAttributes, imageSrc, displayText);
 
@@ -142,9 +166,27 @@ export const LinkModal: FC<LinkModalProps> = ({ visible, onCancel, initialValues
   /**
    * 处理插入新的文本链接
    */
-  const handleInsertTextLink = (linkAttributes: any, values: any, selection: any) => {
-    const { displayText } = values;
+  const handleInsertTextLink = (linkAttributes: any, values: LinkFormValues, selection: any) => {
+    const { displayText, formValues = {} } = values;
     const { from } = selection;
+
+    // 生成唯一 key 并存储 extra 参数到外部
+    const key = generateNextKey(links);
+    onParamsChange?.(
+      key,
+      {
+        ...formValues,
+        key,
+      },
+      'add',
+    );
+
+    // 准备链接属性 - 只存储基础属性和 key
+    const linkAttrs = {
+      href: linkAttributes.href,
+      target: linkAttributes.target,
+      key: key,
+    };
 
     if (displayText) {
       // 如果有显示文本，先插入文本再设置链接
@@ -153,31 +195,35 @@ export const LinkModal: FC<LinkModalProps> = ({ visible, onCancel, initialValues
         .focus()
         .insertContent(displayText)
         .setTextSelection({ from: from, to: from + displayText.length })
-        .setLink(linkAttributes)
+        .setLink(linkAttrs)
         .run();
     } else {
       // 直接对选中内容设置链接
-      editor.chain().focus().setLink(linkAttributes).run();
+      editor.chain().focus().setLink(linkAttrs).run();
     }
   };
 
   /**
    * 处理按钮链接设置
    */
-  const handleInsertButtonLink = (_: any, values: any) => {
-    const { url, tracking } = values;
+  const handleInsertButtonLink = (_: any, values: LinkFormValues) => {
+    const { href, formValues = {} } = values;
 
     // 检查当前是否选中了按钮
     const isButtonSelected = editor.isActive('customButton');
 
     if (isButtonSelected) {
-      // 更新现有按钮的链接属性
+      // 生成唯一 key 并存储 extra 参数到外部
+      const key = generateNextKey(links);
+      onParamsChange?.(key, formValues, 'add');
+
+      // 更新现有按钮的链接属性，只存储 href 和 key
       editor
         .chain()
         .focus()
         .updateAttributes('customButton', {
-          href: url,
-          tracking: tracking || false,
+          href,
+          key: key,
         })
         .run();
     } else {
@@ -198,7 +244,7 @@ export const LinkModal: FC<LinkModalProps> = ({ visible, onCancel, initialValues
       const linkAttributes = buildLinkAttributes(values, initialValues?.type || EMAIL_LINK_TYPE.TEXT);
 
       // 3. 根据编辑模式处理
-      if (initialValues?.url) {
+      if (initialValues?.href) {
         // 编辑现有链接
         if (isButtonLink) {
           handleInsertButtonLink(linkAttributes, values);
@@ -240,7 +286,7 @@ export const LinkModal: FC<LinkModalProps> = ({ visible, onCancel, initialValues
               <Input placeholder="请输入显示文本" />
             </Form.Item>
           ) : (
-            <Image src={initialValues?.imgSrc} width={100} preview={false} />
+            <Image src={initialValues?.nodeAttrs?.src} width={100} preview={false} />
           )}
         </Form.Item>
 
@@ -316,7 +362,7 @@ export const LinkModal: FC<LinkModalProps> = ({ visible, onCancel, initialValues
 
   return (
     <Modal
-      title={initialValues?.url ? '编辑超链接' : '插入超链接'}
+      title={initialValues?.href ? '编辑超链接' : '插入超链接'}
       open={visible}
       onOk={handleOk}
       onCancel={onCancel}
@@ -325,7 +371,7 @@ export const LinkModal: FC<LinkModalProps> = ({ visible, onCancel, initialValues
       width={500}
       className={styles.modalWrapper}
     >
-      <Form form={form} labelCol={{ span: 4 }} wrapperCol={{ span: 18 }} initialValues={initialValues}>
+      <Form form={form} labelCol={{ span: 4 }} wrapperCol={{ span: 18 }} initialValues={{ ...initialValues?.formValues }}>
         {initialValues?.type === EMAIL_LINK_TYPE.BUTTON ? <ButtonForm /> : <ImgTextForm />}
       </Form>
     </Modal>

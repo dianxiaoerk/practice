@@ -1,11 +1,9 @@
 import { FC } from 'react';
 import { StrikethroughOutlined } from '@ant-design/icons';
 import { ToolbarButton } from '../ToolbarButton';
-import { useEmailCodeContext } from '../../emailCodeContext';
+import { CommonBarProps } from '../type';
 
-export const Strikethrough: FC = () => {
-  const { editor, editorState } = useEmailCodeContext();
-
+export const Strikethrough: FC<CommonBarProps> = ({ editor, editorState }) => {
   const handleStrikethroughToggle = () => {
     if (!editor) return;
 

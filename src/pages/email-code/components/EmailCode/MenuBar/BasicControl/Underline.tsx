@@ -1,11 +1,9 @@
 import { FC } from 'react';
 import { UnderlineOutlined } from '@ant-design/icons';
 import { ToolbarButton } from '../ToolbarButton';
-import { useEmailCodeContext } from '../../emailCodeContext';
+import { CommonBarProps } from '@/pages/email-code/components/EmailCode/MenuBar/type';
 
-export const Underline: FC = () => {
-  const { editor, editorState } = useEmailCodeContext();
-
+export const Underline: FC<CommonBarProps> = ({ editor, editorState }) => {
   const handleUnderlineToggle = () => {
     if (!editor) return;
 

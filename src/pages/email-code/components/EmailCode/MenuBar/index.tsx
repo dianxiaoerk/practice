@@ -20,19 +20,18 @@ import { Bold } from './BasicControl/Bold';
 import { Italic } from './BasicControl/Italic';
 import { Underline } from './BasicControl/Underline';
 import { Strikethrough } from './BasicControl/Strikethrough';
-import { useEmailCodeContext } from '../emailCodeContext';
 import { useResponsiveToolbar, ToolbarItem } from './useResponsiveToolbar';
 import { OverflowMenu } from './OverflowMenu';
+import { EmailCodeProps } from '@/pages/email-code/components/EmailCode';
+import { EditorConfig } from '@/pages/email-code/components/EmailCode/configs';
 
-export type MenuBarProps = {
+export type MenuBarProps = EditorConfig & {
   /** 源码模式 */
   sourceMode: boolean;
   onToggleSource: () => void;
-};
+} & Pick<EmailCodeProps, 'paramConfigs'>;
 
-export const MenuBar: FC<MenuBarProps> = memo(({ sourceMode = false, onToggleSource }) => {
-  const { editor, editorState } = useEmailCodeContext();
-
+export const MenuBar: FC<MenuBarProps> = memo(({ sourceMode = false, onToggleSource, paramConfigs, editor, editorState }) => {
   // 定义工具按钮数组，按优先级排序（数字越小越重要，越晚被隐藏）
   const toolbarItems: ToolbarItem[] = useMemo(
     () => [
@@ -58,35 +57,35 @@ export const MenuBar: FC<MenuBarProps> = memo(({ sourceMode = false, onToggleSou
       },
       {
         key: 'fontFamily',
-        element: <FontFamilySelector editor={editor} />,
+        element: <FontFamilySelector editor={editor} editorState={editorState} />,
         priority: 5,
         width: 100,
       },
       {
         key: 'fontSize',
-        element: <FontSizeSelector editor={editor} />,
+        element: <FontSizeSelector editor={editor} editorState={editorState} />,
         priority: 6,
         width: 60,
       },
 
       {
         key: 'bold',
-        element: <Bold />,
+        element: <Bold editor={editor} editorState={editorState} />,
         priority: 7,
       },
       {
         key: 'italic',
-        element: <Italic />,
+        element: <Italic editor={editor} editorState={editorState} />,
         priority: 8,
       },
       {
         key: 'underline',
-        element: <Underline />,
+        element: <Underline editor={editor} editorState={editorState} />,
         priority: 9,
       },
       {
         key: 'strikethrough',
-        element: <Strikethrough />,
+        element: <Strikethrough editor={editor} editorState={editorState} />,
         priority: 10,
       },
       {
@@ -97,17 +96,17 @@ export const MenuBar: FC<MenuBarProps> = memo(({ sourceMode = false, onToggleSou
       },
       {
         key: 'fontColor',
-        element: <FontColorSelector editor={editor} />,
+        element: <FontColorSelector editor={editor} editorState={editorState} />,
         priority: 7,
       },
       {
         key: 'fontBackground',
-        element: <FontBackgroundSelector editor={editor} />,
+        element: <FontBackgroundSelector editor={editor} editorState={editorState} />,
         priority: 12,
       },
       {
         key: 'contentBackground',
-        element: <ContentBackgroundSelector editor={editor} />,
+        element: <ContentBackgroundSelector editor={editor} editorState={editorState} />,
         priority: 13,
       },
       {
@@ -118,7 +117,7 @@ export const MenuBar: FC<MenuBarProps> = memo(({ sourceMode = false, onToggleSou
       },
       {
         key: 'alignment',
-        element: <AlignmentMethodSelector editor={editor} />,
+        element: <AlignmentMethodSelector editor={editor} editorState={editorState} />,
         priority: 15,
       },
 
@@ -148,7 +147,7 @@ export const MenuBar: FC<MenuBarProps> = memo(({ sourceMode = false, onToggleSou
       },
       {
         key: 'lineHeight',
-        element: <LineHeightSelector editor={editor} />,
+        element: <LineHeightSelector editor={editor} editorState={editorState} />,
         priority: 18,
         width: 50,
       },
@@ -160,12 +159,12 @@ export const MenuBar: FC<MenuBarProps> = memo(({ sourceMode = false, onToggleSou
       },
       {
         key: 'insertImage',
-        element: <InsertImage />,
+        element: <InsertImage editor={editor} />,
         priority: 20,
       },
       {
         key: 'insertTable',
-        element: <InsertTable />,
+        element: <InsertTable editor={editor} />,
         priority: 21,
       },
       {
@@ -186,7 +185,7 @@ export const MenuBar: FC<MenuBarProps> = memo(({ sourceMode = false, onToggleSou
       },
       {
         key: 'hyperlinks',
-        element: <Hyperlinks />,
+        element: <Hyperlinks editor={editor} editorState={editorState} paramConfigs={paramConfigs} />,
         priority: 25,
       },
     ],

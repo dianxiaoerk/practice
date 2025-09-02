@@ -2,8 +2,8 @@ import { FC, useState, useCallback, ReactNode } from 'react';
 import { Dropdown } from '@antd';
 import { ToolbarButton } from '../ToolbarButton';
 import { Grid3X3 } from 'lucide-react';
-import { useEmailCodeContext } from '../../emailCodeContext';
 import styles from './index.less';
+import { EditorConfig } from '../../configs';
 
 interface TableGridSelectorProps {
   onTableSelect: (rows: number, cols: number) => void;
@@ -59,10 +59,9 @@ const TableGridSelector: FC<TableGridSelectorProps> = ({ onTableSelect, maxRows 
 
 type InsertTableProps = {
   children?: ReactNode;
-};
+} & Pick<EditorConfig, 'editor'>;
 
-export const InsertTable: FC<InsertTableProps> = ({ children }) => {
-  const { editor } = useEmailCodeContext();
+export const InsertTable: FC<InsertTableProps> = ({ children, editor }) => {
   const [open, setOpen] = useState(false);
 
   const handleTableSelect = useCallback(

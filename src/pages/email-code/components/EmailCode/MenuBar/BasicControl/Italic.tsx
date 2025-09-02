@@ -1,11 +1,9 @@
 import { FC } from 'react';
 import { ItalicOutlined } from '@ant-design/icons';
 import { ToolbarButton } from '../ToolbarButton';
-import { useEmailCodeContext } from '../../emailCodeContext';
+import { CommonBarProps } from '../type';
 
-export const Italic: FC = () => {
-  const { editor, editorState } = useEmailCodeContext();
-
+export const Italic: FC<CommonBarProps> = ({ editor, editorState }) => {
   return (
     <ToolbarButton
       onClick={() => editor.chain().focus().toggleItalic().run()}

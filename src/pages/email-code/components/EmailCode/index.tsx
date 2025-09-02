@@ -3,19 +3,23 @@ import styles from './index.less';
 import { EditorContent } from '@tiptap/react';
 import { useRef } from 'react';
 
-import { useGetSourceModeConfigs, useTableDragBounds } from './configs';
+import { useGetEmailCodeEditorConfigs, useGetSourceModeConfigs, useTableDragBounds } from './configs';
 import { MenuBar } from './MenuBar';
-import { useEmailCodeContext } from './emailCodeContext';
 import { SmartBubbleMenu } from './SmartBubbleMenu';
 import { ButtonStylePanel } from './MenuBar/ButtonStylePanel';
+import { ParamConfigs } from './MenuBar/type';
 
-export default () => {
-  // const [previewMode, setPreviewMode] = useState(false);
-  // const [previewDevice, setPreviewDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
-  const { editor, editorState } = useEmailCodeContext();
+export type EmailCodeProps = {
+  value?: string;
+  onChange?: (str: string) => void;
+  paramConfigs?: ParamConfigs;
+};
+
+export default ({ value, onChange, paramConfigs }: EmailCodeProps) => {
+  const { editor, editorState } = useGetEmailCodeEditorConfigs({ value, onChange });
   const editorRef = useRef<HTMLDivElement>(null);
 
-  const { sourceMode, toggleSourceMode, sourceEditor } = useGetSourceModeConfigs(editor);
+  const { sourceMode, toggleSourceMode, sourceEditor } = useGetSourceModeConfigs(editor, value, onChange);
 
   // 使用表格拖拽边界控制 Hook
   useTableDragBounds(editor, sourceMode, editorRef);
@@ -47,14 +51,9 @@ export default () => {
 
   return (
     <>
-      <MenuBar
-        sourceMode={sourceMode}
-        // previewMode={previewMode}
-        onToggleSource={toggleSourceMode}
-        // onTogglePreview={togglePreviewMode}
-      />
+      <MenuBar sourceMode={sourceMode} onToggleSource={toggleSourceMode} editor={editor} editorState={editorState} paramConfigs={paramConfigs} />
       {/* 按钮样式控制面板 */}
-      {!sourceMode && editorState.isButtonSelected && <ButtonStylePanel />}
+      {!sourceMode && editorState.isButtonSelected && <ButtonStylePanel editorState={editorState} editor={editor} />}
 
       {sourceMode ? (
         sourceEditor
@@ -63,7 +62,7 @@ export default () => {
           <div ref={editorRef}>
             <EditorContent className={styles.editorCodeWrapper} editor={editor} />
           </div>
-          {editor && <SmartBubbleMenu />}
+          {editor && <SmartBubbleMenu editor={editor} editorState={editorState} paramConfigs={paramConfigs} />}
         </>
       )}
 

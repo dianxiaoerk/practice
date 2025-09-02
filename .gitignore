@@ -8,3 +8,4 @@ src/locales/*.xlsx
 /.serena/cache/typescript/document_symbols_cache_v23-06-25.pkl
 /.serena/project.yml
 /.augment/rules/rules.md
+/CLAUDE.md

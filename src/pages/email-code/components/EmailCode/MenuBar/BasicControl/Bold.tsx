@@ -1,10 +1,9 @@
 import { FC } from 'react';
 import { ToolbarButton } from '../ToolbarButton';
 import { BoldOutlined } from '@ant-design/icons';
-import { useEmailCodeContext } from '../../emailCodeContext';
+import { CommonBarProps } from '../type';
 
-export const Bold: FC = () => {
-  const { editor, editorState } = useEmailCodeContext();
+export const Bold: FC<CommonBarProps> = ({ editor, editorState }) => {
   return (
     <ToolbarButton
       onClick={() => editor.chain().focus().toggleBold().run()}

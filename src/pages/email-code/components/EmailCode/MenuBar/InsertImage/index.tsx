@@ -1,14 +1,13 @@
 import { FC, ReactNode } from 'react';
 import { ToolbarButton } from '../ToolbarButton';
 import { Image } from 'lucide-react';
-import { useEmailCodeContext } from '../../emailCodeContext';
+import { EditorConfig } from '../../configs';
 
 type InsertImageProps = {
   children?: ReactNode;
-};
+} & Pick<EditorConfig, 'editor'>;
 
-export const InsertImage: FC<InsertImageProps> = ({ children }) => {
-  const { editor } = useEmailCodeContext();
+export const InsertImage: FC<InsertImageProps> = ({ children, editor }) => {
   // 图片插入功能
   const insertImage = () => {
     const input = document.createElement('input');

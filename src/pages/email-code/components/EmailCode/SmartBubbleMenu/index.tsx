@@ -1,6 +1,5 @@
 import { FC, useMemo } from 'react';
 import { BubbleMenu } from '@tiptap/react/menus';
-import { Editor } from '@tiptap/core';
 import { Space, Divider } from '@antd';
 import { DeleteOutlined, ZoomInOutlined, ZoomOutOutlined } from '@ant-design/icons';
 import { Trash2, ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Plus, Grid3x3, Combine } from 'lucide-react';
@@ -15,44 +14,48 @@ import { Bold } from '../MenuBar/BasicControl/Bold';
 import { Italic } from '../MenuBar/BasicControl/Italic';
 import { Underline } from '../MenuBar/BasicControl/Underline';
 import { Strikethrough } from '../MenuBar/BasicControl/Strikethrough';
-import { useEmailCodeContext } from '../emailCodeContext';
 import { Hyperlinks } from '../MenuBar/Hyperlinks';
+import { CommonBarProps } from '@/pages/email-code/components/EmailCode/MenuBar/type';
+import { EmailCodeProps } from '@/pages/email-code/components/EmailCode';
 
-interface SmartBubbleMenuProps {
-  editor: Editor;
-}
+type SmartBubbleMenuProps = CommonBarProps & Pick<EmailCodeProps, 'paramConfigs'>;
 
 // 文字格式化菜单
-const TextFormattingMenu: FC<SmartBubbleMenuProps & { isButtonSelected?: boolean }> = ({ editor, isButtonSelected = false }) => {
+const TextFormattingMenu: FC<SmartBubbleMenuProps & { isButtonSelected?: boolean }> = ({
+  editor,
+  editorState,
+  isButtonSelected = false,
+  paramConfigs,
+}) => {
   return (
     <Space size={4}>
       {/* 字体格式 */}
-      <FontFamilySelector editor={editor} />
+      <FontFamilySelector editor={editor} editorState={editorState} />
       {/* 字体大小 */}
-      <FontSizeSelector editor={editor} />
+      <FontSizeSelector editor={editor} editorState={editorState} />
       {/* 加粗 */}
-      <Bold />
+      <Bold editor={editor} editorState={editorState} />
       {/* 斜体 */}
-      <Italic />
+      <Italic editor={editor} editorState={editorState} />
       {/* 下划线 */}
-      <Underline />
+      <Underline editor={editor} editorState={editorState} />
       {/* 删除线 */}
-      <Strikethrough />
+      <Strikethrough editor={editor} editorState={editorState} />
       <Divider type="vertical" />
       {/* 字体颜色 */}
-      <FontColorSelector editor={editor} />
-      {!isButtonSelected && <FontBackgroundSelector editor={editor} />}
+      <FontColorSelector editor={editor} editorState={editorState} />
+      {!isButtonSelected && <FontBackgroundSelector editor={editor} editorState={editorState} />}
       {/* 字体背景颜色 */}
 
       <Divider type="vertical" />
       {/*链接*/}
-      <Hyperlinks />
+      <Hyperlinks editor={editor} editorState={editorState} paramConfigs={paramConfigs} />
     </Space>
   );
 };
 
 // 图片菜单
-const ImageMenu: FC<{ editor: Editor }> = ({ editor }) => {
+const ImageMenu: FC<SmartBubbleMenuProps> = ({ editor }) => {
   const imageAttributes = editor.getAttributes('image');
   const { src, width: currentWidth, height: currentHeight } = imageAttributes;
 
@@ -167,12 +170,12 @@ const ImageMenu: FC<{ editor: Editor }> = ({ editor }) => {
 };
 
 // 按钮菜单
-const ButtonMenu: FC<{ editor: Editor }> = ({ editor }) => {
-  return <TextFormattingMenu editor={editor} isButtonSelected={true} />;
+const ButtonMenu: FC<CommonBarProps> = ({ editor, editorState }) => {
+  return <TextFormattingMenu editor={editor} editorState={editorState} isButtonSelected={true} />;
 };
 
 // 表格菜单
-const TableMenu: FC<{ editor: Editor }> = ({ editor }) => {
+const TableMenu: FC<CommonBarProps> = ({ editor }) => {
   const handleAddRowBefore = () => {
     editor.chain().focus().addRowBefore().run();
   };
@@ -288,9 +291,7 @@ const TableMenu: FC<{ editor: Editor }> = ({ editor }) => {
   );
 };
 
-export const SmartBubbleMenu: FC = () => {
-  const { editor, editorState } = useEmailCodeContext();
-
+export const SmartBubbleMenu: FC<SmartBubbleMenuProps> = ({ editor, editorState, paramConfigs }) => {
   // 检查选中文本是否在第一行
   const isSelectionInFirstLine = useMemo(() => {
     if (!editor) return false;
@@ -342,13 +343,13 @@ export const SmartBubbleMenu: FC = () => {
     switch (selectionType) {
       case 'text':
       case 'link':
-        return <TextFormattingMenu editor={editor} />;
+        return <TextFormattingMenu editor={editor} editorState={editorState} paramConfigs={paramConfigs} />;
       case 'image':
-        return <ImageMenu editor={editor} />;
+        return <ImageMenu editor={editor} editorState={editorState} />;
       case 'button':
-        return <ButtonMenu editor={editor} />;
+        return <ButtonMenu editor={editor} editorState={editorState} />;
       case 'table':
-        return <TableMenu editor={editor} />;
+        return <TableMenu editor={editor} editorState={editorState} />;
       default:
         return null;
     }

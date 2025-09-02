@@ -1,10 +1,12 @@
-import React, { FC, useState } from 'react';
+import React, { FC, useCallback, useState } from 'react';
 import { ToolbarButton } from '../ToolbarButton';
 import { Link, Link2Off } from 'lucide-react';
 import { Dropdown, MenuProps, message } from '@antd';
-import { useEmailCodeContext } from '../../emailCodeContext';
 import styles from './index.less';
 import { EMAIL_LINK_TYPE, LinkFormValues, LinkModal } from './LinkModal';
+import _ from 'lodash';
+import { EmailCodeProps } from '../../index';
+import { CommonBarProps } from '@/pages/email-code/components/EmailCode/MenuBar/type';
 
 enum HYPER_LINKS_TYPE {
   // 插入链接
@@ -15,15 +17,15 @@ enum HYPER_LINKS_TYPE {
   REMOVE = 'remove',
 }
 
-export interface HyperlinksProps {
+export type HyperlinksProps = CommonBarProps & {
   children?: React.ReactNode;
   allowDirectInsert?: boolean; // 是否允许直接插入链接（无需选中文本）
-}
+} & Pick<EmailCodeProps, 'paramConfigs'>;
 
-export const Hyperlinks: FC<HyperlinksProps> = ({ children, allowDirectInsert = false }) => {
-  const { editor, editorState } = useEmailCodeContext();
+export const Hyperlinks: FC<HyperlinksProps> = ({ children, allowDirectInsert = false, editor, editorState, paramConfigs = {} }) => {
   const [modalVisible, setModalVisible] = useState(false);
-  const [editingLink, setEditingLink] = useState<(LinkFormValues & { target?: string }) | undefined>(undefined);
+  const [editingLink, setEditingLink] = useState<LinkFormValues | undefined>(undefined);
+  const { links = [] } = paramConfigs;
 
   /**
    * 构建文本链接的表单数据
@@ -35,12 +37,10 @@ export const Hyperlinks: FC<HyperlinksProps> = ({ children, allowDirectInsert = 
     const selectedText = editor.state.doc.textBetween(from, to, '');
 
     return {
-      href: '',
-      target: '_blank',
-      displayText: selectedText || '',
-      url: '',
-      shortUrl: '',
-      enableTracking: false,
+      formValues: {
+        href: '',
+        displayText: selectedText || '',
+      },
       type: EMAIL_LINK_TYPE.TEXT,
     };
   };
@@ -55,19 +55,15 @@ export const Hyperlinks: FC<HyperlinksProps> = ({ children, allowDirectInsert = 
 
     return {
       href: '',
-      target: '_blank',
-      url: '',
-      shortUrl: '',
-      enableTracking: false,
       type: EMAIL_LINK_TYPE.IMAGE,
-      imgSrc: imageAttrs.src || '', // 图片的源URL
+      nodeAttrs: imageAttrs,
     };
   };
 
   /**
    * 构建编辑链接的表单数据
    */
-  const buildLinkFormData = () => {
+  const buildLinkFormData = useCallback(() => {
     if (!editor || !editorState.isLink) return null;
 
     // 获取当前链接的属性和显示文本
@@ -76,36 +72,26 @@ export const Hyperlinks: FC<HyperlinksProps> = ({ children, allowDirectInsert = 
     const displayText = editor.state.doc.textBetween(from, to, '');
 
     const linkType = editorState.isImageSelected ? EMAIL_LINK_TYPE.IMAGE : EMAIL_LINK_TYPE.TEXT;
-    const editData: LinkFormValues & { target?: string } = {
+
+    // 通过 data-key 获取 paramsNote 中的额外属性
+    const linkKey = linkAttrs?.key;
+
+    // const extraParams = linkKey ? paramsDescription?.[linkKey] || {} : {};
+    const extraParams = _.find(links, { key: linkKey });
+
+    return {
+      formValues: extraParams,
       href: linkAttrs.href || '',
-      target: linkAttrs.target || '_blank',
-      displayText: displayText,
-      url: linkAttrs.url || '',
-      shortUrl: linkAttrs.shortUrl || '',
-      enableTracking: linkAttrs.enableTracking || false,
+      displayText,
       type: linkType,
     };
-
-    // 如果是图片类型，添加图片源
-    if (linkType === EMAIL_LINK_TYPE.IMAGE) {
-      const imageAttrs = editorState.imageAttributes;
-      editData.imgSrc = imageAttrs.src || '';
-    }
-
-    return editData;
-  };
+  }, [links, editorState, editor]);
 
   /**
    * 构建直接插入链接的表单数据（无需选中文本）
    */
   const buildDirectInsertLinkData = () => {
     return {
-      href: '',
-      target: '_blank',
-      displayText: '', // 让用户在弹窗中输入显示文本
-      url: '',
-      shortUrl: '',
-      enableTracking: false,
       type: EMAIL_LINK_TYPE.TEXT,
     };
   };
@@ -113,13 +99,7 @@ export const Hyperlinks: FC<HyperlinksProps> = ({ children, allowDirectInsert = 
   //构建插入button按钮
   const buildButtonLinkData = () => {
     return {
-      href: '',
-      target: '_blank',
-      displayText: '', // 让用户在弹窗中输入显示文本
-      url: '',
-      shortUrl: '',
-      enableTracking: false,
-      type: EMAIL_LINK_TYPE.TEXT,
+      type: EMAIL_LINK_TYPE.BUTTON,
     };
   };
 
@@ -280,7 +260,15 @@ export const Hyperlinks: FC<HyperlinksProps> = ({ children, allowDirectInsert = 
           />
         )}
       </Dropdown>
-      <LinkModal key={editingLink?.href} visible={modalVisible} onCancel={handleModalCancel} initialValues={editingLink} />
+      <LinkModal
+        key={Date.now()}
+        visible={modalVisible}
+        onCancel={handleModalCancel}
+        initialValues={editingLink}
+        editor={editor}
+        editorState={editorState}
+        paramConfigs={paramConfigs}
+      />
     </>
   );
 };

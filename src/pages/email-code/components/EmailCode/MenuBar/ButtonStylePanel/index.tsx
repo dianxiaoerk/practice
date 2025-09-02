@@ -1,11 +1,12 @@
 import React, { FC, useEffect, useState, useRef } from 'react';
 import { Space, InputNumber, Input } from '@antd';
-import { useEmailCodeContext } from '../../emailCodeContext';
 import styles from './index.less';
 import { BackgroundPopover, BackgroundConfig } from './BackgroundPopover';
+import { CommonBarProps } from '@/pages/email-code/components/EmailCode/MenuBar/type';
 
-export const ButtonStylePanel: FC = () => {
-  const { editor, editorState } = useEmailCodeContext();
+type ButtonStylePanelProps = CommonBarProps;
+
+export const ButtonStylePanel: FC<ButtonStylePanelProps> = ({ editor, editorState }) => {
   const [buttonAttrs, setButtonAttrs] = useState({
     text: '按钮',
     width: 120,
