@@ -71,8 +71,11 @@ export const ButtonStylePanel: FC<ButtonStylePanelProps> = ({ editor, editorStat
   const updateButtonAttrs = (newAttrs: Partial<typeof buttonAttrs>) => {
     if (!editor || !editorState.isButtonSelected) return;
 
-    // 简单地更新属性，让防抖机制和智能检测处理选中状态
-    editor.chain().updateAttributes('customButton', newAttrs).run();
+    // 获取当前选中的按钮位置
+    const { from } = editor.state.selection;
+
+    // 更新属性并重新选中按钮
+    editor.chain().updateAttributes('customButton', newAttrs).setNodeSelection(from).run();
   };
 
   const handleTextChange = (e: React.ChangeEvent<HTMLInputElement>) => {

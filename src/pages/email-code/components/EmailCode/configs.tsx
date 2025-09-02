@@ -9,6 +9,7 @@ import { Table, TableRow, TableHeader, TableCell } from '@tiptap/extension-table
 
 import { useCallback, useState, useMemo, useEffect, RefObject } from 'react';
 import { Editor } from '@tiptap/core';
+import { Plugin, PluginKey, TextSelection } from 'prosemirror-state';
 import styles from './index.less';
 import IndentExtension from './IndentExtension';
 import { CustomButtonExtension } from './CustomButtonExtension';
@@ -145,7 +146,7 @@ const extensions = [
     },
   }),
   Link.configure({
-    openOnClick: true,
+    openOnClick: false,
     autolink: true,
     defaultProtocol: 'https',
     HTMLAttributes: {
@@ -158,6 +159,38 @@ const extensions = [
         key: createCustomAttribute('key'),
         type: createCustomAttribute('type'),
       };
+    },
+
+    addProseMirrorPlugins() {
+      return [
+        ...(this.parent?.() || []),
+        // 添加链接点击处理插件
+        new Plugin({
+          key: new PluginKey('linkClickHandler'),
+          props: {
+            handleDOMEvents: {
+              click: (view, event) => {
+                const target = event.target as HTMLElement;
+
+                if (target.tagName === 'A' && target.closest('.ProseMirror')) {
+                  event.preventDefault();
+
+                  // 从 DOM 元素的开始和结束位置计算范围
+                  const startPos = view.posAtDOM(target, 0);
+                  const endPos = view.posAtDOM(target, target.childNodes.length);
+
+                  if (startPos >= 0 && endPos >= 0 && endPos > startPos) {
+                    // 选中整个链接文本
+                    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, startPos, endPos)));
+                    return true;
+                  }
+                }
+                return false;
+              },
+            },
+          },
+        }),
+      ];
     },
   }),
   Table.configure({

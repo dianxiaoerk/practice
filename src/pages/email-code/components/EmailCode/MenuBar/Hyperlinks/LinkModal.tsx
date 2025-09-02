@@ -144,7 +144,7 @@ export const LinkModal: FC<LinkModalProps> = ({ visible, onCancel, initialValues
     // 如果显示文本有变化，更新文本内容
     const currentText = editor.state.doc.textBetween(from, to, '');
     if (displayText && displayText !== currentText) {
-      editor.chain().focus().insertContent(displayText).run();
+      editor.chain().focus().setTextSelection({ from, to }).deleteSelection().insertContent(displayText).run();
     }
   };
 
