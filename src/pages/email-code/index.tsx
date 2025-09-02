@@ -1,12 +1,32 @@
 import { Form, Input } from '@antd';
 import styles from './index.less';
-import EmailCode, { EmailCodeRef } from '@/pages/email-code/components/EmailCode';
+import EmailCode, { EmailCodeRef } from './components/EmailCode';
 import { InsertContent } from './components/InsertContent';
 import { useRef } from 'react';
+import { LinkParams } from './components/EmailCode/MenuBar/type';
 
 const EmailCodePage = () => {
   const [form] = Form.useForm();
   const emailCodeRef = useRef<EmailCodeRef>(null);
+
+  const handleLinksParams = (key: string, data: LinkParams, operate: 'edit' | 'add' | 'delete', prevLinks: LinkParams[]) => {
+    let finalLinks: LinkParams[] = [];
+    switch (operate) {
+      case 'edit':
+        finalLinks = prevLinks?.map((item) => {
+          if (item.key === key) return data;
+          return item;
+        });
+        break;
+      case 'delete':
+        finalLinks = prevLinks?.filter((item) => item.key !== key);
+        break;
+      default:
+        finalLinks = [...prevLinks, data];
+        break;
+    }
+    form?.setFieldValue(['email', 'links'], finalLinks);
+  };
 
   return (
     <Form form={form} labelCol={{ span: 2 }} wrapperCol={{ span: 22 }}>
@@ -41,21 +61,7 @@ const EmailCodePage = () => {
                       links,
                       onParamsChange: (key, data, operate) => {
                         if (key?.includes('_.link')) {
-                          switch (operate) {
-                            case 'edit':
-                              form?.setFieldValue(
-                                ['email', 'links'],
-                                links?.map((item: Record<string, any>) => {
-                                  if (item?.key === key) return data;
-                                  return item;
-                                }),
-                              );
-                              break;
-                            case 'remove':
-                              break;
-                            default:
-                              form?.setFieldValue(['email', 'links'], [...links, data]);
-                          }
+                          handleLinksParams(key, data, operate, links);
                           return;
                         }
                         form?.setFieldValue(['email', 'paramsDescription'], {

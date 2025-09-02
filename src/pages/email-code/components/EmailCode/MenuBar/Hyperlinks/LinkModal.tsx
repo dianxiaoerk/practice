@@ -5,6 +5,7 @@ import styles from './index.less';
 import { ExternalLink } from 'lucide-react';
 import { EmailCodeProps } from '../../index';
 import { EditorConfig, generateNextKey } from '../../configs';
+import { LinkParams } from '@/pages/email-code/components/EmailCode/MenuBar/type';
 
 export enum EMAIL_LINK_TYPE {
   TEXT = 'text',
@@ -19,6 +20,7 @@ export interface LinkFormValues {
   formValues?: Record<string, any>;
   /** 节点属性 */
   nodeAttrs?: Record<string, any>;
+  key?: string;
 }
 
 type LinkModalProps = {
@@ -92,14 +94,14 @@ export const LinkModal: FC<LinkModalProps> = ({ visible, onCancel, initialValues
   /**
    * 构建链接属性对象
    */
-  const buildLinkAttributes = (values: LinkFormValues, type: EMAIL_LINK_TYPE) => {
+  const buildLinkAttributes = (values: LinkFormValues, type: EMAIL_LINK_TYPE, key: string = '') => {
     const { href, formValues = {} } = values;
 
     if (type === EMAIL_LINK_TYPE.BUTTON) {
       return {
         href,
-        target: '_blank',
         formValues,
+        key,
       };
     }
 
@@ -107,22 +109,18 @@ export const LinkModal: FC<LinkModalProps> = ({ visible, onCancel, initialValues
     const { enableTracking, shortUrl } = formValues;
     return {
       href: enableTracking && shortUrl ? shortUrl : href,
-      target: '_blank',
       formValues,
+      key,
     };
   };
 
   /**
    * 生成图片链接的HTML字符串
    */
-  const generateImageLinkHTML = (linkAttributes: any, imageSrc: string, displayText?: string) => {
-    const { href, target, extra = {} } = linkAttributes;
+  const generateImageLinkHTML = (linkAttributes: any, imageSrc: string, key: string) => {
+    const { href, target } = linkAttributes;
 
-    // 生成唯一 key 并存储 extra 参数到外部
-    const key = generateNextKey(links);
-    onParamsChange?.(key, extra, 'add');
-
-    return `<a href="${href}" target="${target}" data-key="${key}"><img src="${imageSrc}" alt="${displayText || ''}" class="custom-image" /></a>`;
+    return `<a href="${href}" target="${target}" data-key="${key}"><img src="${imageSrc}"  class="custom-image" /></a>`;
   };
 
   /**
@@ -132,7 +130,7 @@ export const LinkModal: FC<LinkModalProps> = ({ visible, onCancel, initialValues
     const { displayText, formValues = {} } = values;
     const { from, to } = selection;
     const key = linkAttributes?.key;
-    onParamsChange?.(key, formValues, 'edit');
+    onParamsChange?.(key, formValues as LinkParams, 'edit');
 
     // 更新链接属性 - 只存储基础属性和 key
     const attributesToUpdate = {
@@ -154,10 +152,23 @@ export const LinkModal: FC<LinkModalProps> = ({ visible, onCancel, initialValues
    * 处理插入新的图片链接
    */
   const handleInsertImageLink = (linkAttributes: any, values: LinkFormValues) => {
-    const { displayText, formValues = {} } = values;
-    const imageSrc = formValues.imgSrc || (initialValues as any)?.imgSrc || '';
+    const { formValues = {} } = values;
+    // 从 nodeAttrs 中获取图片源，这是图片属性的正确位置
+    const imageSrc = initialValues?.nodeAttrs?.src || formValues.imgSrc || '';
 
-    const linkHTML = generateImageLinkHTML(linkAttributes, imageSrc, displayText);
+    // 生成唯一 key 并存储 extra 参数到外部
+    const key = generateNextKey(links);
+
+    const linkHTML = generateImageLinkHTML(linkAttributes, imageSrc, key);
+
+    onParamsChange?.(
+      key,
+      {
+        ...formValues,
+        key,
+      },
+      'add',
+    );
 
     // 删除当前图片，然后插入带链接的图片
     editor.chain().focus().deleteSelection().insertContent(linkHTML).run();
@@ -170,7 +181,7 @@ export const LinkModal: FC<LinkModalProps> = ({ visible, onCancel, initialValues
     const { displayText, formValues = {} } = values;
     const { from } = selection;
 
-    // 生成唯一 key 并存储 extra 参数到外部
+    // 生成唯一 key
     const key = generateNextKey(links);
     onParamsChange?.(
       key,
@@ -215,7 +226,7 @@ export const LinkModal: FC<LinkModalProps> = ({ visible, onCancel, initialValues
     if (isButtonSelected) {
       // 生成唯一 key 并存储 extra 参数到外部
       const key = generateNextKey(links);
-      onParamsChange?.(key, formValues, 'add');
+      onParamsChange?.(key, formValues as LinkParams, 'add');
 
       // 更新现有按钮的链接属性，只存储 href 和 key
       editor
@@ -241,10 +252,9 @@ export const LinkModal: FC<LinkModalProps> = ({ visible, onCancel, initialValues
       const { values, isImageLink, isButtonLink, selection } = preparedData;
 
       // 2. 构建链接属性
-      const linkAttributes = buildLinkAttributes(values, initialValues?.type || EMAIL_LINK_TYPE.TEXT);
-
+      const linkAttributes = buildLinkAttributes(values, initialValues?.type || EMAIL_LINK_TYPE.TEXT, initialValues?.key);
       // 3. 根据编辑模式处理
-      if (initialValues?.href) {
+      if (initialValues?.key) {
         // 编辑现有链接
         if (isButtonLink) {
           handleInsertButtonLink(linkAttributes, values);
@@ -335,9 +345,28 @@ export const LinkModal: FC<LinkModalProps> = ({ visible, onCancel, initialValues
   };
 
   const ButtonForm = () => {
+    const buttonAttrs = initialValues?.nodeAttrs || {};
+
     return (
       <>
-        <Form.Item label="显示为：">button</Form.Item>
+        <Form.Item label="显示为：">
+          {/* 显示当前按钮的样式预览 */}
+          <div
+            style={{
+              display: 'inline-block',
+              padding: '8px 16px',
+              backgroundColor: buttonAttrs.backgroundColor || '#1890ff',
+              color: buttonAttrs.color || '#ffffff',
+              borderRadius: buttonAttrs.borderRadius || '4px',
+              border: `2px solid ${buttonAttrs.borderColor || buttonAttrs.backgroundColor || '#1890ff'}`,
+              cursor: 'pointer',
+              fontSize: '14px',
+              fontWeight: 500,
+            }}
+          >
+            {buttonAttrs.text || '按钮'}
+          </div>
+        </Form.Item>
         <Form.Item label={'链接地址'} required>
           <Form.Item
             name="url"

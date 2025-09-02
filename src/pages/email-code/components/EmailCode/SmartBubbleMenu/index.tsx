@@ -44,9 +44,8 @@ const TextFormattingMenu: FC<SmartBubbleMenuProps & { isButtonSelected?: boolean
       <Divider type="vertical" />
       {/* 字体颜色 */}
       <FontColorSelector editor={editor} editorState={editorState} />
-      {!isButtonSelected && <FontBackgroundSelector editor={editor} editorState={editorState} />}
       {/* 字体背景颜色 */}
-
+      {!isButtonSelected && <FontBackgroundSelector editor={editor} editorState={editorState} />}
       <Divider type="vertical" />
       {/*链接*/}
       <Hyperlinks editor={editor} editorState={editorState} paramConfigs={paramConfigs} />
@@ -55,7 +54,7 @@ const TextFormattingMenu: FC<SmartBubbleMenuProps & { isButtonSelected?: boolean
 };
 
 // 图片菜单
-const ImageMenu: FC<SmartBubbleMenuProps> = ({ editor }) => {
+const ImageMenu: FC<SmartBubbleMenuProps> = ({ editor, editorState, paramConfigs }) => {
   const imageAttributes = editor.getAttributes('image');
   const { src, width: currentWidth, height: currentHeight } = imageAttributes;
 
@@ -162,16 +161,17 @@ const ImageMenu: FC<SmartBubbleMenuProps> = ({ editor }) => {
       <ToolbarButton onClick={handleZoomIn} title="放大图片" Icon={ZoomInOutlined} />
       <ToolbarButton onClick={handleZoomOut} title="缩小图片" Icon={ZoomOutOutlined} />
       <ToolbarButton onClick={handleResetSize} title="重置大小" Icon={() => <span>1:1</span>} />
-
       <Divider type="vertical" />
       <ToolbarButton onClick={handleDeleteImage} title="删除图片" Icon={Trash2} />
+      <Divider type="vertical" />
+      <Hyperlinks editor={editor} editorState={editorState} paramConfigs={paramConfigs} />
     </Space>
   );
 };
 
 // 按钮菜单
-const ButtonMenu: FC<CommonBarProps> = ({ editor, editorState }) => {
-  return <TextFormattingMenu editor={editor} editorState={editorState} isButtonSelected={true} />;
+const ButtonMenu: FC<SmartBubbleMenuProps> = ({ editor, editorState, paramConfigs }) => {
+  return <TextFormattingMenu editor={editor} editorState={editorState} isButtonSelected={true} paramConfigs={paramConfigs} />;
 };
 
 // 表格菜单
@@ -345,9 +345,9 @@ export const SmartBubbleMenu: FC<SmartBubbleMenuProps> = ({ editor, editorState,
       case 'link':
         return <TextFormattingMenu editor={editor} editorState={editorState} paramConfigs={paramConfigs} />;
       case 'image':
-        return <ImageMenu editor={editor} editorState={editorState} />;
+        return <ImageMenu editor={editor} editorState={editorState} paramConfigs={paramConfigs} />;
       case 'button':
-        return <ButtonMenu editor={editor} editorState={editorState} />;
+        return <ButtonMenu editor={editor} editorState={editorState} paramConfigs={paramConfigs} />;
       case 'table':
         return <TableMenu editor={editor} editorState={editorState} />;
       default:

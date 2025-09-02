@@ -84,6 +84,8 @@ export const Hyperlinks: FC<HyperlinksProps> = ({ children, allowDirectInsert = 
       href: linkAttrs.href || '',
       displayText,
       type: linkType,
+      key: linkKey,
+      nodeAttrs: linkType === EMAIL_LINK_TYPE.IMAGE ? editorState.imageAttributes : undefined,
     };
   }, [links, editorState, editor]);
 
@@ -98,8 +100,20 @@ export const Hyperlinks: FC<HyperlinksProps> = ({ children, allowDirectInsert = 
 
   //构建插入button按钮
   const buildButtonLinkData = () => {
+    if (!editor || !editorState.isButtonSelected) return null;
+
+    // 获取当前选中按钮的属性
+    const buttonAttrs = editorState.buttonAttributes;
+
+    // 如果按钮已有链接，获取对应的参数数据
+    const buttonKey = buttonAttrs.key;
+    const existingLinkData = buttonKey ? _.find(links, { key: buttonKey }) : null;
+
     return {
       type: EMAIL_LINK_TYPE.BUTTON,
+      nodeAttrs: buttonAttrs, // 保存按钮结构属性
+      href: buttonAttrs.href || '', // 如果按钮已有链接，回显
+      formValues: existingLinkData || {}, // 回显已有的链接参数
     };
   };
 
