@@ -15,6 +15,7 @@ export interface CustomButtonAttributes {
   fontSize: number;
   underline: boolean;
   strikethrough: boolean;
+  key: string;
 }
 
 declare module '@tiptap/core' {
@@ -92,6 +93,13 @@ export const CustomButtonExtension = Node.create<{}, CustomButtonAttributes>({
         parseHTML: (element) => element.getAttribute('data-href') || '',
         renderHTML: (attributes) => ({
           'data-href': attributes.href,
+        }),
+      },
+      key: {
+        default: '',
+        parseHTML: (element) => element.getAttribute('data-key') || '',
+        renderHTML: (attributes) => ({
+          'data-key': attributes.key,
         }),
       },
       fontSize: {

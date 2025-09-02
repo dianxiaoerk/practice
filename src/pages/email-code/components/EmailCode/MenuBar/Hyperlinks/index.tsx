@@ -73,10 +73,8 @@ export const Hyperlinks: FC<HyperlinksProps> = ({ children, allowDirectInsert = 
 
     const linkType = editorState.isImageSelected ? EMAIL_LINK_TYPE.IMAGE : EMAIL_LINK_TYPE.TEXT;
 
-    // 通过 data-key 获取 paramsNote 中的额外属性
     const linkKey = linkAttrs?.key;
 
-    // const extraParams = linkKey ? paramsDescription?.[linkKey] || {} : {};
     const extraParams = _.find(links, { key: linkKey });
 
     return {
@@ -105,15 +103,16 @@ export const Hyperlinks: FC<HyperlinksProps> = ({ children, allowDirectInsert = 
     // 获取当前选中按钮的属性
     const buttonAttrs = editorState.buttonAttributes;
 
-    // 如果按钮已有链接，获取对应的参数数据
-    const buttonKey = buttonAttrs.key;
-    const existingLinkData = buttonKey ? _.find(links, { key: buttonKey }) : null;
+    // 如果按钮已有链接，从按钮属性中获取 key
+    const linkKey = buttonAttrs.key;
+    const existingLinkData = linkKey ? _.find(links, { key: linkKey }) : null;
 
     return {
       type: EMAIL_LINK_TYPE.BUTTON,
       nodeAttrs: buttonAttrs, // 保存按钮结构属性
       href: buttonAttrs.href || '', // 如果按钮已有链接，回显
       formValues: existingLinkData || {}, // 回显已有的链接参数
+      key: linkKey, // 添加 key 用于编辑时识别
     };
   };
 
@@ -166,7 +165,16 @@ export const Hyperlinks: FC<HyperlinksProps> = ({ children, allowDirectInsert = 
       return;
     }
 
-    const editData = buildLinkFormData();
+    let editData = null;
+
+    if (editorState.isButtonSelected && editorState.buttonAttributes?.href) {
+      // 编辑按钮链接
+      editData = buildButtonLinkData();
+    } else {
+      // 编辑文本/图片链接
+      editData = buildLinkFormData();
+    }
+
     if (editData) {
       setEditingLink(editData);
       setModalVisible(true);
@@ -181,8 +189,20 @@ export const Hyperlinks: FC<HyperlinksProps> = ({ children, allowDirectInsert = 
       message.warning('当前位置没有链接');
       return;
     }
-    editor.chain().focus().unsetLink().run();
-    message.success('链接已移除');
+
+    if (editorState.isButtonSelected && editorState.buttonAttributes?.href) {
+      // 移除按钮链接 - 移除 href 和 key 属性
+      const buttonKey = editorState.buttonAttributes?.key;
+      if (buttonKey) {
+        paramConfigs?.onParamsChange?.(buttonKey, { key: buttonKey } as any, 'delete');
+      }
+      editor.chain().focus().updateAttributes('customButton', { href: null, key: null }).run();
+      message.success('按钮链接已移除');
+    } else {
+      // 移除文本/图片链接
+      editor.chain().focus().unsetLink().run();
+      message.success('链接已移除');
+    }
   };
 
   const handleMenuClick = ({ key }: { key: string }) => {
@@ -213,10 +233,11 @@ export const Hyperlinks: FC<HyperlinksProps> = ({ children, allowDirectInsert = 
     const items: MenuProps['items'] = [];
 
     // 检查是否可以插入链接
-    const canInsert = (editorState.hasSelection || editorState.isImageSelected || allowDirectInsert) && !editorState.isLink;
+    const canInsert =
+      (editorState.hasSelection || editorState.isImageSelected || editorState.isButtonSelected || allowDirectInsert) && !editorState.isLink;
 
     if (canInsert) {
-      // 有选中内容、选中图片、或允许直接插入，且不在链接上，显示插入链接
+      // 有选中内容、选中图片、选中按钮、或允许直接插入，且不在链接上，显示插入链接
       const insertLabel = allowDirectInsert && !editorState.hasSelection && !editorState.isImageSelected ? '插入文本链接' : '插入超链接';
 
       items.push({

@@ -226,7 +226,7 @@ export const LinkModal: FC<LinkModalProps> = ({ visible, onCancel, initialValues
     if (isButtonSelected) {
       // 生成唯一 key 并存储 extra 参数到外部
       const key = generateNextKey(links);
-      onParamsChange?.(key, formValues as LinkParams, 'add');
+      onParamsChange?.(key, { ...formValues, key }, 'add');
 
       // 更新现有按钮的链接属性，只存储 href 和 key
       editor

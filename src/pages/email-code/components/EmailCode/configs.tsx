@@ -40,26 +40,12 @@ export const generateNextKey = (data: ParamConfigs['links'] = [], prefix = '_.li
     .filter((key) => key.startsWith(prefix))
     .map((key) => {
       const match = key.match(/(\d+)$/);
-      return match ? parseInt(match?.[1]) : 0;
+      return match ? parseInt(match?.[1] || '0') : 0;
     });
 
   const maxNumber = Math.max(...numbers);
   return `${prefix}${maxNumber + 1}`;
 };
-
-// // 辅助函数：创建布尔类型的自定义属性配置
-// const createBooleanAttribute = (attributeName: string, defaultValue: boolean = false) => ({
-//   default: defaultValue,
-//   parseHTML: (element: Element) => element.getAttribute(`data-${attributeName}`) === 'true',
-//   renderHTML: (attributes: Record<string, any>) => {
-//     if (!attributes[attributeName]) {
-//       return {};
-//     }
-//     return {
-//       [`data-${attributeName}`]: attributes[attributeName],
-//     };
-//   },
-// });
 
 const extensions = [
   TextStyleKit,
@@ -264,8 +250,8 @@ export const useGetEmailCodeEditorConfigs = ({ value: initialContent, onChange: 
         canUndo: ctx.editor.can().chain().undo().run() ?? false,
         canRedo: ctx.editor.can().chain().redo().run() ?? false,
         fontFamily: ctx.editor.getAttributes('textStyle').fontFamily || '',
-        // 添加链接相关状态
-        isLink: ctx.editor.isActive('link') ?? false,
+        // 添加链接相关状态 - 包括文本/图片链接和按钮链接
+        isLink: (ctx.editor.isActive('link') || (ctx.editor.isActive('customButton') && ctx.editor.getAttributes('customButton')?.href)) ?? false,
         linkAttributes: ctx.editor.getAttributes('link'),
         hasSelection: !ctx.editor.state.selection.empty,
         // 添加图片选择状态
@@ -312,11 +298,6 @@ export const useGetEmailCodeEditorConfigs = ({ value: initialContent, onChange: 
       };
     },
   });
-
-  // const getLinkIndex = useCallback(() => {
-  //   const allKeys = initialLinks?.map((item) => item.key);
-  //   return generateNextKey(allKeys);
-  // }, [initialLinks]);
 
   return {
     editor,

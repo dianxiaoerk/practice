@@ -18,6 +18,7 @@ export const CustomButtonNodeView: React.FC<NodeViewProps> = ({ node, selected, 
     fontSize = 14,
     underline = false,
     strikethrough = false,
+    key,
   } = attrs;
 
   // 构建文本装饰样式
@@ -118,6 +119,7 @@ export const CustomButtonNodeView: React.FC<NodeViewProps> = ({ node, selected, 
           onMouseMove={handleMouseMove}
           onDoubleClick={handleDoubleClick}
           data-type="custom-button"
+          data-key={key}
         >
           {text}
         </a>
