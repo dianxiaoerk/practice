@@ -1,11 +1,11 @@
 import { FC, ReactNode } from 'react';
 import { ToolbarButton } from '../ToolbarButton';
 import { Image } from 'lucide-react';
-import { EditorConfig } from '../../configs';
+import { CommonBarProps } from '../type';
 
 type InsertImageProps = {
   children?: ReactNode;
-} & Pick<EditorConfig, 'editor'>;
+} & CommonBarProps;
 
 export const InsertImage: FC<InsertImageProps> = ({ children, editor }) => {
   // 图片插入功能

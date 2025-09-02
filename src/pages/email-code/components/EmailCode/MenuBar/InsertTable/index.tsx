@@ -3,7 +3,7 @@ import { Dropdown } from '@antd';
 import { ToolbarButton } from '../ToolbarButton';
 import { Grid3X3 } from 'lucide-react';
 import styles from './index.less';
-import { EditorConfig } from '../../configs';
+import { CommonBarProps } from '../type';
 
 interface TableGridSelectorProps {
   onTableSelect: (rows: number, cols: number) => void;
@@ -59,7 +59,7 @@ const TableGridSelector: FC<TableGridSelectorProps> = ({ onTableSelect, maxRows 
 
 type InsertTableProps = {
   children?: ReactNode;
-} & Pick<EditorConfig, 'editor'>;
+} & CommonBarProps;
 
 export const InsertTable: FC<InsertTableProps> = ({ children, editor }) => {
   const [open, setOpen] = useState(false);

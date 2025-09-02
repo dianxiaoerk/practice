@@ -1,13 +1,14 @@
 import styles from './index.less';
 
 import { EditorContent } from '@tiptap/react';
-import { useRef } from 'react';
+import { useRef, forwardRef, useImperativeHandle } from 'react';
 
 import { useGetEmailCodeEditorConfigs, useGetSourceModeConfigs, useTableDragBounds } from './configs';
 import { MenuBar } from './MenuBar';
 import { SmartBubbleMenu } from './SmartBubbleMenu';
 import { ButtonStylePanel } from './MenuBar/ButtonStylePanel';
 import { ParamConfigs } from './MenuBar/type';
+import { Editor } from '@tiptap/core';
 
 export type EmailCodeProps = {
   value?: string;
@@ -15,7 +16,13 @@ export type EmailCodeProps = {
   paramConfigs?: ParamConfigs;
 };
 
-export default ({ value, onChange, paramConfigs }: EmailCodeProps) => {
+export interface EmailCodeRef {
+  editor: Editor | null;
+  editorState: any;
+  paramConfigs: ParamConfigs;
+}
+
+const EmailCode = forwardRef<EmailCodeRef, EmailCodeProps>(({ value, onChange, paramConfigs = {} }, ref) => {
   const { editor, editorState } = useGetEmailCodeEditorConfigs({ value, onChange });
   const editorRef = useRef<HTMLDivElement>(null);
 
@@ -23,6 +30,17 @@ export default ({ value, onChange, paramConfigs }: EmailCodeProps) => {
 
   // 使用表格拖拽边界控制 Hook
   useTableDragBounds(editor, sourceMode, editorRef);
+
+  // 暴露 ref 接口
+  useImperativeHandle(
+    ref,
+    () => ({
+      editor,
+      editorState,
+      paramConfigs,
+    }),
+    [editor, editorState, paramConfigs],
+  );
 
   // 切换预览模式
   // const togglePreviewMode = () => {
@@ -69,4 +87,6 @@ export default ({ value, onChange, paramConfigs }: EmailCodeProps) => {
       {/*{sourceMode ? <SourceEditor /> : previewMode ? <EmailPreview /> : <EditorContent className={styles.editorContentWrapper} editor={editor} />}*/}
     </>
   );
-};
+});
+
+export default EmailCode;

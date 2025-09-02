@@ -1,14 +1,15 @@
 import { Form, Input } from '@antd';
 import styles from './index.less';
-import EmailCode from '@/pages/email-code/components/EmailCode';
+import EmailCode, { EmailCodeRef } from '@/pages/email-code/components/EmailCode';
 import { InsertContent } from './components/InsertContent';
+import { useRef } from 'react';
 
 const EmailCodePage = () => {
   const [form] = Form.useForm();
+  const emailCodeRef = useRef<EmailCodeRef>(null);
 
   return (
     <Form form={form} labelCol={{ span: 2 }} wrapperCol={{ span: 22 }}>
-      {/*<EmailCodeProvider>*/}
       <div className={styles.emailContentWrapper}>
         <div className={styles.contentEditor}>
           <Form.Item label={'主题'}>
@@ -34,6 +35,7 @@ const EmailCodePage = () => {
               return (
                 <Form.Item label={'正文：'} name={['email', 'content']}>
                   <EmailCode
+                    ref={emailCodeRef}
                     paramConfigs={{
                       paramsDescription,
                       links,
@@ -54,7 +56,6 @@ const EmailCodePage = () => {
                             default:
                               form?.setFieldValue(['email', 'links'], [...links, data]);
                           }
-
                           return;
                         }
                         form?.setFieldValue(['email', 'paramsDescription'], {
@@ -64,42 +65,16 @@ const EmailCodePage = () => {
                       },
                     }}
                   />
-                  {/*<EmailCodeContainer*/}
-                  {/*  paramsDescription={paramsDescription}*/}
-                  {/*  links={links}*/}
-                  {/*  onParamsChange={(key, data, operate) => {*/}
-                  {/*    if (key?.includes('_.link')) {*/}
-                  {/*      switch (operate) {*/}
-                  {/*        case 'edit':*/}
-                  {/*          form?.setFieldValue(*/}
-                  {/*            ['email', 'links'],*/}
-                  {/*            links?.map((item: Record<string, any>) => {*/}
-                  {/*              if (item?.key === key) return data;*/}
-                  {/*              return item;*/}
-                  {/*            }),*/}
-                  {/*          );*/}
-                  {/*          break;*/}
-                  {/*        case 'remove':*/}
-                  {/*          break;*/}
-                  {/*        default:*/}
-                  {/*          console.log(data, 'data');*/}
-                  {/*          form?.setFieldValue(['email', 'links'], [...links, data]);*/}
-                  {/*      }*/}
-
-                  {/*      return;*/}
-                  {/*    }*/}
-                  {/*    form?.setFieldValue(['email', 'paramsDescription'], {*/}
-                  {/*      ...paramsDescription,*/}
-                  {/*      [key]: data,*/}
-                  {/*    });*/}
-                  {/*  }}*/}
-                  {/*/>*/}
                 </Form.Item>
               );
             }}
           </Form.Item>
         </div>
-        <InsertContent />
+        <Form.Item noStyle shouldUpdate>
+          {() => {
+            return <InsertContent emailCodeRef={emailCodeRef} />;
+          }}
+        </Form.Item>
       </div>
     </Form>
   );

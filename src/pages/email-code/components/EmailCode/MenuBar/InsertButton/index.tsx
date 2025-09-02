@@ -1,13 +1,11 @@
 import { FC, ReactNode } from 'react';
-import { useEmailCodeContext } from '../../emailCodeContext';
+import { CommonBarProps } from '../type';
 
-export interface InsertButtonProps {
+export type InsertButtonProps = {
   children?: ReactNode;
-}
+} & CommonBarProps;
 
-export const InsertButton: FC<InsertButtonProps> = ({ children }) => {
-  const { editor } = useEmailCodeContext();
-
+export const InsertButton: FC<InsertButtonProps> = ({ children, editor }) => {
   const handleInsertButton = () => {
     if (!editor) return;
 
