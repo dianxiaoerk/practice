@@ -218,7 +218,7 @@ const extensions = [
   CustomButtonExtension,
 ];
 
-const defaultContent = `
+export const defaultContent = `
 <h2>
   欢迎使用邮件编辑器
 </h2>
@@ -253,7 +253,7 @@ type UseGetEmailCodeEditorConfigsParams = Pick<EmailCodeProps, 'value' | 'onChan
 export const useGetEmailCodeEditorConfigs = ({ value: initialContent, onChange: onContentChange }: UseGetEmailCodeEditorConfigsParams) => {
   const editor = useEditor({
     extensions,
-    content: initialContent || defaultContent,
+    content: initialContent,
     editable: true,
     editorProps: {
       attributes: {

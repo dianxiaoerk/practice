@@ -2,9 +2,11 @@ import { Form, Input, Button, Space } from '@antd';
 import styles from './index.less';
 import EmailCode, { EmailCodeRef } from './components/EmailCode';
 import { InsertContent } from './components/InsertContent';
+import { EmailPreviewButton } from './components/EmailPreviewButton';
 import { useRef } from 'react';
 import { LinkParams } from './components/EmailCode/MenuBar/type';
 import { generateEmailHtml, setFormEmailData } from './components/EmailCode/EmailGenerator';
+import { defaultContent } from '@/pages/email-code/components/EmailCode/configs';
 
 const EmailCodePage = () => {
   const [form] = Form.useForm();
@@ -94,7 +96,16 @@ const EmailCodePage = () => {
   };
 
   return (
-    <Form form={form} labelCol={{ span: 2 }} wrapperCol={{ span: 22 }}>
+    <Form
+      form={form}
+      labelCol={{ span: 2 }}
+      wrapperCol={{ span: 22 }}
+      initialValues={{
+        email: {
+          content: defaultContent,
+        },
+      }}
+    >
       <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 16 }}>
         <span>内容设置</span>
         <Space>
@@ -102,18 +113,18 @@ const EmailCodePage = () => {
             生成邮件HTML
           </Button>
           <Button onClick={loadEmailFromBackend}>测试回显</Button>
-          <span>预览</span>
+          <EmailPreviewButton form={form} />
         </Space>
       </div>
       <div className={styles.emailContentWrapper}>
         <div className={styles.contentEditor}>
-          <Form.Item label={'主题'} name={'subject'}>
+          <Form.Item label={'主题'} name={['email', 'subject']}>
             <Input />
           </Form.Item>
-          <Form.Item label={'发件人'} name={'sender'}>
+          <Form.Item label={'发件人'} name={['email', 'sender']}>
             <Input />
           </Form.Item>
-          <Form.Item label={'附件'} name={'attachments'}>
+          <Form.Item label={'附件'} name={['email', 'attachments']}>
             <Input />
           </Form.Item>
 

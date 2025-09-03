@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>每周特惠 - 新鲜超市</title>
+    <style>
+        body {
+            font-family: 'Arial', '微软雅黑', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            background-color: #f9f9f9;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: #e74c3c;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .sale-tag {
+            background: #f1c40f;
+            color: #333;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: inline-block;
+            margin: 10px 0;
+        }
+        .content {
+            padding: 20px;
+        }
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .product {
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        .product:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .product img {
+            max-width: 100%;
+            height: 120px;
+            object-fit: contain;
+        }
+        .product-name {
+            font-weight: bold;
+            margin: 10px 0 5px;
+        }
+        .price {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        .old-price {
+            text-decoration: line-through;
+            color: #999;
+            font-size: 0.9em;
+        }
+        .cta-button {
+            display: block;
+            background: #27ae60;
+            color: white;
+            text-align: center;
+            padding: 12px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+            margin: 20px 0;
+            transition: background 0.3s;
+        }
+        .cta-button:hover {
+            background: #219653;
+        }
+        .footer {
+            background: #34495e;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-size: 0.9em;
+        }
+        .store-info {
+            margin: 15px 0;
+        }
+        .social-links a {
+            color: white;
+            margin: 0 10px;
+            text-decoration: none;
+        }
+        .unsubscribe {
+            color: #95a5a6;
+            font-size: 0.8em;
+            margin-top: 15px;
+        }
+        @media (max-width: 500px) {
+            .product-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">新鲜超市</div>
+            <h1>本周超级特惠</h1>
+            <div class="sale-tag">限时优惠：5月15日-5月21日</div>
+        </div>
+        
+        <div class="content">
+            <p>尊敬的顾客，感谢您一直以来的支持！本周我们为您准备了多种特价商品，品质保证，价格优惠！</p>
+            
+            <h2>本周明星商品</h2>
+            <div class="product-grid">
+                <div class="product">
+                    <img src="https://via.placeholder.com/150?text=新鲜水果" alt="新鲜水果">
+                    <div class="product-name">精选进口水果礼盒</div>
+                    <div class="price">¥59.99 <span class="old-price">¥79.99</span></div>
+                </div>
+                <div class="product">
+                    <img src="https://via.placeholder.com/150?text=优质肉类" alt="优质肉类">
+                    <div class="product-name">澳洲牛排套餐</div>
+                    <div class="price">¥129.99 <span class="old-price">¥159.99</span></div>
+                </div>
+                <div class="product">
+                    <img src="https://via.placeholder.com/150?text=乳制品" alt="乳制品">
+                    <div class="product-name">有机纯牛奶1L*6</div>
+                    <div class="price">¥45.50 <span class="old-price">¥58.00</span></div>
+                </div>
+                <div class="product">
+                    <img src="https://via.placeholder.com/150?text=日常用品" alt="日常用品">
+                    <div class="product-name">品牌卫生纸12卷装</div>
+                    <div class="price">¥29.90 <span class="old-price">¥36.90</span></div>
+                </div>
+            </div>
+            
+            <h2>更多惊喜等着您！</h2>
+            <ul>
+                <li>会员购物满200元立减30元</li>
+                <li>每日早市特惠：8:00-10:00部分商品额外9折</li>
+                <li>新品试吃活动：周六日下午2点-4点</li>
+            </ul>
+            
+            <a href="#" class="cta-button">点击查看全部特价商品</a>
+            
+            <div class="store-info">
+                <strong>新鲜超市金卡会员招募中！</strong><br>
+                即刻享受更多优惠和专属服务！
+            </div>
+        </div>
+        
+        <div class="footer">
+            <div class="store-info">
+                <strong>新鲜超市</strong><br>
+                地址：北京市朝阳区繁华大道88号<br>
+                营业时间：8:00-22:00<br>
+                客服电话：400-123-4567
+            </div>
+            
+            <div class="social-links">
+                关注我们：
+                <a href="#">微信</a> | 
+                <a href="#">微博</a> | 
+                <a href="#">抖音</a>
+            </div>
+            
+            <div class="unsubscribe">
+                © 2023 新鲜超市 版权所有<br>
+                如果您不希望再收到我们的邮件，请<a href="#" style="color:#95a5a6;">点击此处</a>取消订阅
+            </div>
+        </div>
+    </div>
+</body>
+</html>
