@@ -90,6 +90,15 @@ export const mainRoutes: RouteConfig[] = [
     },
   },
   {
+    id: 'reactEmailEditor',
+    path: '/react-email-editor',
+    name: 'ReactEmailEditor',
+    meta: {
+      icon: AreaChartOutlined,
+      breadcrumb: '邮件编辑器',
+    },
+  },
+  {
     id: 'drag',
     path: '/drag',
     name: '拖拽',

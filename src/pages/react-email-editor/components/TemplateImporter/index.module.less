@@ -1,0 +1,115 @@
+.templateImporter {
+  width: 100%;
+
+  // 上传区域样式
+  :global {
+    .ant-upload-drag {
+      border: 2px dashed #d9d9d9;
+      border-radius: 6px;
+      background-color: #fafafa;
+      transition: all 0.3s ease;
+
+      &:hover {
+        border-color: #1890ff;
+        background-color: #f0f8ff;
+      }
+
+      .ant-upload-drag-icon {
+        margin-bottom: 16px;
+      }
+
+      .ant-upload-text {
+        font-size: 16px;
+        color: #666;
+        margin-bottom: 8px;
+      }
+
+      .ant-upload-hint {
+        font-size: 14px;
+        color: #999;
+      }
+    }
+  }
+}
+
+// 模板预览样式
+.templatePreview {
+  max-height: 500px;
+  overflow-y: auto;
+
+  .htmlPreview {
+    max-height: 200px;
+    overflow-y: auto;
+    border: 1px solid #f0f0f0;
+    border-radius: 4px;
+    padding: 12px;
+    background-color: #fafafa;
+    font-size: 12px;
+
+    // 重置HTML样式，避免影响预览
+    * {
+      max-width: 100% !important;
+      word-break: break-word;
+    }
+
+    img {
+      max-width: 100px !important;
+      height: auto !important;
+    }
+
+    table {
+      width: auto !important;
+      max-width: 100% !important;
+    }
+  }
+
+  .plainTextPreview {
+    display: block;
+    max-height: 100px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    background-color: #f6f8fa;
+    border: 1px solid #e1e4e8;
+    border-radius: 4px;
+    padding: 12px;
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+}
+
+// 响应式设计
+@media (max-width: 768px) {
+  .templateImporter {
+    :global {
+      .ant-upload-drag {
+        padding: 16px;
+
+        .ant-upload-drag-icon {
+          font-size: 36px !important;
+        }
+
+        .ant-upload-text {
+          font-size: 14px;
+        }
+
+        .ant-upload-hint {
+          font-size: 12px;
+        }
+      }
+    }
+  }
+
+  .templatePreview {
+    .htmlPreview {
+      font-size: 11px;
+      padding: 8px;
+    }
+
+    .plainTextPreview {
+      font-size: 11px;
+      padding: 8px;
+    }
+  }
+}
