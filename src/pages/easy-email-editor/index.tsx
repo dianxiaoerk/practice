@@ -3,6 +3,7 @@ import { BlockManager, BasicType } from 'easy-email-core';
 import { EmailEditor, EmailEditorProvider, IEmailTemplate } from 'easy-email-editor';
 import { Button, Space, message } from '@antd';
 import { DownloadOutlined } from '@ant-design/icons';
+import styles from './index.less';
 
 import 'easy-email-editor/lib/style.css';
 
@@ -79,21 +80,13 @@ export default function Editor() {
                 </div>
               </div>
 
-              {/* 编辑器主体 */}
-              <div style={{ flex: 1, background: '#f5f5f5', padding: '20px' }}>
-                <div
-                  style={{
-                    maxWidth: '800px',
-                    margin: '0 auto',
-                    background: '#fff',
-                    borderRadius: '8px',
-                    boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
-                    overflow: 'hidden',
-                    minHeight: '600px',
-                  }}
-                >
+              <div className={styles.editorWrapper}>
+                <div className={styles.toolBar}>工具栏</div>
+                <div className={styles.editorContainer}>
+                  {/* 编辑器主体 */}
                   <EmailEditor />
                 </div>
+                <div className={styles.configBar}>配置</div>
               </div>
             </>
           );

@@ -1,0 +1,28 @@
+.editorWrapper {
+  display: flex;
+  background: white;
+  border: 1px solid #e0e0e0;
+  margin-top: 10px;
+
+  .toolBar,
+  .configBar {
+    width: 350px;
+  }
+  .toolBar {
+    border-right: 1px solid #e0e0e0;
+  }
+  .configBar {
+    border-left: 1px solid #e0e0e0;
+  }
+
+  .editorContainer {
+    flex: 1;
+  }
+
+  :global {
+    .easy-email-editor-tabWrapper {
+      border-left: none;
+      border-right: none;
+    }
+  }
+}
