@@ -141,7 +141,7 @@ const ReactEmailEditorPage: React.FC = () => {
 
         {/* 主编辑器区域 */}
         <Col span={24}>
-          <Card title="邮件编辑器" style={{ minHeight: '750px' }} bodyStyle={{ padding: 0 }}>
+          <Card title="邮件编辑器" style={{ minHeight: '750px' }} styles={{ body: { padding: 0 } }}>
             <EmailEditorComponent
               ref={editorRef}
               config={DEFAULT_EDITOR_CONFIG}

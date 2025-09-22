@@ -99,6 +99,15 @@ export const mainRoutes: RouteConfig[] = [
     },
   },
   {
+    id: 'EasyEmailEditor',
+    path: '/easy-email-editor',
+    name: 'EasyEmailEditor',
+    meta: {
+      icon: AreaChartOutlined,
+      breadcrumb: '邮件编辑器',
+    },
+  },
+  {
     id: 'drag',
     path: '/drag',
     name: '拖拽',

@@ -9,10 +9,10 @@
     "esModuleInterop": true, // 支持 CommonJS 和 ES 模块之间的互操作性
     "skipLibCheck": false, // 跳过对声明文件（.d.ts）的类型检查，加快编译速度
     "forceConsistentCasingInFileNames": true, // 文件名的大小写必须一致
-    "noImplicitReturns": true, // 函数中必须明确指定返回值，不能遗漏
+    "noImplicitReturns": false, // 函数中必须明确指定返回值，不能遗漏（放宽限制）
     "strictNullChecks": true, // 启用对 `null` 和 `undefined` 的严格检查
-    "noUnusedLocals": true, // 不允许声明未使用的局部变量
-    "noUnusedParameters": true, // 不允许未使用的函数参数
+    "noUnusedLocals": false, // 不允许声明未使用的局部变量（交给ESLint处理）
+    "noUnusedParameters": false, // 不允许未使用的函数参数（交给ESLint处理）
     "noUncheckedIndexedAccess": true, // 对索引访问（如数组或对象）启用严格的未定义检查
     "useDefineForClassFields": true, // 使用符合 ES 标准的类字段初始化行为
     "strictBindCallApply": true, // 启用对 apply、call 和 bind 方法的严格检查

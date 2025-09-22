@@ -56,12 +56,12 @@ module.exports = [
         'error',
         {
           vars: 'all', // 检查所有变量
-          // args: 'after-used', // 检查在使用的参数之后的未使用参数
-          // ignoreRestSiblings: true, // 忽略剩余参数
+          args: 'after-used', // 检查在使用的参数之后的未使用参数
+          ignoreRestSiblings: true, // 忽略剩余参数
           argsIgnorePattern: '^_', // 忽略以下划线开头的参数
-          // varsIgnorePattern: '^_', // 忽略以下划线开头的变量
-          // caughtErrors: 'all', // 检查 catch 语句的错误参数
-          // destructuredArrayIgnorePattern: '^_', // 忽略解构数组中以下划线开头的
+          varsIgnorePattern: '^_', // 忽略以下划线开头的变量
+          caughtErrors: 'all', // 检查 catch 语句的错误参数
+          destructuredArrayIgnorePattern: '^_', // 忽略解构数组中以下划线开头的
         },
       ],
       'no-console': [
