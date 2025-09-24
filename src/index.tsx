@@ -24,11 +24,11 @@ if (!(window as any).__ROOT__) {
 }
 
 root.render(
-  <React.StrictMode>
-    <RootProvider>
-      <Router />
-    </RootProvider>
-  </React.StrictMode>,
+  // <React.StrictMode>
+  <RootProvider>
+    <Router />
+  </RootProvider>,
+  // </React.StrictMode>,
 );
 
 // 启用 Webpack 热模块替换（HMR）
