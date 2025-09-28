@@ -22,6 +22,7 @@ const defaultCategories: ExtensionProps['categories'] = [
     blocks: [
       {
         type: AdvancedType.TEXT,
+        title: '234324',
       },
       {
         type: AdvancedType.IMAGE,

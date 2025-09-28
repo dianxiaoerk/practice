@@ -1,4 +1,5 @@
 import { FC, useState, useEffect } from 'react';
+import { useAttributeState } from './hooks/useAttributeState';
 import { useFocusIdx, useBlock } from 'easy-email-editor';
 import { AdvancedType, BasicType } from 'easy-email-core';
 import {
@@ -1023,52 +1024,32 @@ const SectionPanel: FC = () => {
   const sectionData = focusBlock.data?.value || {};
   const attributes = focusBlock.attributes || {};
 
-  // 本地状态管理
-  const [localValues, setLocalValues] = useState({
+  // 使用通用状态管理 hook
+  const { localValues } = useAttributeState({
     // Setting
-    'no-wrap': sectionData['no-wrap'] || false,
-    'full-width': attributes['full-width'] || '',
+    'no-wrap': false,
+    'full-width': '',
 
     // Dimension
-    'padding-top': attributes['padding-top'] || '10px',
-    'padding-bottom': attributes['padding-bottom'] || '10px',
-    'padding-left': attributes['padding-left'] || '0',
-    'padding-right': attributes['padding-right'] || '0',
+    'padding-top': '10px',
+    'padding-bottom': '10px',
+    'padding-left': '0',
+    'padding-right': '0',
 
     // Background
-    'background-url': attributes['background-url'] || '',
-    'background-color': attributes['background-color'] || 'transparent',
-    'background-repeat': attributes['background-repeat'] || 'no-repeat',
-    'background-size': attributes['background-size'] || '',
+    'background-url': '',
+    'background-color': 'transparent',
+    'background-repeat': 'no-repeat',
+    'background-size': '',
 
     // Border
-    'border-width': attributes['border-width'] || '0',
-    'border-style': attributes['border-style'] || 'none',
-    'border-color': attributes['border-color'] || '#000000',
+    'border-width': '0',
+    'border-style': 'none',
+    'border-color': '#000000',
 
     // Extra
-    'css-class': attributes['css-class'] || '',
+    'css-class': '',
   });
-
-  // 当 focusBlock 变化时同步本地状态
-  useEffect(() => {
-    setLocalValues({
-      'no-wrap': sectionData['no-wrap'] || false,
-      'full-width': attributes['full-width'] || '',
-      'padding-top': attributes['padding-top'] || '10px',
-      'padding-bottom': attributes['padding-bottom'] || '10px',
-      'padding-left': attributes['padding-left'] || '0',
-      'padding-right': attributes['padding-right'] || '0',
-      'background-url': attributes['background-url'] || '',
-      'background-color': attributes['background-color'] || 'transparent',
-      'background-repeat': attributes['background-repeat'] || 'no-repeat',
-      'background-size': attributes['background-size'] || '',
-      'border-width': attributes['border-width'] || '0',
-      'border-style': attributes['border-style'] || 'none',
-      'border-color': attributes['border-color'] || '#000000',
-      'css-class': attributes['css-class'] || '',
-    });
-  }, [focusBlock]);
 
   const updateSectionData = (key: string, value: any) => {
     const updatedBlock = {

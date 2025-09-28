@@ -1,18 +1,14 @@
 import { useEditorProps, useFocusIdx } from 'easy-email-editor';
-import { Tabs } from '@antd';
-
+// import { Tabs } from '@antd';
+import { Layout, Tabs } from '@arco-design/web-react';
 import { SourceCodePanel } from './SourceCodePanel';
 import { ConfigurationPanel } from './ConfigurationPanel';
+import styles from '../index.less';
+import { FullHeightOverlayScrollbars } from '../../FullHeightOverlayScrollbars';
 
-export const ConfigurationDrawer = ({
-  showSourceCode,
-  jsonReadOnly,
-  mjmlReadOnly,
-}: {
-  showSourceCode: boolean;
-  jsonReadOnly: boolean;
-  mjmlReadOnly: boolean;
-}) => {
+const TabPane = Tabs.TabPane;
+
+export const ConfigurationDrawer = () => {
   const { focusIdx } = useFocusIdx();
   const { height } = useEditorProps();
 
@@ -22,48 +18,43 @@ export const ConfigurationDrawer = ({
     return null;
   }
 
-  const tabItems = [
-    {
-      key: 'configuration',
-      label: 'Configuration',
-      children: <ConfigurationPanel />,
-    },
-    {
-      key: 'sourcecode',
-      label: 'Source Code',
-      children: <SourceCodePanel jsonReadOnly={jsonReadOnly} mjmlReadOnly={mjmlReadOnly} />,
-    },
-  ];
-
-  // 根据showSourceCode参数决定显示哪些tabs
-  const filteredTabItems = showSourceCode ? tabItems : tabItems.slice(0, 1);
-
   return (
     <div
       style={{
         width: '100%',
         height: height,
         background: '#fff',
-        display: 'flex',
-        flexDirection: 'column',
       }}
     >
-      <Tabs
-        defaultActiveKey="configuration"
-        items={filteredTabItems}
-        size="small"
-        style={{
-          height: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-        }}
-        tabBarStyle={{
-          margin: 0,
-          padding: '0 16px',
-          background: '#fafafa',
-          borderBottom: '1px solid #e6e6e6',
-        }}
-      />
+      <Layout.Sider
+        className={styles.blocksPanel}
+        style={{ paddingRight: 0, minWidth: 360 }}
+        // collapsed={collapsed}
+        collapsible
+        trigger={null}
+        breakpoint="xl"
+        collapsedWidth={60}
+        width={360}
+      >
+        <Tabs
+          defaultActiveTab="2"
+          style={{ width: '100%', padding: 0 }}
+          renderTabHeader={(_, DefaultHeader) => (
+            <div className={styles.largeTabsHeader}>
+              <DefaultHeader />
+            </div>
+          )}
+        >
+          <TabPane key="2" title={'Configuration'}>
+            <FullHeightOverlayScrollbars height={`calc(${height} - 60px)`}>
+              <ConfigurationPanel />
+            </FullHeightOverlayScrollbars>
+          </TabPane>
+          <TabPane key="1" title={'Source Code'}>
+            <SourceCodePanel jsonReadOnly={false} mjmlReadOnly={false} />
+          </TabPane>
+        </Tabs>
+      </Layout.Sider>
     </div>
   );
 };

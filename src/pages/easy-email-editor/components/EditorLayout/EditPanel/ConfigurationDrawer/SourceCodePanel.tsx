@@ -1,14 +1,13 @@
-import { Collapse, Input, message } from '@antd';
+import { Input, message } from '@antd';
 import { BasicType, BlockManager, getPageIdx, getParentByIdx, IBlockData, JsonToMjml } from 'easy-email-core';
 import { useBlock, useFocusIdx, useEditorContext, useEditorProps } from 'easy-email-editor';
 import { cloneDeep } from 'lodash';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { MjmlToJson } from 'easy-email-extensions';
-import styles from './SourceCodePanel.module.less';
+import styles from './index.less';
+import { Collapse } from '@arco-design/web-react';
 
 // 简单的国际化函数替代
-const t = (key: string) => key;
-
 export function SourceCodePanel({ jsonReadOnly, mjmlReadOnly }: { jsonReadOnly: boolean; mjmlReadOnly: boolean }) {
   const { setValueByIdx, focusBlock, values } = useBlock();
   const { focusIdx } = useFocusIdx();
@@ -87,41 +86,31 @@ export function SourceCodePanel({ jsonReadOnly, mjmlReadOnly }: { jsonReadOnly: 
 
   if (!focusBlock) return null;
 
-  const items = [
-    {
-      key: 'json',
-      label: t('Json source'),
-      children: (
-        <Input.TextArea
-          key={code}
-          defaultValue={code}
-          autoSize={{ maxRows: 25 }}
-          onBlur={onChangeCode}
-          readOnly={jsonReadOnly}
-          className={styles.customTextArea}
-        />
-      ),
-    },
-    {
-      key: 'mjml',
-      label: t('MJML source'),
-      children: (
-        <Input.TextArea
-          key={code}
-          value={mjmlText}
-          autoSize={{ maxRows: 25 }}
-          onChange={onChangeMjmlText}
-          onBlur={onMjmlChange}
-          readOnly={mjmlReadOnly}
-          className={styles.customTextArea}
-        />
-      ),
-    },
-  ];
-
   return (
     <div style={{ height: '100%', overflow: 'auto' }}>
-      <Collapse items={items} size="small" defaultActiveKey={['json', 'mjml']} />
+      <Collapse>
+        <Collapse.Item name="json" header={'Json source'} contentStyle={{ padding: '8px 13px' }}>
+          <Input.TextArea
+            key={code}
+            defaultValue={code}
+            autoSize={{ maxRows: 25 }}
+            onBlur={onChangeCode}
+            readOnly={jsonReadOnly}
+            className={styles.customTextArea}
+          />
+        </Collapse.Item>
+        <Collapse.Item name="mjml" header={'MJML source'} contentStyle={{ padding: '8px 13px' }}>
+          <Input.TextArea
+            key={code}
+            value={mjmlText}
+            autoSize={{ maxRows: 25 }}
+            onChange={onChangeMjmlText}
+            onBlur={onMjmlChange}
+            readOnly={mjmlReadOnly}
+            className={styles.customTextArea}
+          />
+        </Collapse.Item>
+      </Collapse>
     </div>
   );
 }
