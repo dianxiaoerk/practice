@@ -1,0 +1,249 @@
+// 基础样式
+.attributeField {
+  margin-bottom: 16px;
+
+  &.half {
+    flex: 1;
+    margin-bottom: 0;
+  }
+}
+
+.attributeLabel {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: #666;
+}
+
+.attributeInput {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  font-size: 14px;
+  box-sizing: border-box;
+
+  &:focus {
+    border-color: #1890ff;
+    outline: none;
+  }
+}
+
+.attributeTextarea {
+  width: 100%;
+  min-height: 80px;
+  padding: 8px 12px;
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  font-size: 12px;
+  resize: vertical;
+  box-sizing: border-box;
+
+  &:focus {
+    border-color: #1890ff;
+    outline: none;
+  }
+
+  &.monospace {
+    font-family: monospace;
+  }
+}
+
+.attributeSelect {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  font-size: 12px;
+  background-color: #fff;
+  box-sizing: border-box;
+
+  &:focus {
+    border-color: #1890ff;
+    outline: none;
+  }
+}
+
+.attributeCheckbox {
+  margin-right: 8px;
+}
+
+.helpText {
+  font-size: 11px;
+  color: #999;
+  margin-top: 4px;
+}
+
+// ColorPicker 相关样式
+.colorPickerWrapper {
+  display: inline-flex;
+
+  input:first-child {
+    min-width: 32px;
+  }
+
+  input:last-child {
+    flex: 1;
+  }
+}
+
+.colorPickerPanel {
+  width: 34px;
+  height: 34px;
+  border: 1px solid #d9d9d9;
+  cursor: pointer;
+  border-top-left-radius: 4px;
+  border-bottom-left-radius: 4px;
+  border-right: none;
+  background-color: #ffffff;
+}
+
+.colorPickerInput {
+  padding: 8px 12px;
+  border: 1px solid #d9d9d9;
+  font-size: 14px;
+  width: 100%;
+  box-sizing: border-box;
+  border-top-right-radius: 4px;
+  border-bottom-right-radius: 4px;
+}
+
+// ImageUploader 相关样式
+.imageUploadWrapper {
+  .attributeField();
+}
+
+.imagePreview {
+  max-width: 100%;
+  max-height: 120px;
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  margin-bottom: 8px;
+}
+
+.imageUrlInput {
+  .attributeInput();
+  margin-bottom: 8px;
+}
+
+.uploadButton {
+  width: 100%;
+  margin-bottom: 8px;
+}
+
+// Border 相关样式
+.borderWrapper {
+  .attributeField();
+}
+
+.borderGrid {
+  display: flex;
+  gap: 8px;
+}
+
+.borderGridItem {
+  flex: 1;
+}
+
+// Link 相关样式
+.linkWrapper {
+  .attributeField();
+}
+
+.linkGrid {
+  display: flex;
+  gap: 8px;
+}
+
+.linkUrlInput {
+  flex: 2;
+}
+
+.linkTargetSelect {
+  flex: 1;
+}
+
+// Spacing 相关样式
+.spacingWrapper {
+  .attributeField();
+}
+
+.spacingTitle {
+  .attributeLabel();
+}
+
+.spacingGrid {
+  display: flex;
+  gap: 8px;
+}
+
+.spacingItem {
+  flex: 1;
+
+  .spacingItemLabel {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 11px;
+    color: #999;
+  }
+
+  .spacingItemInput {
+    .attributeInput();
+  }
+}
+
+// 主面板样式
+.attributePanelContainer {
+  height: 100%;
+  overflow: auto;
+}
+
+.attributePanelHeader {
+  padding: 8px 16px;
+  background: #f5f5f5;
+  border-bottom: 1px solid #e6e6e6;
+  font-size: 12px;
+  color: #666;
+}
+
+.attributePanelContent {
+  padding: 0;
+}
+
+// 特定面板样式
+.panelSection {
+  margin-bottom: 16px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.sectionTitle {
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: #666;
+}
+
+// 表单行样式
+.formRow {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+// 移动端友好checkbox
+.checkboxField {
+  .attributeField();
+
+  .checkboxLabel {
+    .attributeLabel();
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}

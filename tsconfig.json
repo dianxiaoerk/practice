@@ -38,5 +38,5 @@
     "typeRoots": ["./node_modules/@types", "./src/types"] // 包括全局类型声明
   },
   "include": ["src/**/*", "scripts/**/*"],
-  "exclude": ["node_modules", "**/.history/**"]
+  "exclude": ["node_modules", "**/.history/**", "extension"]
 }
