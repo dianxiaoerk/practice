@@ -31,14 +31,7 @@ export const EditorLayout: React.FC<ExtensionProps> = (props) => {
         >
           <EditPanel />
           <Layout style={{ height: containerHeight, flex: 1 }}>{props.children}</Layout>
-          <Layout.Sider
-            style={{
-              height: containerHeight,
-              minWidth: 300,
-              maxWidth: 350,
-              width: 350,
-            }}
-          >
+          <Layout.Sider style={{ paddingRight: 0, minWidth: 360 }}>
             <ConfigurationDrawer />
           </Layout.Sider>
         </Layout>

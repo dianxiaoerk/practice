@@ -1,4 +1,52 @@
 // 基础样式
+
+// Padding 设置组件样式
+.paddingSettingContainer {
+  margin-bottom: 16px;
+  border: 1px solid #f0f0f0;
+  border-radius: 6px;
+  padding: 12px;
+  background-color: #fafafa;
+}
+
+.paddingSettingLabel {
+  font-size: 14px;
+  font-weight: 500;
+  color: #262626;
+  margin-bottom: 8px;
+}
+
+.paddingFormItem {
+  margin-bottom: 8px !important;
+
+  :global(.ant-form-item-label) {
+    padding-bottom: 2px;
+
+    > label {
+      font-size: 11px;
+      color: #666;
+      height: auto;
+    }
+  }
+
+  :global(.ant-form-item-control) {
+    min-height: auto;
+  }
+}
+
+.paddingPreview {
+  margin-top: 8px;
+  padding: 6px 8px;
+  background-color: #f5f5f5;
+  border-radius: 4px;
+  border-left: 3px solid #1890ff;
+
+  small {
+    font-family: monospace;
+    color: #666;
+    font-size: 11px;
+  }
+}
 .attributeField {
   margin-bottom: 16px;
 
@@ -245,5 +293,127 @@
     display: flex;
     align-items: center;
     gap: 8px;
+  }
+}
+
+.settingFormItemWrapper {
+  margin-bottom: 8px;
+}
+
+// 自定义颜色选择器样式
+.customColorPickerWrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  background-color: #fff;
+  transition: all 0.2s ease;
+
+  &:hover {
+    border-color: #4096ff;
+  }
+
+  &:focus-within {
+    border-color: #4096ff;
+    box-shadow: 0 0 0 2px rgba(64, 150, 255, 0.1);
+  }
+}
+
+.colorBox {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  cursor: pointer;
+  border: 1px solid #e8e8e8;
+  position: relative;
+  transition: all 0.2s ease;
+
+  &:hover {
+    transform: scale(1.05);
+    border-color: #4096ff;
+  }
+
+  // 添加棋盘格背景以显示透明色
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 3px;
+    background-image:
+      linear-gradient(45deg, #ccc 25%, transparent 25%), linear-gradient(-45deg, #ccc 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #ccc 75%), linear-gradient(-45deg, transparent 75%, #ccc 75%);
+    background-size: 8px 8px;
+    background-position:
+      0 0,
+      0 4px,
+      4px -4px,
+      -4px 0px;
+    z-index: -1;
+  }
+}
+
+.colorInput {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-size: 13px;
+  color: #666;
+  background: transparent;
+  text-transform: lowercase;
+
+  &:focus {
+    box-shadow: none;
+  }
+
+  &::placeholder {
+    color: #bfbfbf;
+  }
+}
+
+.colorPickerTrigger {
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  width: auto !important;
+  height: auto !important;
+
+  &:hover {
+    border: none !important;
+  }
+
+  &:focus {
+    border: none !important;
+    box-shadow: none !important;
+  }
+}
+
+// 多选字体选择器样式
+.multiFontSelector {
+  :global(.ant-select-selector) {
+    min-height: 32px;
+  }
+
+  :global(.ant-select-selection-item) {
+    font-size: 12px;
+    background-color: #f0f0f0 !important;
+    border: 1px solid #d9d9d9 !important;
+    border-radius: 4px;
+    color: #333;
+
+    &:hover {
+      background-color: #e6f7ff !important;
+    }
+  }
+
+  :global(.ant-select-selection-overflow) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
   }
 }

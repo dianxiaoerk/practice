@@ -1,0 +1,25 @@
+.itemWrapper {
+  border: 1px solid #efefef;
+  margin-bottom: 2px;
+
+  .itemTitle {
+    border-bottom: 1px solid #efefef;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 16px;
+    font-size: 16px;
+    font-weight: 500;
+    height: 40px;
+    align-items: center;
+  }
+
+  .itemContent {
+    padding: 16px 16px 0 16px;
+
+    :global {
+      .ant-form-item {
+        margin-bottom: 16px;
+      }
+    }
+  }
+}
