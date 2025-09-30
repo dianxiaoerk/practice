@@ -9,6 +9,7 @@ import { RadioAttribute } from '../components/RadioAttribute';
 import { Elements } from '../components/Elements';
 import { IBlockData } from 'easy-email-core';
 import { useGetOptionsConfigs } from './useGetOptionsConfigs';
+import { PaddingSetting } from '../components/PaddingSetting';
 
 export const useRenderColumns = () => {
   return (configs: AttributePanelConfigItem[], focusBlock: IBlockData<any, any>) => {
@@ -67,6 +68,13 @@ export const useRenderColumns = () => {
                       );
                     }
 
+                    if ([ATTRIBUTE_TYPE.PADDING, ATTRIBUTE_TYPE.INNER_PADDING].includes(item.type)) {
+                      return (
+                        <Fragment key={item.type}>
+                          <PaddingSetting config={item} />
+                        </Fragment>
+                      );
+                    }
                     if (item.type === ATTRIBUTE_TYPE.ELEMENTS) {
                       return (
                         <Col span={24} key={item.type}>
