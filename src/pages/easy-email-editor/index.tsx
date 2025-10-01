@@ -5,6 +5,7 @@ import 'easy-email-editor/lib/style.css';
 import 'easy-email-extensions/lib/style.css';
 import '@arco-themes/react-easy-email-theme/css/arco.css';
 import { EditorLayout } from './components/EditorLayout';
+import { CustomTextToolbar } from './components/CustomTextToolbar';
 
 const initialValues = {
   subject: 'Welcome to Easy-email',
@@ -95,6 +96,7 @@ const EasyEmailEditorPage = () => {
               <EmailEditor />
               {/* </StandardLayout> */}
             </EditorLayout>
+            <CustomTextToolbar />
           </>
         );
       }}
